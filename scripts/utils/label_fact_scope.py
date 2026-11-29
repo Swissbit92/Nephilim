@@ -39,8 +39,12 @@ LABELS = ROOT / "scripts" / "utils" / "fact_scope_labels.json"
 
 def session_personas(db: pathlib.Path, session_ids: list[str]) -> dict[str, str]:
     """session id -> raw persona selector, from a READ-ONLY connection."""
-    if not session_ids or not db.exists():
+    if not session_ids:
         return {}
+    if not db.exists():
+        # A mistyped --db must not read as "no sessions": --apply would then write the
+        # curated labels and leave every learned fact unlabelled.
+        raise sqlite3.OperationalError(f"no such database file: {db}")
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     try:
         out: dict[str, str] = {}
