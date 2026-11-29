@@ -5,6 +5,16 @@ All notable changes to the NEPHILIM project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Gwen's rule checks run only for the personas whose card they index (`gwen`, `gwen_dev`).
+  These are the enforced address wall (`dont[13]`) and the four detection-only walls.
+  Other personas get the prompt-leak guard only.
+  Before this, Eeva's replies were checked against Gwen's walls, and a breach would have regenerated her reply under "He is Daddy".
+  Gwen's verdicts are unchanged on every corpus reply.
+
 ## [0.12.0] - 2026-11-01
 
 ### Added
