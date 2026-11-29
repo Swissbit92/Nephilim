@@ -370,3 +370,26 @@ detected purely by accident through unrelated `MATCH`/`REMOVE` references in the
 `neo4j_rule_repository`'s module docstring contains `(:Rule)-[:LEARNED_FROM]->(:Message)`
 as a shape a future write path will take. A regex sweep reports those two as live schema.
 Planned is not built.
+
+## The companion surface forwards no wallet route and listens on loopback only
+
+Status: active
+Statement: `src/companion_surface/` refuses every route of the coordinator's wallet router and the API description (`/docs`, `/redoc`, `/openapi.json`) for every method, binds `127.0.0.1` only with `proxy_headers=False`, and imports nothing from `coordinator`.
+Falsifiable: WHEN a wallet route or an API-description path is allowed by `allowlist.is_allowed`, with or without a catch-all rule added to `RULES`, or `BIND_HOST` is not `127.0.0.1`, or uvicorn is not started with `proxy_headers=False`, or a surface module imports the coordinator, THE CHECK SHALL exit 1 and name it. WHEN it finds fewer than 8 wallet routes to test IT SHALL exit 2.
+Check: scripts/checks/companion_surface_stays_narrow.py
+
+The surface is the one listener meant to be published to another machine. The coordinator
+behind it is built for loopback, normally runs with `AUTH_REQUIRED=false`, and serves
+`POST /wallet/confirm/{proposal_id}` and `POST /wallet/strategy/approve`. What the surface
+refuses is therefore the whole boundary.
+
+Default deny already keeps those routes out. The deny list is checked first anyway, and the
+check tests it with a catch-all rule added, because the realistic way this breaks is a later
+edit that widens a rule for an unrelated reason. Watched failing on 2026-11-29 with `/wallet`
+removed from the deny list and with `BIND_HOST` set to `0.0.0.0`.
+
+Two limits of the check. It reads the wallet routes from `routes/wallet.py` with `ast`, so a
+wallet route registered in another file is invisible to it; the pytest suite enumerates the
+live router to cover that side. And it says nothing about what CHAT can do: a paired device
+can talk to a wallet-capable persona, whose chat can create a trade proposal but cannot
+confirm one. See [the operator guide](setup/COMPANION_SURFACE.md#known-limits).
