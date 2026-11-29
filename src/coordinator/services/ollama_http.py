@@ -123,6 +123,9 @@ class OllamaHTTPClient:
                     "eval_count",
                     "total_duration",
                     "load_duration",
+                    # turn_timing splits a call into load / prefill / decode.
+                    "prompt_eval_duration",
+                    "eval_duration",
                     "done_reason",
                 )
                 if k in data

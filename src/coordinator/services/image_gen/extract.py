@@ -56,6 +56,7 @@ import logging
 import re
 from typing import Any
 
+from ... import turn_timing
 from ..ollama_think import wire_think
 from .prompt import MAX_FIELD_CHARS, STYLE_PHRASES, GenerationIntent
 
@@ -219,6 +220,7 @@ def extract(message: str, *, client=None, model: str | None = None,
             },
             **wire_think(get_settings().ollama.reasoning),
         )
+        turn_timing.note_ollama(resp)
         raw = (resp.get("message") or {}).get("content") or ""
         data = json.loads(raw)
     except Exception as exc:  # noqa: BLE001 — never fail a request over phrasing

@@ -10,7 +10,7 @@ import time
 
 from fastapi import APIRouter, HTTPException
 
-from .. import research_trace
+from .. import research_trace, turn_timing
 from .. import startup  # module ref for call-time getter resolution (tests patch
                         # src.coordinator.startup.get_* to neutralize deps); cycle-free.
 from ..schemas import ChatBody, GreetBody, ImpersonateBody, NarrateBody, ResponseMetadata, SourceType
@@ -58,6 +58,7 @@ _RULE_CHECK_UNCOVERED_PATHS = (
 )
 
 
+@turn_timing.timed_stage("rule_check")
 def _regenerate_once_on_violation(
     card,
     system: str,
@@ -111,9 +112,11 @@ def _regenerate_once_on_violation(
     line = reinforcement_for(violations[0])
     logger.info("%s regenerating once: %s", log_context, violations[0].rule)
     t0 = time.time()
+    turn_timing.note("rule_retry", True)
     try:
         reinforced = user_compiled + "\n\n" + line
-        retry = _complete_or_503(card, system, reinforced, log_context=log_context)
+        with turn_timing.stage("rule_retry"):
+            retry = _complete_or_503(card, system, reinforced, log_context=log_context)
     except Exception as exc:  # noqa: BLE001 — a failed retry must not fail the turn
         logger.warning("%s regeneration failed (%s); keeping attempt 1", log_context, exc)
         return answer, True
@@ -324,6 +327,7 @@ def _complete_or_503(card, system: str, user_prompt: str, *, log_context: str) -
         )
 
 
+@turn_timing.timed_stage("groundedness_gate")
 def _apply_groundedness_gate(
     card, user_message: str, answer: str, metadata: ResponseMetadata,
     extra_system_context: str | None = None,
@@ -470,6 +474,7 @@ def _start_research(*, policy, trigger, card, system, body, history, metadata, p
     )
 
 
+@turn_timing.timed_stage("research")
 def _research_turn(*, card, body, metadata, persona_name, **kwargs):
     """The one place a research turn runs. Never falls through to legacy, which
     would search a second time for the same turn."""
@@ -631,6 +636,7 @@ def _run_research(
         return resp
 
 
+@turn_timing.timed_stage("tool_brain")
 def _try_tool_brain(
     *, card, system: str, body: ChatBody, history, intent,
     metadata: ResponseMetadata, persona_name: str, deps,
@@ -756,12 +762,13 @@ def _try_tool_brain(
         if wants_generation and get_settings().image_gen.direct_enqueue:
             from ..services.image_gen import direct
 
-            outcome, text, decided_by = direct.queue_generation(
-                session_id=getattr(body, "session_id", "") or "",
-                persona_key=card.get("key", ""),
-                message=body.message,
-                system_prompt=system,
-            )
+            with turn_timing.stage("image_handoff"):
+                outcome, text, decided_by = direct.queue_generation(
+                    session_id=getattr(body, "session_id", "") or "",
+                    persona_key=card.get("key", ""),
+                    message=body.message,
+                    system_prompt=system,
+                )
             metadata.source_type = SourceType.LLM
             metadata.tools_used = ["generate_image"] if outcome == direct.QUEUED else []
             metadata.tool_decided_by = decided_by
@@ -1081,6 +1088,7 @@ def busy_drawing_body(persona_key: str = "") -> dict:
 
 
 def _chat_inner(body: ChatBody):
+    _prep_started = time.monotonic()
     deps = _get_dependencies()
 
     card = get_persona_card(body.persona)
@@ -1262,6 +1270,8 @@ def _chat_inner(body: ChatBody):
     # persona's FULL registry toolset; returns None (falls through to the legacy
     # deterministic branches below) whenever native calling was silent on a
     # tool-needing query — so legacy is always the reliability floor.
+    # Prompt + rules read + routing, up to the first lane that can generate.
+    turn_timing.add("chat_prep", round((time.monotonic() - _prep_started) * 1000))
     if get_settings().tool_brain.enabled:
         tb_response = _try_tool_brain(
             card=card, system=system, body=body, history=history, intent=intent,

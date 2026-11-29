@@ -22,6 +22,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
+from .. import turn_timing
 from ..config import get_settings
 from ..context_framing import frame_injected_context, frame_numbered_facts
 from .fact_window import window_since_last_firing
@@ -432,6 +433,9 @@ class ChatTurnState:
     # generation result + post-processing
     response: dict = field(default_factory=dict)
     answer_for_emotional_state: Any = None
+    # Wall time from receiving the user turn to the final reply being ready
+    # (after every safety/groundedness/rule check). None outside a timed turn.
+    latency_ms: int | None = None
     # deduped seeker-progression profile (fetch-once-per-turn cache)
     _seeker_profile: Any = _UNSET
 
@@ -905,7 +909,7 @@ def _persist_turn_messages(state: ChatTurnState, add_message_function, persist_u
                 content=msg_content,
                 ts=now,
                 source_type=source_type,
-                latency_ms=response.get("latency") if idx == 0 else None,
+                latency_ms=state.latency_ms if idx == 0 else None,
                 multi_message_id=multi_msg_id,
                 multi_message_index=idx,
             )
@@ -917,7 +921,7 @@ def _persist_turn_messages(state: ChatTurnState, add_message_function, persist_u
             content=content,
             ts=now,
             source_type=source_type,
-            latency_ms=response.get("latency"),
+            latency_ms=state.latency_ms,
         )
         add_message_function(state.session_id, assistant_msg_body)
 
@@ -1231,18 +1235,34 @@ def handle_session_chat(
 
     state = ChatTurnState(session_id=session_id, message=message, persona_key=persona_key)
 
-    _load_session_identity(state, cdeps)
-    _build_turn_prompt(state, cdeps)
-    _select_turn_history(state, cdeps)
-    _generate_turn_response(state, chat_function)
-    _persist_turn_messages(state, add_message_function, persist_user=persist_user)
+    # One timing record per turn (see turn_timing). `kind` separates a real
+    # exchange from the ADR-011 control verbs, which skip the post-turn work
+    # and would otherwise drag the per-stage percentiles down.
+    kind = "chat" if (persist_user and run_post_turn_updates) else "control"
+    with turn_timing.turn(persona_key, session_id, kind=kind):
+        with turn_timing.stage("prompt_assembly"):
+            _load_session_identity(state, cdeps)
+            _build_turn_prompt(state, cdeps)
+            _select_turn_history(state, cdeps)
+        with turn_timing.stage("generate"):
+            _generate_turn_response(state, chat_function)
+        # Every gate runs inside chat_function, so the reply is final HERE.
+        state.latency_ms = turn_timing.mark_reply_ready()
+        with turn_timing.stage("persist"):
+            _persist_turn_messages(state, add_message_function, persist_user=persist_user)
 
-    # ADR-011: regenerate/continue re-run an already-counted exchange, so they
-    # skip summarization + emotional/RAG/facts/progression to avoid double-counting.
-    if run_post_turn_updates:
-        # Auto-summarization check (still takes the raw dependency dict).
-        _check_and_summarize(session_id, persona_key, deps)
-        _apply_post_turn_updates(state, cdeps)
+        # ADR-011: regenerate/continue re-run an already-counted exchange, so they
+        # skip summarization + emotional/RAG/facts/progression to avoid double-counting.
+        if run_post_turn_updates:
+            # Auto-summarization check (still takes the raw dependency dict).
+            # ⚠️ It runs INSIDE the user's turn: the HTTP response does not
+            # return until it finishes, and on the turn that crosses the
+            # interval it makes an extra model call. Timed as its own stage so
+            # that cost is visible rather than smeared into the post-turn work.
+            with turn_timing.stage("summarization"):
+                turn_timing.note("summarized", _check_and_summarize(session_id, persona_key, deps))
+            with turn_timing.stage("post_turn"):
+                _apply_post_turn_updates(state, cdeps)
 
     return state.response
 
@@ -1381,9 +1401,11 @@ def _track_nephilim_progression(
         return {"ceremony": None, "capability_unlocks": []}
 
 
-def _check_and_summarize(session_id: str, persona_key: str, deps: dict):
+def _check_and_summarize(session_id: str, persona_key: str, deps: dict) -> bool:
     """
     Check if summarization is needed and trigger it if necessary.
+
+    Returns True when a summary was written this call (for turn timing).
 
     Summarization is triggered when the number of messages since the last summary
     reaches the configured interval (default: 30 messages).
@@ -1462,6 +1484,8 @@ def _check_and_summarize(session_id: str, persona_key: str, deps: dict):
                 f"[Summarizer] Created summary for messages {message_range} "
                 f"({summary_result['token_count']} tokens)"
             )
+            return True
 
     except Exception as e:
         logger.error(f"[Summarizer] Failed to create summary: {e}", exc_info=True)
+    return False

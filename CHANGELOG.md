@@ -5,6 +5,23 @@ All notable changes to the NEPHILIM project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Turn timing. Each session turn logs one `[TurnTiming]` JSON line covering prompt assembly,
+  generation, research, tool brain, the groundedness gate, rule checks and retries, image handoff,
+  persistence, summarization and post-turn work. It also records Ollama's own load, prefill and
+  decode times and flags a cold model load.
+- `scripts/latency_report.py` prints p50 and p90 per persona and per stage from the messages
+  table and the backend log. It opens the database read-only.
+
+### Fixed
+
+- `messages.latency_ms` was NULL on every assistant row. The persist step read a `latency` key
+  that nothing set. It now stores the time from receiving the user turn to the final reply.
+- The HTTP completion transport dropped Ollama's `prompt_eval_duration` and `eval_duration`.
+
 ## [0.12.0] - 2026-11-01
 
 ### Added

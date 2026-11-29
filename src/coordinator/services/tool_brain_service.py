@@ -36,6 +36,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
+from .. import turn_timing
+
 logger = logging.getLogger(__name__)
 
 # Spurious synthesis-refusal detector. The daily driver is abliterated, but
@@ -200,7 +202,7 @@ class ToolBrainService:
         think_kw = wire_think(st.ollama.reasoning)
         opts = {"temperature": 0.4, "num_predict": st.ollama.max_output_tokens,
                 "num_ctx": st.ollama.context_window, **(sampling_overrides or {})}
-        client = self._client_or_default()
+        client = turn_timing.observed(self._client_or_default())
         messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": f"{evidence}\n\nQuestion: {question}"},
@@ -277,7 +279,7 @@ class ToolBrainService:
                          "num_ctx": st.ollama.context_window}
         prose_opts = {**decision_opts, **(sampling_overrides or {})}
         opts = prose_opts if prose_expected else decision_opts
-        client = self._client_or_default()
+        client = turn_timing.observed(self._client_or_default())
 
         persona_key = persona_card.get("key", "")
         granted = registry.toolsets_for_persona(persona_card)
