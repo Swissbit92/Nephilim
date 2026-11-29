@@ -119,12 +119,15 @@ class TestTheWriterRecordsProvenance:
                 self.added = []
                 self._existing = [{"text": t} for t in existing]
 
-            def current_facts(self, operator_id, limit=256):
+            def facts_visible_to(self, operator_id, persona_key, limit=256):
+                self.read_as = persona_key
                 return list(self._existing)
 
-            def add_fact(self, operator_id, text, *, asserted_by,
-                         origin="learned", source_session_id=None):
+            def add_fact(self, operator_id, text, *, asserted_by, scope,
+                         learned_by=None, origin="learned",
+                         source_session_id=None):
                 self.added.append((text, asserted_by, origin, source_session_id))
+                self.scoping = (learned_by, scope)
                 return "fid"
         return _R()
 
@@ -378,13 +381,17 @@ class TestTheCursorDisciplineInTheHandler:
     class _Repo:
         def __init__(self):
             self.added = []
+            self.scoping = []
+            self.read_as = []
 
-        def current_facts(self, operator_id, limit=256):
+        def facts_visible_to(self, operator_id, persona_key, limit=256):
+            self.read_as.append(persona_key)
             return []
 
-        def add_fact(self, operator_id, text, *, asserted_by,
-                     origin="learned", source_session_id=None):
+        def add_fact(self, operator_id, text, *, asserted_by, scope,
+                     learned_by=None, origin="learned", source_session_id=None):
             self.added.append(text)
+            self.scoping.append((learned_by, scope))
             return "fid"
 
     class _Profile:
@@ -536,9 +543,9 @@ class TestTheCursorDisciplineInTheHandler:
         """🔴 THE DEFECT THIS MILESTONE FIXES ON THE WAY PAST.
 
         `if repo is None: return 0` sat ABOVE the profile update, so a Neo4j
-        outage lost the SQLite write too — and `_operator_facts` falls back to
-        SQLite on any graph failure, so the fallback had nothing to fall back
-        to. A graph outage took out BOTH stores.
+        outage lost the SQLite write too, so a graph outage took out BOTH stores.
+        (The SQLite profile still feeds the flag-OFF recall path; with the flag
+        ON it is no longer a fallback, being persona-blind.)
         """
         prof = self._Profile()
         written, _c = self._run(repo=None, episode=self._Episode(),
@@ -587,3 +594,41 @@ class TestTheCursorDisciplineInTheHandler:
         assert calls["window"] == ["m1", "m2", "m3"], "the gate's window was trimmed"
         assert written == 1
         assert not ep.advances, "a gate job touched the cursor"
+
+    # --- persona scope (step 2) ---------------------------------------------
+    def test_a_fact_is_scoped_to_its_learner_and_dedup_reads_as_the_learner(self):
+        repo, ep = self._Repo(), self._Episode()
+        written, _c = self._run(repo=repo, episode=ep,
+                                job=self._job(self._msgs(2), persona_key="gwen"))
+        assert written == 1
+        assert repo.scoping == [("gwen", "gwen")]
+        assert repo.read_as == ["gwen"], (
+            "dedup must be against what the LEARNER can see, not every fact: "
+            "otherwise eeva can never learn a fact gwen holds privately")
+
+    def test_an_alias_selector_is_canonicalised_for_write_and_read(self):
+        """The job carries the session SELECTOR, which may be any accepted
+        alias. Scoping by the raw string would create a second, phantom persona."""
+        repo, ep = self._Repo(), self._Episode()
+        self._run(repo=repo, episode=ep, job=self._job(
+            self._msgs(2), persona_key="E.E.V.A. \u2014 The Primarch"))
+        assert repo.scoping == [("nephilim_eeva", "nephilim_eeva")]
+        assert repo.read_as == ["nephilim_eeva"]
+
+    @pytest.mark.parametrize("selector", ["", "no_such_persona"])
+    def test_an_unresolvable_persona_refuses_the_write_and_does_not_advance(
+            self, selector, caplog):
+        """ADR-023: advancing after a refusal turns a transient error into
+        permanent loss. `_persona_of` returns "" when its lookup raises."""
+        import logging
+
+        repo, ep, prof = self._Repo(), self._Episode(), self._Profile()
+        with caplog.at_level(logging.ERROR):
+            written, _c = self._run(
+                repo=repo, episode=ep, profile=prof,
+                job=self._job(self._msgs(2), persona_key=selector))
+        assert written == 0
+        assert repo.added == [], "an unscoped / wrongly scoped fact was written"
+        assert ep.advances == [], "the cursor advanced over a refused window"
+        assert prof.updated == 1, "the SQLite profile write is kept as before"
+        assert any(r.levelno == logging.ERROR for r in caplog.records)

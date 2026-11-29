@@ -552,45 +552,60 @@ def _append_author_note(state: ChatTurnState, deps: ChatDeps) -> None:
 
 
 def _operator_facts(state: ChatTurnState, mem) -> list[str]:
-    """The operator's facts, from the GRAPH when enabled, else SQLite.
+    """The operator's facts THIS persona may see.
 
-    ⚠️ Falls back on ANY failure — flag off, no driver, empty read, outage. The
-    graph becoming the system of record for facts is a migration, not a big
-    bang, and a turn must never fail because a read did. An EMPTY graph is the
-    normal state before `seed_operator_facts.py` has run, so it falls back
-    rather than showing her nothing.
+    Flag OFF (`facts_from_graph=False`): the SQLite profile, exactly as before.
+
+    Flag ON: the graph only, scoped to the persona (`facts_visible_to`). Every
+    degraded case returns [] and NEVER falls through to
+    `user_profile.get_recall_facts()`: that list is persona-blind, so serving it
+    on an empty read or an outage would hand every persona every fact, including
+    ones scoped private to another persona. An empty scoped read is a real
+    answer, not a missing one. Trade-off, chosen deliberately: during a Neo4j
+    outage she recalls nothing rather than everything (rules already depend on
+    the graph).
     """
-    if mem.facts_from_graph and state.user_id:
-        try:
-            from .. import startup
-            from ..config import get_settings
-            from ..repositories.operator_fact_repository import (
-                OperatorFactRepository,
-            )
+    if not mem.facts_from_graph:
+        return state.user_profile.get_recall_facts()
 
-            cfg = get_settings().graph
-            driver = startup.get_neo4j_driver() if cfg.enabled else None
-            if driver is not None:
-                rows = OperatorFactRepository(driver, cfg.database).current_facts(
-                    state.user_id
-                )
-                texts = [r["text"] for r in rows if (r.get("text") or "").strip()]
-                if texts:
-                    logger.info(
-                        "[RecallFacts] %d operator facts read from the GRAPH",
-                        len(texts),
-                    )
-                    return texts
-                logger.info(
-                    "[RecallFacts] graph holds no facts for %s — falling back to "
-                    "SQLite (normal before seed_operator_facts.py has run)",
-                    state.user_id,
-                )
-        except Exception as e:  # noqa: BLE001 - never break a turn over a read
-            logger.warning(
-                "[RecallFacts] graph fact read failed (non-fatal, using SQLite): %s", e
+    if not state.user_id:
+        return []
+    try:
+        from .. import startup
+        from ..config import get_settings
+        from ..persona_loader import canonical_persona_key
+        from ..repositories.operator_fact_repository import (
+            OperatorFactRepository,
+        )
+
+        persona = canonical_persona_key(getattr(state, "persona_key", None))
+        if not persona:
+            logger.error(
+                "[RecallFacts] persona selector %r does not resolve — serving "
+                "no operator facts (fail closed)",
+                getattr(state, "persona_key", None),
             )
-    return state.user_profile.get_recall_facts()
+            return []
+        cfg = get_settings().graph
+        driver = startup.get_neo4j_driver() if cfg.enabled else None
+        if driver is None:
+            logger.error("[RecallFacts] no graph driver — serving no operator facts")
+            return []
+        rows = OperatorFactRepository(driver, cfg.database).facts_visible_to(
+            state.user_id, persona
+        )
+        texts = [r["text"] for r in rows if (r.get("text") or "").strip()]
+        logger.info(
+            "[RecallFacts] %d operator fact(s) visible to %s read from the GRAPH",
+            len(texts), persona,
+        )
+        return texts
+    except Exception as e:  # noqa: BLE001 - never break a turn over a read
+        logger.error(
+            "[RecallFacts] graph fact read failed — serving no operator facts "
+            "(never the persona-blind SQLite list): %s", e
+        )
+        return []
 
 
 def _build_turn_prompt(state: ChatTurnState, deps: ChatDeps) -> None:
@@ -1073,11 +1088,9 @@ def _apply_post_turn_updates(state: ChatTurnState, deps: ChatDeps) -> None:
                 # hours-long staleness came from bounded CONCURRENT ingestion at
                 # scale, which one job on one thread does not have.
                 #
-                # The SQLite write below is kept as well, deliberately: the graph
-                # is becoming the system of record for facts but the migration is
-                # not finished, and `_operator_facts` still falls back to SQLite
-                # on any graph failure. Dropping the SQLite write would make that
-                # fallback fall back to nothing.
+                # The SQLite write below is kept as well, deliberately: it still
+                # feeds the flag-OFF path of `_operator_facts`. With the flag ON
+                # that list is never read as a fallback (it is persona-blind).
                 # Module ref resolved at CALL time, not `from ..startup import
                 # get_X` — that is the repo's patch-path contract, so a test
                 # patching src.coordinator.startup.get_X still intercepts.

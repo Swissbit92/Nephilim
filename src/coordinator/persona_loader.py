@@ -118,6 +118,23 @@ def resolve_persona_strict(selector: str | None) -> dict | None:
     return idx.get(selector) or idx.get(selector.lower())
 
 
+def canonical_persona_key(selector: str | None) -> str:
+    """The canonical card key for a persona SELECTOR, or "" when it matches none.
+
+    A session records the selector the client used, which may be any accepted
+    alias (``coordinator_label``, ``display_name``, ``key``; see
+    ``_cards_by_all_names``). Anything that records or filters DATA by persona
+    must use this, not the raw selector, or one persona becomes several.
+
+    Strict on purpose (no ``cards[0]`` fallback, unlike ``get_persona_card``): a
+    fact scoped to a persona nobody selected is a leak or a loss. "" means
+    "could not resolve" and callers must fail closed.
+    """
+    card = resolve_persona_strict(selector)
+    key = card.get("key") if card else None
+    return key.strip() if isinstance(key, str) else ""
+
+
 def progression_participant(card: dict | None) -> bool:
     """Whether this persona takes part in the NEPHILIM progression system.
 

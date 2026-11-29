@@ -45,6 +45,7 @@ Invalidate, never delete.
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any, Dict, List, Optional
 
 from ..graph_driver import read, write
@@ -58,6 +59,24 @@ ASSERTED_BY = frozenset({"user", "assistant", "operator_curated", "card"})
 #: How the fact arrived. Reuses the identity vocabulary so one word means one
 #: thing across the graph — `cmp.cq02` partitions on exactly this.
 FACT_ORIGINS = frozenset({"card", "learned", "conversation", "inferred"})
+
+#: `scope` value meaning "every persona may read this fact".
+SCOPE_SHARED = "shared"
+
+#: Shape of a canonical persona key. Live keys include capitals and underscores
+#: (`Gojo`, `nephilim_eeva`, `gwen_dev`), so this is a shape check, not a list:
+#: the repository cannot import the card loader's registry without a cycle, and
+#: callers canonicalise the SELECTOR before they get here.
+_PERSONA_KEY = re.compile(r"^[A-Za-z][A-Za-z0-9_\-]{0,63}$")
+
+
+def validate_persona_key(value: Any, *, field: str) -> str:
+    if not isinstance(value, str) or not _PERSONA_KEY.match(value):
+        raise ValueError(
+            f"{field}={value!r} is not a persona-key-shaped string "
+            "(letters, digits, '_' or '-', starting with a letter)"
+        )
+    return value
 
 
 class OperatorFactRepository:
@@ -94,9 +113,19 @@ class OperatorFactRepository:
     # ---------- write -----------------------------------------------------
 
     def add_fact(self, operator_id: str, text: str, *, asserted_by: str,
+                 scope: str,
+                 learned_by: str | None = None,
                  origin: str = "learned",
                  source_session_id: Optional[str] = None) -> Optional[str]:
         """Record one fact about the operator. Returns its `fact_id`.
+
+        🔴 `scope` IS A REQUIRED KEYWORD. "shared" = every persona may read it;
+        any other value is a canonical persona key = visible to THAT persona
+        only. There is deliberately no default: a default would be a policy
+        nobody chose, and an unscoped fact is invisible to every scoped read
+        (`facts_visible_to` fails closed). `learned_by` is the canonical key of
+        the persona whose conversation produced it, or None when the operator
+        curated it. Callers must pass CANONICAL keys, not session selectors.
 
         Refuses rather than coerces on an unknown vocabulary value: a silently
         accepted `asserted_by` is indistinguishable from a correct one later, and
@@ -109,6 +138,10 @@ class OperatorFactRepository:
             )
         if origin not in FACT_ORIGINS:
             raise ValueError(f"origin={origin!r} is not in {sorted(FACT_ORIGINS)}")
+        if scope != SCOPE_SHARED:
+            validate_persona_key(scope, field="scope")
+        if learned_by is not None:
+            validate_persona_key(learned_by, field="learned_by")
         text = (text or "").strip()
         if not text:
             return None
@@ -127,6 +160,8 @@ class OperatorFactRepository:
                 origin:            $origin,
                 asserted_by:       $asserted_by,
                 source_session_id: $source_session_id,
+                learned_by:        $learned_by,
+                scope:             $scope,
                 valid_from:        $stamp,
                 created_at:        $stamp
             })
@@ -136,6 +171,7 @@ class OperatorFactRepository:
             operator_id=operator_id, fact_id=fact_id, text=text,
             origin=origin, asserted_by=asserted_by,
             source_session_id=source_session_id, stamp=stamp,
+            learned_by=learned_by, scope=scope,
         )
         return fact_id
 
@@ -175,6 +211,9 @@ class OperatorFactRepository:
         every still-valid fact has a null `valid_to`, and a bare comparison
         against null yields null, which WHERE treats as false. `cmp.cq01`'s
         negative fixture is the other half: an expired fact must not appear.
+
+        UNSCOPED, for operator tooling (MCP, scripts). Anything that builds a
+        PERSONA's prompt must use `facts_visible_to`.
         """
         return read(
             self._driver,
@@ -191,6 +230,44 @@ class OperatorFactRepository:
             LIMIT $limit
             """,
             self._database, operator_id=operator_id, limit=int(limit),
+        )
+
+    def facts_visible_to(self, operator_id: str, persona_key: str, *,
+                         limit: int = 256) -> list[dict[str, Any]]:
+        """Current facts a given persona may read: shared, or scoped to it.
+
+        POLICY (in code, not on the card, so no identity fingerprint moves): a
+        persona sees `scope = 'shared'` plus `scope = <its canonical key>`.
+        `gwen_dev` therefore sees only the shared facts. That is intended: it is
+        a test persona and must not inherit gwen's private ones.
+
+        ⚠️ FAILS CLOSED. A fact with no `scope` property (written by old code
+        between a backfill and a deploy) makes both comparisons NULL, which
+        WHERE treats as false, so it is excluded. That is the point; do not
+        "fix" it with `IS NULL OR`. `persona_key` must be CANONICAL; an empty
+        one returns nothing rather than everything.
+        """
+        if not persona_key:
+            return []
+        return read(
+            self._driver,
+            """
+            MATCH (f:Fact)-[:ABOUT]->(o:Operator {operator_id: $operator_id})
+            WHERE f.valid_to IS NULL
+              AND (f.scope = 'shared' OR f.scope = $persona_key)
+            RETURN f.fact_id           AS fact_id,
+                   f.text              AS text,
+                   f.origin            AS origin,
+                   f.asserted_by       AS asserted_by,
+                   f.source_session_id AS source_session_id,
+                   f.learned_by        AS learned_by,
+                   f.scope             AS scope,
+                   f.valid_from        AS valid_from
+            ORDER BY f.valid_from ASC, f.fact_id ASC
+            LIMIT $limit
+            """,
+            self._database, operator_id=operator_id, persona_key=persona_key,
+            limit=int(limit),
         )
 
     def facts_at(self, operator_id: str, when: str, *,

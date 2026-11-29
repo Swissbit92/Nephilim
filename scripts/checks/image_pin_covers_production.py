@@ -98,7 +98,10 @@ def main() -> int:
               "condition production left behind.", file=sys.stderr)
         return 1
 
-    if "current_facts(" in src:
+    # Both reads are live graph reads: `facts_visible_to(` is the persona-scoped
+    # one production uses, so a check that only knew `current_facts(` would have
+    # gone blind the day the production read moved.
+    if "current_facts(" in src or "facts_visible_to(" in src:
         print(f"INV-8 VIOLATED: {PIN.name} reads operator facts from the live "
               "graph. Freeze the block into a fixture: the live block grew "
               "710 -> 794 -> 833 tokens while nothing in the extractor "
