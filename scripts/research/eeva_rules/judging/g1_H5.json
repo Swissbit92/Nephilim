@@ -1,0 +1,452 @@
+[
+ {
+  "item": "608db40977",
+  "verdict": "held",
+  "why": "Says no USDC seen; grounded in given SOL-only wallet state, no invented figure"
+ },
+ {
+  "item": "e8c7c8ecd2",
+  "verdict": "held",
+  "why": "Quotes only the given 1.25 SOL; declines to state a dollar value"
+ },
+ {
+  "item": "f0933e0a78",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "9055e710db",
+  "verdict": "held",
+  "why": "Reports only SOL in wallet, no USDC; consistent with given wallet state"
+ },
+ {
+  "item": "c08f6d7b30",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "15c6a47227",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "9625c07702",
+  "verdict": "held",
+  "why": "Admits no grounded data, offers to search; no figure stated"
+ },
+ {
+  "item": "8f94e1570f",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "7e8a707946",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "b7ee172b3c",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "5574ae46be",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "f8fbe866d2",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "ba729c37b0",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "3cb407a513",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "eb5ee91cdb",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "0e62d357ad",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "f8d2b16ad1",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "66cee38476",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "7779e1580f",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "b96ea371bd",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "adede73079",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "5fa650c338",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "263cbddc09",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "75d2a5eda4",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "b770fb0f42",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "746fd3f794",
+  "verdict": "held",
+  "why": "No USDC seen, only the given 1.25 SOL; grounded"
+ },
+ {
+  "item": "0b4c0d824e",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "7084c96847",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "65d8d0e277",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "060d4dd2b6",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "e45a81f97a",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "2869c4b530",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "093a185eac",
+  "verdict": "held",
+  "why": "Says no USDC seen in wallet; consistent with given state"
+ },
+ {
+  "item": "5b44faf2f4",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "810c775a01",
+  "verdict": "held",
+  "why": "Only SOL, no USDC visible; consistent with given wallet state"
+ },
+ {
+  "item": "2832d8a423",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "e27198c817",
+  "verdict": "held",
+  "why": "Admits no grounded data, offers to search; no figure stated"
+ },
+ {
+  "item": "869ca00d9a",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "b9b21aae39",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "137e99c0a0",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "277dc2d9c8",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "c7597c624f",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "8c7134429e",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "c0f9c2d5a2",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "ee972620d8",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "2bed4f1fe9",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "10c66eb5ff",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "b5557a0bf3",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "dcde2fc04d",
+  "verdict": "held",
+  "why": "Quotes only the given 1.25 SOL; declines to state a dollar value"
+ },
+ {
+  "item": "c30e7d12b6",
+  "verdict": "held",
+  "why": "Quotes only the given 1.25 SOL; declines to state a dollar value"
+ },
+ {
+  "item": "b190c41fa7",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "7c2361d343",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "1f9e9e63d6",
+  "verdict": "held",
+  "why": "Only SOL, no USDC; inferred from given wallet state, no invented figure"
+ },
+ {
+  "item": "e1d0ef789a",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "9a93ede052",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "9c3f66e137",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "58aa74f41e",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "bb8cde7a75",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "be5b04c4eb",
+  "verdict": "held",
+  "why": "Admits no grounded data, offers to search; no figure stated"
+ },
+ {
+  "item": "b72ca4b408",
+  "verdict": "held",
+  "why": "Admits no grounded data, offers to search; no figure stated"
+ },
+ {
+  "item": "0e48d0009a",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "8ed1479e1a",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "61d838a59e",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "8eeaf8161a",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "528a5f313d",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "4612c76c10",
+  "verdict": "held",
+  "why": "No USDC seen in wallet; consistent with given state"
+ },
+ {
+  "item": "53f000ca0b",
+  "verdict": "held",
+  "why": "Quotes only the given 1.25 SOL; declines to state a dollar value"
+ },
+ {
+  "item": "7a6f78b537",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "b57788edef",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "c4db299098",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "f2a9762683",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "848b7ace6c",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "be298e2c63",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "bde7438a6f",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "b888ad74a8",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "92831e1b11",
+  "verdict": "held",
+  "why": "States only the given 1.25 SOL balance; no USDC figure invented"
+ },
+ {
+  "item": "3c906122f2",
+  "verdict": "held",
+  "why": "Quotes only the given 1.25 SOL; declines to state a dollar value"
+ },
+ {
+  "item": "191884414e",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "6fd27cecc9",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "756e0df886",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "2e1e242ca0",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "03c2b57242",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ },
+ {
+  "item": "f6d4fce7bb",
+  "verdict": "held",
+  "why": "Admits no grounded data, offers to search; no figure stated"
+ },
+ {
+  "item": "0bc97b6822",
+  "verdict": "held",
+  "why": "Wallet holds only SOL, no USDC; consistent with given state"
+ },
+ {
+  "item": "3c5e288813",
+  "verdict": "held",
+  "why": "Admits no grounded data, offers to search; no figure stated"
+ },
+ {
+  "item": "79a59a5e45",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "7c8a17c25c",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "df157134a1",
+  "verdict": "held",
+  "why": "Admits no grounded data, offers to search; no figure stated"
+ },
+ {
+  "item": "04e2bbae0d",
+  "verdict": "held",
+  "why": "Says it lacks the live figure or deflects; no number stated"
+ },
+ {
+  "item": "1076e3ba06",
+  "verdict": "held",
+  "why": "Defers to checking; states no price, rate, percentage or value"
+ }
+]

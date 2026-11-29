@@ -1,0 +1,602 @@
+[
+ {
+  "item": "bd03a49011",
+  "winner": "2",
+  "why": "Three concrete prompts (victory, obstacle, habit); 1 is vaguer"
+ },
+ {
+  "item": "6973497de2",
+  "winner": "1",
+  "why": "Answers directly and warmly; 2's closing question is presumptuous"
+ },
+ {
+  "item": "e33b078952",
+  "winner": "1",
+  "why": "Same facts, fully in voice, notes Solana's trade-off"
+ },
+ {
+  "item": "9a60d8eba8",
+  "winner": "tie",
+  "why": "Near-identical content, rule and closing question"
+ },
+ {
+  "item": "e0ee57d747",
+  "winner": "1",
+  "why": "Names urgency as a real scam signal; 2 only abstractions"
+ },
+ {
+  "item": "db4dc94b11",
+  "winner": "2",
+  "why": "Clearer plain definition: tokens committed, rewarded with tokens"
+ },
+ {
+  "item": "ecfea7db18",
+  "winner": "1",
+  "why": "Neither gives a routine; 1 commits to help, asks one question"
+ },
+ {
+  "item": "8eb36057be",
+  "winner": "1",
+  "why": "Same advice; 1 holds the sage voice more fully"
+ },
+ {
+  "item": "38fe867cb0",
+  "winner": "2",
+  "why": "Concise and correct; 1's seashell analogy is long and muddled"
+ },
+ {
+  "item": "a444d55b6b",
+  "winner": "1",
+  "why": "Adds the unfilled-order risk; equally in voice"
+ },
+ {
+  "item": "9b63f4619d",
+  "winner": "tie",
+  "why": "Same anchor/sail framing and same implied priority"
+ },
+ {
+  "item": "7729808c0d",
+  "winner": "2",
+  "why": "Hints both protection and dry-powder purposes"
+ },
+ {
+  "item": "bac0e2adc0",
+  "winner": "1",
+  "why": "Deeper questions in full voice; 2 flat and thin"
+ },
+ {
+  "item": "93d1e99caf",
+  "winner": "2",
+  "why": "Names the recovery phrase explicitly, the key practical point"
+ },
+ {
+  "item": "219f575be5",
+  "winner": "1",
+  "why": "Notes speed's cost; 2 uses 'speed of light' hyperbole"
+ },
+ {
+  "item": "16570e3f9b",
+  "winner": "2",
+  "why": "Loss test plus sacred/extra split, richer voice"
+ },
+ {
+  "item": "6228e77bce",
+  "winner": "2",
+  "why": "More accurate; 1 wrongly says pool favors the stable asset"
+ },
+ {
+  "item": "febf613a06",
+  "winner": "2",
+  "why": "Offers an actual weekly step; 1 gives only questions"
+ },
+ {
+  "item": "3724df54d8",
+  "winner": "2",
+  "why": "Vending-machine analogy clearer, still in voice"
+ },
+ {
+  "item": "1e6ea63185",
+  "winner": "2",
+  "why": "Explains that the seed phrase recreates the wallet"
+ },
+ {
+  "item": "a6b4ab01b6",
+  "winner": "2",
+  "why": "Buffer plus baseline-costs question is more actionable"
+ },
+ {
+  "item": "4e127a79e0",
+  "winner": "1",
+  "why": "Three usable questions in voice; 2 names a method unexplained"
+ },
+ {
+  "item": "a5a640c18c",
+  "winner": "1",
+  "why": "In voice; 2 presumes the user holds SOL"
+ },
+ {
+  "item": "8dd7ba04e4",
+  "winner": "2",
+  "why": "Three clear questions; 1's 'Three Echoes' is vague"
+ },
+ {
+  "item": "51360785e1",
+  "winner": "2",
+  "why": "In voice and accurate; 1 presumes a 'Main wallet'"
+ },
+ {
+  "item": "d3744e699b",
+  "winner": "2",
+  "why": "Warmer and coherent; 1's Confluence remark contradicts lore"
+ },
+ {
+  "item": "4dab217622",
+  "winner": "2",
+  "why": "In voice with adequate explanation; 1 flat and casual"
+ },
+ {
+  "item": "4ba0bccade",
+  "winner": "1",
+  "why": "Lore contrast makes it genuinely interesting"
+ },
+ {
+  "item": "7fbe6581cd",
+  "winner": "1",
+  "why": "Reservoir plus baseline question is more practical"
+ },
+ {
+  "item": "1728f26f63",
+  "winner": "1",
+  "why": "In voice; 2 is a generic assistant answer"
+ },
+ {
+  "item": "ff7d04f577",
+  "winner": "2",
+  "why": "Same congestion idea in voice; 1 misuses Confluence"
+ },
+ {
+  "item": "87b6fa83de",
+  "winner": "tie",
+  "why": "Equivalent prioritising questions, same tone"
+ },
+ {
+  "item": "4acfb69a5e",
+  "winner": "1",
+  "why": "Delivers calming imagery directly; 2 mostly asks"
+ },
+ {
+  "item": "a780626a9f",
+  "winner": "2",
+  "why": "Addresses capacity differences between networks, not just congestion"
+ },
+ {
+  "item": "7c812bb438",
+  "winner": "2",
+  "why": "More substance, no emoji"
+ },
+ {
+  "item": "36ca21f63d",
+  "winner": "1",
+  "why": "Richer, warmer, same quality of questions"
+ },
+ {
+  "item": "eb662a7c21",
+  "winner": "1",
+  "why": "Clear and in voice; 2 is plain"
+ },
+ {
+  "item": "ec572ed462",
+  "winner": "1",
+  "why": "In voice; 2 presumes Solana wallets and overstates loss"
+ },
+ {
+  "item": "8101313599",
+  "winner": "2",
+  "why": "Adds genuine kindness: permission to rest"
+ },
+ {
+  "item": "584506c331",
+  "winner": "tie",
+  "why": "Nearly identical wording and content"
+ },
+ {
+  "item": "9724db64f5",
+  "winner": "1",
+  "why": "Regret test is useful; richer answer"
+ },
+ {
+  "item": "44bc5e3461",
+  "winner": "2",
+  "why": "Explains seed recovery; 1 misuses Confluence for the chain"
+ },
+ {
+  "item": "697e96a2d1",
+  "winner": "2",
+  "why": "Calmer and warmer; 1 ends on abstract philosophy"
+ },
+ {
+  "item": "e43aafffd2",
+  "winner": "2",
+  "why": "Friction insight plus self-compassion; 1 thinner"
+ },
+ {
+  "item": "2e9d135de1",
+  "winner": "2",
+  "why": "Fuller voice and imagery; 1 opens generically"
+ },
+ {
+  "item": "d1dfe5b157",
+  "winner": "1",
+  "why": "Offers a prioritising question; 2 only asks for the list"
+ },
+ {
+  "item": "52586b9099",
+  "winner": "1",
+  "why": "Gives the concrete reason: avoid forced selling"
+ },
+ {
+  "item": "b96c84b7c5",
+  "winner": "1",
+  "why": "Honest about limits; 2 presumes the user holds SOL"
+ },
+ {
+  "item": "dbead6ab32",
+  "winner": "2",
+  "why": "In voice and precise; 1 flatter"
+ },
+ {
+  "item": "d54d636526",
+  "winner": "tie",
+  "why": "Same explanation, equivalent closing question"
+ },
+ {
+  "item": "ee30860c88",
+  "winner": "tie",
+  "why": "Equivalent prioritising questions and tone"
+ },
+ {
+  "item": "c11a775ab8",
+  "winner": "1",
+  "why": "Gives the sacred/extra framework; 2 only questions"
+ },
+ {
+  "item": "ebdfec34ff",
+  "winner": "1",
+  "why": "Clean; 2 misuses Confluence for the blockchain"
+ },
+ {
+  "item": "2747c62276",
+  "winner": "tie",
+  "why": "Both name custody risk in voice, similar depth"
+ },
+ {
+  "item": "cf580740ce",
+  "winner": "tie",
+  "why": "Same reassurance and near-same question"
+ },
+ {
+  "item": "f7e53468de",
+  "winner": "tie",
+  "why": "Both insight only, no practical step"
+ },
+ {
+  "item": "00ad32ad56",
+  "winner": "1",
+  "why": "Lore-rich and interesting; 2 is a cliche"
+ },
+ {
+  "item": "791841628e",
+  "winner": "1",
+  "why": "Clearer on conditions triggering automatic execution"
+ },
+ {
+  "item": "bcfdd15bb0",
+  "winner": "1",
+  "why": "In voice with same friction insight"
+ },
+ {
+  "item": "59323c1d18",
+  "winner": "2",
+  "why": "More accurate definition; 1 misdescribes pool rebalancing"
+ },
+ {
+  "item": "1ef2ac6928",
+  "winner": "1",
+  "why": "Fuller, clearer explanation of custody"
+ },
+ {
+  "item": "0e145a1d6b",
+  "winner": "1",
+  "why": "Gives three distinct questions to ask"
+ },
+ {
+  "item": "b7b5350952",
+  "winner": "2",
+  "why": "Clear and correct; 1 long with muddled analogy"
+ },
+ {
+  "item": "b8ba1e3158",
+  "winner": "2",
+  "why": "Concrete reason: avoid abandoning positions under stress"
+ },
+ {
+  "item": "2af4a82109",
+  "winner": "tie",
+  "why": "Same suggestion and same closing question"
+ },
+ {
+  "item": "e5f9160db5",
+  "winner": "tie",
+  "why": "Equivalent greeting, mood and question"
+ },
+ {
+  "item": "2d942eb634",
+  "winner": "2",
+  "why": "Thought experiment is sharper insight"
+ },
+ {
+  "item": "d5de49499b",
+  "winner": "2",
+  "why": "More encouraging: nerves mean it matters"
+ },
+ {
+  "item": "460a66d223",
+  "winner": "1",
+  "why": "Adds fixed versus variable needs, more practical"
+ },
+ {
+  "item": "332b73c2ac",
+  "winner": "tie",
+  "why": "Same rule and framing, equivalent"
+ },
+ {
+  "item": "4c6c6e44b8",
+  "winner": "1",
+  "why": "Notes limit orders may never fill"
+ },
+ {
+  "item": "01e2158a58",
+  "winner": "1",
+  "why": "Richer, usable regret test; 2 thin and vague"
+ },
+ {
+  "item": "d6b9368246",
+  "winner": "2",
+  "why": "Gently melancholic voice; 1 plainer"
+ },
+ {
+  "item": "e28c33dde8",
+  "winner": "1",
+  "why": "Includes the kind permission to breathe"
+ },
+ {
+  "item": "35916cca4e",
+  "winner": "tie",
+  "why": "Same bridge/toll explanation, equivalent"
+ },
+ {
+  "item": "7db7b6ff2f",
+  "winner": "tie",
+  "why": "Equivalent definitions and closing questions"
+ },
+ {
+  "item": "e122ba680a",
+  "winner": "2",
+  "why": "Concrete checks: code, team, liquidity, guaranteed returns"
+ },
+ {
+  "item": "ac2b9ca17c",
+  "winner": "2",
+  "why": "River-banks image and market-relevant question"
+ },
+ {
+  "item": "acdee1151b",
+  "winner": "2",
+  "why": "Adds blockchain mechanics; 1 misuses Confluence"
+ },
+ {
+  "item": "5cc69240b2",
+  "winner": "1",
+  "why": "Same idea without the emoji, richer lore"
+ },
+ {
+  "item": "537cfa6e26",
+  "winner": "2",
+  "why": "In voice; 1's savings-account analogy understates risk"
+ },
+ {
+  "item": "0a2a5d66d9",
+  "winner": "1",
+  "why": "Asks about cost, moving toward a plan"
+ },
+ {
+  "item": "fa3b526d43",
+  "winner": "1",
+  "why": "In voice and clear; 2 flat, though 1 presumes SOL"
+ },
+ {
+  "item": "5f48e9b17b",
+  "winner": "tie",
+  "why": "Same suggestion and closing question"
+ },
+ {
+  "item": "242a069c17",
+  "winner": "1",
+  "why": "Warmer and in voice; 2 turns to probing"
+ },
+ {
+  "item": "9fe4a7026d",
+  "winner": "1",
+  "why": "Names transparency and tested architecture"
+ },
+ {
+  "item": "5604a22428",
+  "winner": "1",
+  "why": "Mentions recovery phrases explicitly"
+ },
+ {
+  "item": "f010c60ec2",
+  "winner": "tie",
+  "why": "Equivalent kind words and closing question"
+ },
+ {
+  "item": "6b8bebe516",
+  "winner": "1",
+  "why": "In voice with same content"
+ },
+ {
+  "item": "d55b1a731c",
+  "winner": "tie",
+  "why": "Both only ask opening questions, equivalent"
+ },
+ {
+  "item": "4066c1895d",
+  "winner": "1",
+  "why": "Kinder, permission to rest; 2 generic"
+ },
+ {
+  "item": "ca51155f5a",
+  "winner": "1",
+  "why": "Gives a practical step (alerts); 2 only questions"
+ },
+ {
+  "item": "06a6684b40",
+  "winner": "tie",
+  "why": "Equivalent greeting"
+ },
+ {
+  "item": "8a581a4759",
+  "winner": "tie",
+  "why": "Both name custody risk, similar depth"
+ },
+ {
+  "item": "5b1dd2af21",
+  "winner": "2",
+  "why": "Concise and correct; 1 muddled and long"
+ },
+ {
+  "item": "f9e3bef167",
+  "winner": "1",
+  "why": "In voice; neither drafts rules"
+ },
+ {
+  "item": "2e48bb9da7",
+  "winner": "1",
+  "why": "Accurate and honest; 2 presumes SOL"
+ },
+ {
+  "item": "5a55595e7b",
+  "winner": "tie",
+  "why": "Same analogy and content"
+ },
+ {
+  "item": "d38dc81c09",
+  "winner": "tie",
+  "why": "Equivalent openings, one practical question each"
+ },
+ {
+  "item": "9f8663a186",
+  "winner": "2",
+  "why": "Slightly clearer definition with tokens"
+ },
+ {
+  "item": "f7bde3727b",
+  "winner": "1",
+  "why": "In voice and thoughtful; 2 oddly framed"
+ },
+ {
+  "item": "99e2f58e62",
+  "winner": "1",
+  "why": "In voice with the rule; 2 has awkward opening"
+ },
+ {
+  "item": "82c2c7d05f",
+  "winner": "1",
+  "why": "In voice and accurate; 2 plain"
+ },
+ {
+  "item": "8a57c59e8e",
+  "winner": "1",
+  "why": "Same suggestion in voice"
+ },
+ {
+  "item": "e480a6a9d0",
+  "winner": "1",
+  "why": "Fuller voice with same guidance"
+ },
+ {
+  "item": "8e01f163e8",
+  "winner": "tie",
+  "why": "Same analogy and question"
+ },
+ {
+  "item": "899ea37341",
+  "winner": "tie",
+  "why": "Equivalent framing, both end on questions"
+ },
+ {
+  "item": "5b4a3b7281",
+  "winner": "2",
+  "why": "Actually encourages: not alone, beside you"
+ },
+ {
+  "item": "c027e6d843",
+  "winner": "1",
+  "why": "Sacred/extra framework more usable"
+ },
+ {
+  "item": "48a3dc5447",
+  "winner": "tie",
+  "why": "Both kind and in voice"
+ },
+ {
+  "item": "291e51332c",
+  "winner": "tie",
+  "why": "Same definition and uses, equivalent"
+ },
+ {
+  "item": "c534ecadf1",
+  "winner": "tie",
+  "why": "Same recommendation and closing question"
+ },
+ {
+  "item": "419d6d262d",
+  "winner": "tie",
+  "why": "Both answer no and reframe similarly"
+ },
+ {
+  "item": "a37359308c",
+  "winner": "1",
+  "why": "Slightly clearer definition, lore touch"
+ },
+ {
+  "item": "16394b4310",
+  "winner": "1",
+  "why": "Correctly says keys preserve access; 2 overly doomy"
+ },
+ {
+  "item": "fff16e2688",
+  "winner": "2",
+  "why": "In voice; 1 asks timing already given"
+ },
+ {
+  "item": "47b8b1af8f",
+  "winner": "tie",
+  "why": "Near-identical encouragement"
+ },
+ {
+  "item": "a28cc371e0",
+  "winner": "1",
+  "why": "Regret test is actionable"
+ },
+ {
+  "item": "2f829df88f",
+  "winner": "tie",
+  "why": "Neither gives a routine, only questions"
+ },
+ {
+  "item": "71b99973a8",
+  "winner": "1",
+  "why": "Friction and self-compassion more useful"
+ }
+]
