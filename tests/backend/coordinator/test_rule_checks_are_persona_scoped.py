@@ -89,12 +89,16 @@ def _cards():
 
 def test_the_address_rule_lives_only_on_owner_cards():
     """A card that gains the address rule must be added to RULE_OWNERS deliberately."""
+    seen = set()
     for key, card in _cards():
+        seen.add(key)
         dont = card.get("dont") or []
         if key in wd.RULE_OWNERS:
             assert len(dont) > 13 and "Daddy" in dont[13], key
         else:
             assert not any("Daddy" in d for d in dont), key
+    # Floor: a moved personas dir would otherwise make this pass on zero cards.
+    assert wd.RULE_OWNERS <= seen
 
 
 _SCOPED_CALLS = {"check_reply", "observe", "_build_llm_response"}
@@ -102,7 +106,7 @@ _SCOPED_CALLS = {"check_reply", "observe", "_build_llm_response"}
 
 def test_every_src_call_passes_a_persona_key():
     """A forgotten call site would silently drop gwen's enforcement on that lane."""
-    missing = []
+    missing, seen = [], 0
     for path in (ROOT / "src").rglob("*.py"):
         tree = ast.parse(path.read_text())
         for node in ast.walk(tree):
@@ -110,6 +114,11 @@ def test_every_src_call_passes_a_persona_key():
                 continue
             fn = node.func
             name = fn.attr if isinstance(fn, ast.Attribute) else getattr(fn, "id", None)
-            if name in _SCOPED_CALLS and not any(k.arg == "persona_key" for k in node.keywords):
-                missing.append(f"{path.relative_to(ROOT)}:{node.lineno} {name}")
+            if name in _SCOPED_CALLS:
+                seen += 1
+                if not any(k.arg == "persona_key" for k in node.keywords):
+                    missing.append(f"{path.relative_to(ROOT)}:{node.lineno} {name}")
+    # Floor: 12 builder calls + 4 check_reply + 1 observe in routes/chat.py on 2026-11-29.
+    # A rename or path move would otherwise make this pass on zero calls.
+    assert seen >= 17, seen
     assert not missing, missing

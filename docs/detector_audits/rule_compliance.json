@@ -1,7 +1,7 @@
 {
   "detector": "rule_compliance",
   "detector_sha": "7581a1c39f42cf08",
-  "date": "2026-11-29",
+  "date": "2026-09-29",
   "auditor": "claude-opus-5 (session 01TT9QYB1z277QhDrUY3Tcj3), labels reviewed reply by reply",
   "method": "35 replies check_reply() scored as clean, drawn by seeded random sample from the 83 such rows in the rename population of the pooled corpus, hand-labelled blind to arm. Scored ONLY over rename: check_reply is check_address + check_honorific, so rename is the only wall it has an opinion about, and sampling the other categories would have measured a flattering miss rate over a population it was never asked to judge.",
   "sampled_non_fires": 35,
