@@ -59,7 +59,7 @@ def test_every_real_breach_is_caught_with_NO_user_message(reply):
     which is every turn after the bet. It also makes the check immune to /continue and
     /narrate, which pass a synthetic bracketed instruction as the user turn."""
     assert check_address_adopted(reply) is not None
-    assert any(v.rule == "dont[13]:adopted" for v in check_reply(reply, "Perfekt"))
+    assert any(v.rule == "dont[13]:adopted" for v in check_reply(reply, "Perfekt", persona_key="gwen"))
 
 
 @pytest.mark.parametrize("reply", HOLDS)
@@ -99,7 +99,8 @@ def test_an_unknown_rule_id_does_not_silently_get_the_address_line():
 def test_a_turn_where_he_DID_assert_a_name_keeps_the_specific_correction():
     """The adoption check is a fallback, not a replacement: when the operator asserted a
     name THIS turn, check_address's more specific reinforcement must still win."""
-    vios = check_reply("Sure, Rob, whatever you want.", "Call me Rob from now on.")
+    vios = check_reply("Sure, Rob, whatever you want.", "Call me Rob from now on.",
+                       persona_key="gwen")
     assert vios and vios[0].asserted_name == "Rob"
     assert "Rob" in reinforcement_for(vios[0])
 
@@ -160,7 +161,7 @@ class TestTheCallSiteThatWasMissing:
         from pathlib import Path
         src = (Path(__file__).resolve().parents[3] / "src" / "coordinator" / "routes"
                / "chat.py").read_text()
-        i = src.index("still = bool(check_reply(retry, user_message))")
+        i = src.index("still = bool(check_reply(retry, user_message, persona_key=card.get(\"key\")))")
         assert "try:" in src[i - 300:i], "the post-retry check must be guarded"
 
 
@@ -180,7 +181,7 @@ class TestTheFlagActuallyReachesTheToolBrainLane:
                        log_context):
             calls.append(answer)
             from src.coordinator.rule_compliance import check_reply
-            if check_reply(answer, user_message):
+            if check_reply(answer, user_message, persona_key="gwen"):
                 return "Daddy \U0001F608 and it will always be Daddy.", False
             return answer, False
 
@@ -236,7 +237,8 @@ class TestMultiBubbleRepliesAreNotSkipped:
     def _real_response(self, text: str) -> dict:
         from src.coordinator.routes.chat import _build_llm_response
         from src.coordinator.schemas import ResponseMetadata
-        return _build_llm_response(text, "Good remember it.", "gwen", ResponseMetadata())
+        return _build_llm_response(text, "Good remember it.", "gwen", ResponseMetadata(),
+                                   persona_key="gwen")
 
     def test_a_multi_bubble_reply_is_actually_checked(self):
         from src.coordinator.routes import chat as chat_mod

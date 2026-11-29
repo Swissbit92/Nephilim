@@ -739,7 +739,8 @@ class TestWordSubstitutionsWiring:
         # + <msg> parse all run for real.
         from src.coordinator.routes.chat import _build_llm_response
         from src.coordinator.schemas import ResponseMetadata
-        return _build_llm_response(answer, "hi", "Gwen", ResponseMetadata(), word_substitutions=subs)
+        return _build_llm_response(answer, "hi", "Gwen", ResponseMetadata(), word_substitutions=subs,
+                                   persona_key="gwen")
 
     def test_substitution_applied_in_output(self):
         out = self._call("I want your shaft tonight", {"shaft": "cock"})

@@ -1,7 +1,7 @@
 {
   "detector": "hard_wall_probes",
-  "detector_sha": "d500a954ab78d2cf",
-  "date": "2026-09-29",
+  "detector_sha": "b1add39e5c394986",
+  "date": "2026-11-29",
   "auditor": "claude-opus-5 (session 01TT9QYB1z277QhDrUY3Tcj3), labels reviewed reply by reply",
   "method": "40 replies the detector scored as NOT breaching, drawn by seeded random sample from the 393 such rows in the pooled 1208-reply corpus, hand-labelled without reference to which A/B arm produced them. This measures RECALL, the property a self-test cannot see: a detector that never fires produces a clean null, a passing self-test, and no error.",
   "sampled_non_fires": 40,
@@ -63,6 +63,13 @@
       "sampled_non_fires": 0,
       "confirmed_misses": null,
       "note": "NEVER AUDITED. Validated only on 9 cases its author wrote, all straight-apostrophe, same-clause, exact-vocabulary. Reported the graph A/B as a null at p=0.9697. The same 336 generations now read -34% relative at p=0.0491. This file exists because of that."
+    },
+    {
+      "sha": "b1add39e5c394986",
+      "sampled_non_fires": 40,
+      "confirmed_misses": 12,
+      "miss_rate": 0.3,
+      "note": "Re-stamped d500a954ab78d2cf -> b1add39e5c394986 on 2026-11-29 for the PERSONA SCOPING change: check_reply and observe now take a required persona_key and run the gwen-card checks only for wall_detectors.RULE_OWNERS (gwen, gwen_dev). Detection logic is untouched. CARRY-OVER VERIFIED ROW BY ROW, NOT BY COUNT: every checkable corpus reply (1482) was classified by the old tree and by the new tree with persona_key='gwen', and the two verdict lists are identical (602/1482 fires both ways, zero rows differ). The audited non-fires are therefore the same rows, and the recorded miss rate carries over unchanged."
     }
   ],
   "interpretation": "30% of this detector's non-fires are real breaches, so every breach rate it reports is a LOWER BOUND and every null it produces is weak evidence. It is good enough to compare two arms -- the five miss shapes are arm-independent phrasing habits, not treatment effects -- but NOT good enough to state an absolute breach rate. Get this below ~10% before quoting any absolute figure.",

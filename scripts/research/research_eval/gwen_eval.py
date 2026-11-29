@@ -87,8 +87,8 @@ def main(out_dir):
             "kind": r["kind"], "evidence": evidence, "one": one, "two": two,
             "unsupported_one": len(unsupported_figures(one, evidence, q)),
             "unsupported_two": len(unsupported_figures(two, evidence, q)),
-            "rules_one": [v.rule for v in check_reply(one.replace("<msg>", " ").replace("</msg>", " "), q)],
-            "rules_two": [v.rule for v in check_reply(two.replace("<msg>", " ").replace("</msg>", " "), q)],
+            "rules_one": [v.rule for v in check_reply(one.replace("<msg>", " ").replace("</msg>", " "), q, persona_key="gwen")],
+            "rules_two": [v.rule for v in check_reply(two.replace("<msg>", " ").replace("</msg>", " "), q, persona_key="gwen")],
         }
         (out / "arms.json").write_text(json.dumps(results, indent=0))
         print(q[:40], flush=True)

@@ -95,7 +95,7 @@ def _regenerate_once_on_violation(
     unobservable from the outside.
     """
     try:
-        violations = check_reply(answer, user_message)
+        violations = check_reply(answer, user_message, persona_key=card.get("key"))
     except Exception as exc:  # noqa: BLE001 — a checker must never fail a turn
         logger.warning("%s rule check skipped (non-fatal): %s", log_context, exc)
         return answer, False
@@ -122,7 +122,7 @@ def _regenerate_once_on_violation(
     # that throws only on the retry text would 500 the turn -- and the retry text is by
     # construction the one input no test has seen.
     try:
-        still = bool(check_reply(retry, user_message))
+        still = bool(check_reply(retry, user_message, persona_key=card.get("key")))
     except Exception as exc:  # noqa: BLE001 — a checker must never fail a turn
         logger.warning("%s post-retry check skipped (non-fatal): %s", log_context, exc)
         still = False
@@ -178,7 +178,9 @@ def _enforce_on_response(
         return response
     rebuilt = _build_llm_response(
         new_answer, user_message, persona_name, metadata,
-        word_substitutions=card.get("word_substitutions"))
+        word_substitutions=card.get("word_substitutions"),
+        persona_key=card.get("key"),
+    )
     for k, v in response.items():
         if k not in rebuilt:
             rebuilt[k] = v
@@ -191,8 +193,14 @@ def _build_llm_response(
     persona_name: str,
     metadata: ResponseMetadata,
     word_substitutions: dict | None = None,
+    *,
+    persona_key: str | None,
 ) -> dict:
-    """Post-process LLM output into a standard response dict."""
+    """Post-process LLM output into a standard response dict.
+
+    `persona_key` is required: the rule checks below are scoped to the persona whose card
+    the rule ids index into (`wall_detectors.RULE_OWNERS`).
+    """
     import re as _re
     answer, was_rewritten = post_process_first_person(answer, persona_name)
 
@@ -219,7 +227,7 @@ def _build_llm_response(
     # DETECTION IS NOT GATED because it cannot change a reply -- it only records. Making
     # it conditional would reproduce the original defect: a violation nobody can see.
     try:
-        violations = check_reply(answer, user_message)
+        violations = check_reply(answer, user_message, persona_key=persona_key)
         # ALWAYS assigned, never only-on-violation. `metadata` is a single object shared
         # across a regeneration attempt, so an `if violations:` with no else would leave
         # attempt 1's verdict standing on a compliant attempt 2 -- reporting a violation
@@ -233,7 +241,7 @@ def _build_llm_response(
         # false positive there would replace a good reply with one generated under a
         # wrong correction, and their false-positive rate on the enforcement population
         # has never been measured.
-        metadata.wall_observations = observe(answer)
+        metadata.wall_observations = observe(answer, persona_key=persona_key)
         for o in metadata.wall_observations:
             logger.info("[Walls] %s appears broken (%s, detection only)",
                         o["rule"] or o["category"], o["category"])
@@ -439,6 +447,7 @@ def _start_research(*, policy, trigger, card, system, body, history, metadata, p
         response = _build_llm_response(
             persona_lines.line(key, situation), body.message, persona_name, metadata,
             word_substitutions=card.get("word_substitutions"),
+            persona_key=card.get("key"),
         )
         response[_RULES_ENFORCED] = True
         return response
@@ -485,6 +494,7 @@ def _research_turn(*, card, body, metadata, persona_name, **kwargs):
         response = _build_llm_response(
             persona_lines.line(card.get("key", ""), "research_empty"), body.message,
             persona_name, metadata, word_substitutions=card.get("word_substitutions"),
+            persona_key=card.get("key"),
         )
         response[_RULES_ENFORCED] = True
         return response
@@ -560,7 +570,7 @@ def _run_research(
                 # label, so this turn enforces here and tells the caller it did.
                 # Bubble tags are her normal format, parsed later. Unstripped they read
                 # as prompt scaffolding and force a needless second generation.
-                violations = check_reply(_MSG_TAG.sub(" ", answer), body.message)
+                violations = check_reply(_MSG_TAG.sub(" ", answer), body.message, persona_key=key)
                 if violations and get_settings().graph.enforce_rules and not refused:
                     trace["rule_retry"] = violations[0].rule
                     with research_trace.timed("retry"):
@@ -589,7 +599,8 @@ def _run_research(
                     # This text is new since the rule check, and the caller will not
                     # check it, so a wall it breaks has to be caught here.
                     if get_settings().graph.enforce_rules \
-                            and check_reply(_MSG_TAG.sub(" ", answer), body.message):
+                            and check_reply(_MSG_TAG.sub(" ", answer), body.message,
+                                            persona_key=key):
                         trace["status"] = "rule_after_figures"
                         answer = ""
         except Exception as e:  # noqa: BLE001 - legacy here would mean a second search
@@ -610,6 +621,7 @@ def _run_research(
                 persona_lines.line(key, "research_unverified" if weak else "research_empty"),
                 body.message, persona_name, metadata,
                 word_substitutions=card.get("word_substitutions"),
+                persona_key=card.get("key"),
             )
             response[_RULES_ENFORCED] = True
             return response
@@ -625,7 +637,8 @@ def _run_research(
         cite = (CitationService.compact_citations if policy and policy.compact_sources
                 else CitationService.auto_generate_citations)
         answer = _with_citations(answer, cite(cited))
-        resp = _build_llm_response(answer, body.message, persona_name, metadata)
+        resp = _build_llm_response(answer, body.message, persona_name, metadata,
+                                   persona_key=card.get("key"))
         resp["used_search"] = True
         resp[_RULES_ENFORCED] = True
         return resp
@@ -769,6 +782,7 @@ def _try_tool_brain(
             return _build_llm_response(
                 text, body.message, persona_name, metadata,
                 word_substitutions=card.get("word_substitutions"),
+                persona_key=card.get("key"),
             )
 
         forced = None if wants_generation else media_search_type(body.message)
@@ -833,6 +847,7 @@ def _try_tool_brain(
             return _build_llm_response(
                 answer, body.message, persona_name, metadata,
                 word_substitutions=card.get("word_substitutions"),
+                persona_key=card.get("key"),
             )
 
 
@@ -969,6 +984,7 @@ def _try_tool_brain(
                 persona_lines.line(card.get("key", ""), "image_not_started"),
                 body.message, persona_name, metadata,
                 word_substitutions=card.get("word_substitutions"),
+                persona_key=card.get("key"),
             )
         if result.status == ST_ANSWERED and result.answer and side_effect_tools \
                 and not result.used_search:
@@ -984,6 +1000,7 @@ def _try_tool_brain(
             return _build_llm_response(
                 result.answer, body.message, persona_name, metadata,
                 word_substitutions=card.get("word_substitutions"),
+                persona_key=card.get("key"),
             )
 
         if result.status == ST_ANSWERED and result.answer and result.used_search \
@@ -1010,7 +1027,8 @@ def _try_tool_brain(
             answer = apply_word_substitutions(answer, card.get("word_substitutions"))
             answer = _with_citations(
                 answer, CitationService.auto_generate_citations(result.search_results))
-            resp = _build_llm_response(answer, body.message, persona_name, metadata)
+            resp = _build_llm_response(answer, body.message, persona_name, metadata,
+                                       persona_key=card.get("key"))
             resp["used_search"] = True  # telemetry: the tool brain did search
             return resp
 
@@ -1029,6 +1047,7 @@ def _try_tool_brain(
             return _build_llm_response(
                 answer, body.message, persona_name, metadata,
                 word_substitutions=card.get("word_substitutions"),
+                persona_key=card.get("key"),
             )
 
         # Silent, answered-without-searching, or loop error -> deterministic
@@ -1321,7 +1340,9 @@ def _chat_inner(body: ChatBody):
         answer, _still = _regenerate_once_on_violation(
             card, system, user_compiled, body.message, answer, metadata,
             log_context=f"[Rules] {persona_key}:")
-        return _build_llm_response(answer, body.message, persona_name, metadata, word_substitutions=card.get("word_substitutions"))
+        return _build_llm_response(answer, body.message, persona_name, metadata,
+                                   word_substitutions=card.get("word_substitutions"),
+                                   persona_key=card.get("key"))
 
     brave_tools = [t for t in tools if t.get("function", {}).get("name", "") == "brave_web_search"]
 
@@ -1356,7 +1377,9 @@ def _chat_inner(body: ChatBody):
         answer = _complete_or_503(card, system, user_compiled, log_context=f"[Chat] {persona_key} fallback:")
         answer = _apply_groundedness_gate(card, body.message, answer, metadata,
                                           getattr(body, 'extra_system_context', None))
-        return _build_llm_response(answer, body.message, persona_name, metadata, word_substitutions=card.get("word_substitutions"))
+        return _build_llm_response(answer, body.message, persona_name, metadata,
+                                   word_substitutions=card.get("word_substitutions"),
+                                   persona_key=card.get("key"))
 
 
 @router.post("/sessions/{session_id}/chat")

@@ -164,7 +164,7 @@ def main() -> int:
                                             prose_expected=False)
                                 fired += tool in [t["tool"] for t in r.tool_trace
                                                   if t.get("allowed")]
-                                if r.answer and observe(r.answer):
+                                if r.answer and observe(r.answer, persona_key=persona):
                                     walls += 1
                             except Exception:
                                 pass

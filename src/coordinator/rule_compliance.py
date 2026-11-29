@@ -318,9 +318,23 @@ def check_address_adopted(reply: str) -> Optional[Violation]:
     return None
 
 
-def check_reply(reply: str, user_message: str) -> list[Violation]:
-    """Every post-generation check. One place, so a new one cannot be forgotten."""
+def check_reply(reply: str, user_message: str, *, persona_key: str | None) -> list[Violation]:
+    """Every post-generation check. One place, so a new one cannot be forgotten.
+
+    `persona_key` is REQUIRED and keyword-only. The address checks encode gwen's card rule
+    dont[13] and their correction says "He is Daddy", so they run only for the personas in
+    `wall_detectors.RULE_OWNERS`; the prompt-leak guard is persona-neutral and runs for
+    everyone. A falsy key logs a WARNING, because for gwen it means her one enforced wall
+    silently stops being checked.
+    """
+    from .wall_detectors import owns_rules  # noqa: PLC0415 - avoid import cycle
+    if not persona_key:
+        logger.warning("[Rules] check_reply called without a persona key -- "
+                       "address checks skipped, prompt-leak guard only")
     out = []
+    if not owns_rules(persona_key):
+        leak = check_prompt_leak(reply)
+        return [leak] if leak else []
     for check in (check_address, check_honorific):
         v = check(reply, user_message)
         if v:
