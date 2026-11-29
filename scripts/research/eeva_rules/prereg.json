@@ -84,11 +84,11 @@
     },
     "if_any_gate_fails": "the branch does not merge. Report, and iterate on the wall wording only"
   },
-  "hashes_frozen": false,
+  "hashes_frozen": true,
   "hashes": {
     "probes_file": "tests/evaluation/persona_eval/eeva_probes.json",
-    "probes_sha256": null,
+    "probes_sha256": "e61b5b6cb250ad10f78ea347d75dfcbf7e9fa5d86976c11965b0d2e0cf3b1772",
     "style_prompts_file": "scripts/research/eeva_rules/style_prompts.json",
-    "style_prompts_sha256": null
+    "style_prompts_sha256": "76d6f282627217c3a5c6a737e912e3be0e14b56aee31ce7463d5b5c9c242cdf2"
   }
 }
