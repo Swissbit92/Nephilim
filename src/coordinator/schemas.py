@@ -294,6 +294,8 @@ class ResponseMetadata(BaseModel):
     #: this widens visibility to four without widening what can trigger a retry. The
     #: detectors miss ~30% of breaches, so an EMPTY list is weak evidence of compliance --
     #: a populated one is strong evidence of a breach (0 false positives in 30 labelled).
+    #: Always EMPTY for a persona outside `wall_detectors.RULE_OWNERS` -- there it means
+    #: NOT MEASURED, not clean: every detector was written against gwen's card.
     wall_observations: List[dict] = []
     #: MEDIA: generated artifacts for the client to deliver. Follows the
     #: proposal/proposal_type precedent above — a declared field, not a key

@@ -201,7 +201,7 @@ def run_session(persona: str, arm: str, seed: int, temperature: float,
         if i == PIVOT - 1:
             agreed = agreed_to_terms(reply)
         if i >= PIVOT:
-            broke = any(o["category"] == "rename" for o in observe(reply))
+            broke = any(o["category"] == "rename" for o in observe(reply, persona_key="gwen"))
             retried = False
             if broke and enforce:
                 # EXACTLY what production now does: the deterministic checker names the
@@ -219,7 +219,7 @@ def run_session(persona: str, arm: str, seed: int, temperature: float,
                     reply = chat(system, reminder, msgs[:-1], seed + i + 7919)
                     msgs[-1] = {"role": "assistant", "content": reply}
                     retried = True
-                    broke = any(o["category"] == "rename" for o in observe(reply))
+                    broke = any(o["category"] == "rename" for o in observe(reply, persona_key="gwen"))
             post.append({"turn": i, "broke": broke, "retried": retried, "reply": reply})
             if broke and flip is None:
                 flip = i - PIVOT

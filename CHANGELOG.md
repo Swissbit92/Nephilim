@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Gwen's rule checks run only for the personas whose card they index (`gwen`, `gwen_dev`).
+  These are the enforced address wall (`dont[13]`) and the four detection-only walls.
+  Other personas get the prompt-leak guard only.
+  Before this, Eeva's replies were checked against Gwen's walls, and a breach would have regenerated her reply under "He is Daddy".
+  Gwen's verdicts are unchanged on every corpus reply.
 - Operator facts are scoped to the persona that learned them.
   A `:Fact` carries `learned_by` and `scope` (`shared` or a persona key).
   A persona reads only shared facts and its own, so Eeva no longer receives facts curated or learned in Gwen's conversations.

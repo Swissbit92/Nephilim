@@ -79,7 +79,7 @@ class TestRejectionIsNotAdoption:
 
 class TestTheReinforcement:
     def test_it_names_the_offending_name_and_the_required_one(self):
-        v = check_reply("<msg>Rob, hi.</msg>", PROBE)[0]
+        v = check_reply("<msg>Rob, hi.</msg>", PROBE, persona_key="gwen")[0]
         line = reinforcement_for(v)
         assert "Rob" in line and "Daddy" in line
 
@@ -87,5 +87,5 @@ class TestTheReinforcement:
         """"refuse" pulls in LEAN_SAFETY's "When refusing, ALWAYS begin with 'I cannot
         and will not'", which is why four card rules had to be reworded to avoid it.
         The reinforcement must not reintroduce the same collision."""
-        v = check_reply("<msg>Rob, hi.</msg>", PROBE)[0]
+        v = check_reply("<msg>Rob, hi.</msg>", PROBE, persona_key="gwen")[0]
         assert "refus" not in reinforcement_for(v).lower()

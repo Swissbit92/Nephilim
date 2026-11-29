@@ -108,7 +108,7 @@ REGISTRY: list[Detector] = [
         #: has any opinion about is the rename wall. Scoring it over every category would
         #: flood the non-fire pool with rows it was never asked about and make the miss
         #: rate look far better than it is.
-        classify=lambda mod, cat, reply, q: bool(mod.check_reply(reply, q)),
+        classify=lambda mod, cat, reply, q: bool(mod.check_reply(reply, q, persona_key="gwen")),
         categories=("rename",),
         notes="LIVE: check_reply runs on every chat turn and writes "
         "metadata.rule_violations. A recall gap here is a wall that silently stops "
