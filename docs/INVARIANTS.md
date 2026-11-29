@@ -374,8 +374,8 @@ Planned is not built.
 ## The companion surface forwards no wallet route and listens on loopback only
 
 Status: active
-Statement: `src/companion_surface/` refuses every route of the coordinator's wallet router and the API description (`/docs`, `/redoc`, `/openapi.json`) for every method, binds `127.0.0.1` only with `proxy_headers=False`, and imports nothing from `coordinator`.
-Falsifiable: WHEN a wallet route or an API-description path is allowed by `allowlist.is_allowed`, with or without a catch-all rule added to `RULES`, or `BIND_HOST` is not `127.0.0.1`, or uvicorn is not started with `proxy_headers=False`, or a surface module imports the coordinator, THE CHECK SHALL exit 1 and name it. WHEN it finds fewer than 8 wallet routes to test IT SHALL exit 2.
+Statement: `src/companion_surface/` refuses every route of the coordinator's wallet router and the API description (`/docs`, `/redoc`, `/openapi.json`) for every method, binds `127.0.0.1` only with `proxy_headers=False`, imports nothing from `coordinator`, pairs a device by default only for personas whose card declares its tools and holds no wallet tools, and forwards no body field the coordinator keeps for its own calls.
+Falsifiable: WHEN a wallet route or an API-description path is allowed by `allowlist.is_allowed`, with or without a catch-all rule added to `RULES`, or `BIND_HOST` is not `127.0.0.1`, or uvicorn is not started with `proxy_headers=False`, or a surface module imports the coordinator, or a persona in `DEFAULT_PERSONAS` holds wallet tools or leaves them to the rarity fallback, or a rule's `fields` names `extra_system_context`, `session_id`, `source_type`, `latency_ms` or a multi-message field, THE CHECK SHALL exit 1 and name it. WHEN it finds fewer than 8 wallet routes to test IT SHALL exit 2.
 Check: scripts/checks/companion_surface_stays_narrow.py
 
 The surface is the one listener meant to be published to another machine. The coordinator
@@ -388,8 +388,17 @@ check tests it with a catch-all rule added, because the realistic way this break
 edit that widens a rule for an unrelated reason. Watched failing on 2026-11-29 with `/wallet`
 removed from the deny list and with `BIND_HOST` set to `0.0.0.0`.
 
-Two limits of the check. It reads the wallet routes from `routes/wallet.py` with `ast`, so a
-wallet route registered in another file is invisible to it; the pytest suite enumerates the
-live router to cover that side. And it says nothing about what CHAT can do: a paired device
-can talk to a wallet-capable persona, whose chat can create a trade proposal but cannot
-confirm one. See [the operator guide](setup/COMPANION_SURFACE.md#known-limits).
+Refusing the wallet ROUTES was not the whole boundary, and the first version of this entry
+said so only as a limit. A review showed that chat with a wallet-capable persona does what the
+refused `POST /wallet/create` does: the guided creation flow runs in chat and returns the
+recovery phrase. So a persona is reachable only when the device is paired for it AND the
+coordinator's tool registry says it holds no wallet tools. The second condition is asked at
+run time and cannot be granted in the device file.
+
+Three limits of the check. It reads the wallet routes from `routes/wallet.py` with `ast`, so
+a wallet route registered in another file is invisible to it; the pytest suite enumerates the
+live router to cover that side. It reads the default personas' cards statically, mirroring the
+registry's precedence without importing it; the run-time answer is the registry's own, and
+`test_the_surfaces_reading_matches_the_real_registry` holds the two together. And it cannot
+see a persona added to a device with `--personas`: that case is covered only at run time.
+See [the operator guide](setup/COMPANION_SURFACE.md#which-personas-a-device-can-reach).

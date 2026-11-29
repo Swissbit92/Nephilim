@@ -45,8 +45,11 @@ def test_no_rule_can_reach_a_denied_prefix():
 
 def test_deny_list_holds_even_against_a_careless_rule(monkeypatch):
     """Add the widest rule someone could write; the denied prefixes must stay shut."""
-    careless = (frozenset({"GET", "POST", "PUT", "DELETE", "PATCH"}), re.compile(r"/.*"))
-    monkeypatch.setattr(allowlist, "RULES", (*allowlist.RULES, careless))
+    careless = tuple(
+        allowlist.Rule(method, re.compile(r"/.*"), allowlist.SCOPE_SESSION)
+        for method in ("GET", "POST", "PUT", "DELETE", "PATCH")
+    )
+    monkeypatch.setattr(allowlist, "RULES", (*allowlist.RULES, *careless))
     assert is_allowed("GET", "/anything/at/all")  # the careless rule really is in force
     for method, path in [
         ("POST", "/wallet/confirm/abc"),
@@ -66,14 +69,44 @@ def test_deny_list_holds_even_against_a_careless_rule(monkeypatch):
 
 def test_no_rule_contains_a_wildcard_segment():
     """Every variable segment is the bounded id class; nothing matches '/' or '.'."""
-    for _methods, pattern in allowlist.RULES:
-        assert ".*" not in pattern.pattern
-        assert ".+" not in pattern.pattern
-        assert "%" not in pattern.pattern
-        assert not pattern.fullmatch("/sessions/a.b")
+    for rule in allowlist.RULES:
+        assert ".*" not in rule.pattern.pattern
+        assert ".+" not in rule.pattern.pattern
+        assert "%" not in rule.pattern.pattern
+        assert not rule.pattern.fullmatch("/sessions/a.b")
     assert not re.fullmatch(allowlist._SEG, "..")
     assert not re.fullmatch(allowlist._SEG, "a/b")
     assert not re.fullmatch(allowlist._SEG, "")
+
+
+def test_every_rule_declares_a_known_scope_and_a_consistent_body():
+    """A rule the surface cannot scope must not exist; it would forward unscoped."""
+    scopes = {
+        allowlist.SCOPE_PERSONAS_LIST, allowlist.SCOPE_SESSIONS_LIST, allowlist.SCOPE_PERSONA_PATH,
+        allowlist.SCOPE_PERSONA_BODY, allowlist.SCOPE_SESSION, allowlist.SCOPE_JOB,
+        allowlist.SCOPE_CLAIM,
+    }
+    for rule in allowlist.RULES:
+        assert rule.scope in scopes, rule
+        groups = set(rule.pattern.groupindex)
+        if rule.scope == allowlist.SCOPE_SESSION:
+            assert "session" in groups, rule
+        if rule.scope == allowlist.SCOPE_JOB:
+            assert "job" in groups, rule
+        if rule.scope == allowlist.SCOPE_PERSONA_PATH:
+            assert "persona" in groups, rule
+        if rule.scope == allowlist.SCOPE_PERSONA_BODY:
+            assert rule.persona_field and rule.persona_field in rule.fields, rule
+        if rule.method in ("GET", "DELETE"):
+            assert rule.fields == (), rule
+
+
+def test_no_rule_forwards_a_field_the_coordinator_keeps_for_itself():
+    """``ChatBody`` carries fields only ``handle_session_chat`` may set."""
+    internal = {"extra_system_context", "session_id", "source_type", "latency_ms",
+                "multi_message_id", "multi_message_index"}
+    for rule in allowlist.RULES:
+        assert not internal & set(rule.fields), rule
 
 
 # ---- against the real coordinator router ------------------------------------
@@ -142,6 +175,8 @@ def test_every_coordinator_route_is_classified():
     unavailable to the companion client — or silently available, if it happens
     to fit an existing rule.
     """
+    # APIRoute only: a Mount or a WebSocket route added to the coordinator is
+    # invisible here. Harmless under default deny, but it would not be flagged.
     routes, _ = _coordinator_routes()
     allowed_paths = {p for _m, p in ALLOWED}
     known_refused = {

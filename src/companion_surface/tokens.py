@@ -18,6 +18,11 @@ Writes refuse a file they cannot parse rather than starting again from empty,
 because that would silently drop every record in it, the revoked history
 included.
 
+**Each device is paired for named personas, ``gwen`` by default.** The list is
+stored with the device record. It is one of two conditions a persona must meet
+to be reachable; the other (the persona holds no wallet tools) is checked by
+the surface against the coordinator and cannot be granted here.
+
 The plaintext token exists in exactly two places: the return value of
 ``create`` (printed once by the CLI) and the ``Authorization`` header of a
 request. It is never written, never logged and never part of a ``repr``.
@@ -26,6 +31,7 @@ request. It is never written, never logged and never part of a ``repr``.
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import fcntl
 import hashlib
 import hmac
@@ -46,7 +52,14 @@ TOKEN_PREFIX = "ncs_"
 #: Longest Authorization value worth hashing. A real token is 47 characters.
 MAX_TOKEN_CHARS = 128
 
+#: What a device may talk to when its record names nothing else.
+DEFAULT_PERSONAS: tuple[str, ...] = ("gwen",)
+
 _NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}")
+#: A persona KEY, exactly as the card declares it. Compared byte for byte: the
+#: coordinator resolves keys case-insensitively and by display name, and the
+#: surface must not inherit that looseness.
+_PERSONA_RE = re.compile(r"[A-Za-z0-9_]{1,64}")
 _SHA256_RE = re.compile(r"[0-9a-f]{64}")
 _STORE_VERSION = 1
 
@@ -64,6 +77,7 @@ class Device:
     created_at: str
     revoked_at: str | None = None
     token_sha256: str = field(default="", repr=False)
+    personas: tuple[str, ...] = DEFAULT_PERSONAS
 
     @property
     def active(self) -> bool:
@@ -72,6 +86,21 @@ class Device:
 
 def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def validate_personas(personas: object) -> tuple[str, ...]:
+    """A clean, de-duplicated tuple of persona keys, or ``DeviceStoreError``."""
+    if not isinstance(personas, (list, tuple)):
+        raise DeviceStoreError("personas must be a list of persona keys")
+    out: list[str] = []
+    for key in personas:
+        if not isinstance(key, str) or not _PERSONA_RE.fullmatch(key):
+            raise DeviceStoreError(
+                f"{key!r} is not a persona key (letters, digits and '_', as the card spells it)"
+            )
+        if key not in out:
+            out.append(key)
+    return tuple(out)
 
 
 def _now() -> str:
@@ -97,6 +126,16 @@ class DeviceStore:
             return self._devices
         stamp = (stat.st_ino, stat.st_mtime_ns, stat.st_size)
         if stamp == self._stamp:
+            return self._devices
+        if stat.st_uid != os.getuid() or stat.st_mode & 0o077:
+            # mkdir(mode=0o700) does not tighten a directory that already exists,
+            # so the file itself is what gets checked: ours, and nobody else's to
+            # read or replace.
+            logger.error(
+                "[Surface] device file %s must be owned by this user with mode 0600 "
+                "(found mode %o); refusing every token", self.path, stat.st_mode & 0o777,
+            )
+            self._stamp, self._devices = stamp, ()
             return self._devices
         try:
             devices = self._read()
@@ -151,12 +190,18 @@ class DeviceStore:
         revoked = entry.get("revoked_at")
         if revoked is not None and not isinstance(revoked, str):
             raise ValueError("revoked_at must be a string or null")
+        try:
+            # Absent means "paired before personas were recorded": the default.
+            personas = validate_personas(entry.get("personas", list(DEFAULT_PERSONAS)))
+        except DeviceStoreError as exc:
+            raise ValueError(str(exc)) from None
         return Device(
             id=str(entry["id"]),
             name=str(entry["name"]),
             created_at=str(entry["created_at"]),
             revoked_at=revoked,
             token_sha256=digest,
+            personas=personas,
         )
 
     def list(self) -> tuple[Device, ...]:
@@ -184,8 +229,11 @@ class DeviceStore:
 
     # ---- writing ------------------------------------------------------------
 
-    def create(self, name: str) -> tuple[Device, str]:
+    def create(
+        self, name: str, personas: tuple[str, ...] | list[str] | None = None
+    ) -> tuple[Device, str]:
         """Pair a device. Returns it and the plaintext token — shown once, never stored."""
+        allowed = DEFAULT_PERSONAS if personas is None else validate_personas(personas)
         if not isinstance(name, str) or not _NAME_RE.fullmatch(name):
             raise DeviceStoreError(
                 "device name must be 1-64 characters: letters, digits, space, '.', '_' or '-'"
@@ -202,7 +250,11 @@ class DeviceStore:
             while device_id in taken:
                 device_id = secrets.token_hex(4)
             device = Device(
-                id=device_id, name=name, created_at=_now(), token_sha256=hash_token(token)
+                id=device_id,
+                name=name,
+                created_at=_now(),
+                token_sha256=hash_token(token),
+                personas=allowed,
             )
             self._write([*devices, device])
             return device, token
@@ -215,13 +267,7 @@ class DeviceStore:
                 if device.id == device_id:
                     if not device.active:
                         raise DeviceStoreError(f"device {device_id} is already revoked")
-                    revoked = Device(
-                        id=device.id,
-                        name=device.name,
-                        created_at=device.created_at,
-                        revoked_at=_now(),
-                        token_sha256=device.token_sha256,
-                    )
+                    revoked = dataclasses.replace(device, revoked_at=_now())
                     devices[index] = revoked
                     self._write(devices)
                     return revoked
@@ -238,6 +284,7 @@ class DeviceStore:
                     "created_at": d.created_at,
                     "revoked_at": d.revoked_at,
                     "token_sha256": d.token_sha256,
+                    "personas": list(d.personas),
                 }
                 for d in devices
             ],

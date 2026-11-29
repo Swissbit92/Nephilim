@@ -3,6 +3,15 @@
 from __future__ import annotations
 
 SID = "0b9d3c1e-5a1f-4a7e-9b1c-2f4e6a8c0d12"
+#: A session and an image job that belong to the wallet-capable persona.
+EEVA_SID = "e0e0e0e0-1111-4222-8333-444455556666"
+EEVA_JOB = "e" * 32
+#: Sent with every body-carrying request in the route-level tests. Each rule
+#: forwards only the fields it names, so one superset serves all of them.
+BODY = {
+    "persona": "gwen", "persona_key": "gwen", "message": "hi", "role": "user",
+    "content": "c", "title": "t", "text": "x", "note": "n", "hint": "h",
+}
 JOB = "a" * 32
 MEDIA = "0123456789abcdef0123456789abcdef"
 

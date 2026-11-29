@@ -30,12 +30,69 @@ def test_only_the_hash_is_on_disk(store):
     assert token.removeprefix(tokens.TOKEN_PREFIX) not in raw
     entry = json.loads(raw)["devices"][0]
     assert entry["token_sha256"] == hashlib.sha256(token.encode()).hexdigest()
-    assert set(entry) == {"id", "name", "created_at", "revoked_at", "token_sha256"}
+    assert set(entry) == {"id", "name", "created_at", "revoked_at", "token_sha256", "personas"}
 
 
 def test_file_is_owner_only(store):
     store.create("macbook-pro")
     assert stat.S_IMODE(os.stat(store.path).st_mode) == 0o600
+
+
+@pytest.mark.parametrize("mode", [0o644, 0o640, 0o604, 0o666])
+def test_a_device_file_others_can_read_is_refused(store, mode, caplog):
+    """mkdir(mode=0o700) does not tighten an existing directory, so the file is checked."""
+    _, token = store.create("laptop")
+    assert store.verify(token) is not None
+    os.chmod(store.path, mode)
+    assert DeviceStore(store.path).verify(token) is None
+    assert "mode 0600" in caplog.text
+    os.chmod(store.path, 0o600)
+    assert DeviceStore(store.path).verify(token) is not None
+
+
+# ---- personas ----------------------------------------------------------------------
+
+
+def test_a_device_is_paired_for_gwen_unless_told_otherwise(store):
+    device, token = store.create("laptop")
+    assert device.personas == ("gwen",) == tokens.DEFAULT_PERSONAS
+    assert store.verify(token).personas == ("gwen",)
+    assert json.loads(store.path.read_text())["devices"][0]["personas"] == ["gwen"]
+
+
+def test_personas_are_stored_with_the_device_and_survive_revocation(store):
+    device, token = store.create("laptop", ["gwen", "gwen_dev", "gwen"])
+    assert device.personas == ("gwen", "gwen_dev")
+    assert DeviceStore(store.path).verify(token).personas == ("gwen", "gwen_dev")
+    assert store.revoke(device.id).personas == ("gwen", "gwen_dev")
+
+
+def test_a_record_written_before_personas_existed_means_gwen_only(store):
+    _, token = store.create("laptop", ["gwen", "gwen_dev"])
+    payload = json.loads(store.path.read_text())
+    del payload["devices"][0]["personas"]
+    store.path.write_text(json.dumps(payload))
+    assert DeviceStore(store.path).verify(token).personas == ("gwen",)
+
+
+@pytest.mark.parametrize("bad", [["gwen", "Gwen Stacy"], ["../x"], [""], ["a" * 65], [7], "gwen"])
+def test_malformed_persona_lists_are_refused(store, bad):
+    with pytest.raises(DeviceStoreError):
+        store.create("laptop", bad)
+
+
+@pytest.mark.parametrize("bad", ["gwen", [1], ["has space"], {"gwen": True}])
+def test_a_hand_edited_persona_list_fails_closed(store, bad):
+    _, token = store.create("laptop")
+    payload = json.loads(store.path.read_text())
+    payload["devices"][0]["personas"] = bad
+    store.path.write_text(json.dumps(payload))
+    assert DeviceStore(store.path).verify(token) is None
+
+
+def test_an_empty_persona_list_reaches_no_persona(store):
+    device, _ = store.create("laptop", [])
+    assert device.personas == ()
 
 
 def test_tokens_are_unique_per_device(store):
@@ -247,9 +304,13 @@ def test_cli_create_list_revoke(tmp_path, capsys):
     device = store.verify(token)
     assert device is not None
 
+    assert device.personas == ("gwen",)
+    assert "for: gwen." in out
+
     assert cli.main(["--store", str(path), "list"]) == 0
     listing = capsys.readouterr().out
     assert "macbook-pro" in listing and device.id in listing and "active" in listing
+    assert "PERSONAS" in listing and "gwen" in listing
     assert token not in listing
     assert device.token_sha256 not in listing
 
@@ -258,6 +319,15 @@ def test_cli_create_list_revoke(tmp_path, capsys):
     assert DeviceStore(path).verify(token) is None
     cli.main(["--store", str(path), "list"])
     assert "revoked" in capsys.readouterr().out
+
+
+def test_cli_pairs_for_named_personas(tmp_path, capsys):
+    path = tmp_path / "devices.json"
+    assert cli.main(["--store", str(path), "create", "ipad", "--personas", "gwen, gwen_dev"]) == 0
+    assert "for: gwen, gwen_dev." in capsys.readouterr().out
+    assert DeviceStore(path).list()[0].personas == ("gwen", "gwen_dev")
+    assert cli.main(["--store", str(path), "create", "bad", "--personas", "Gwen Stacy"]) == 1
+    assert "not a persona key" in capsys.readouterr().err
 
 
 def test_cli_errors_exit_nonzero(tmp_path, capsys):

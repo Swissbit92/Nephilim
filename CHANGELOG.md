@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   See [the operator guide](docs/setup/COMPANION_SURFACE.md).
 - Per-device tokens for the surface: `scripts/companion_devices.py create|list|revoke`. Only a
   SHA-256 of each token is stored, and a revocation applies on the next request.
+- A device is paired for named personas (`--personas`, default `gwen`) and reaches a persona only
+  if that persona holds no wallet tools. E.E.V.A. is not reachable through the surface.
+- The surface forwards only the body fields each route needs, and limits each device to 120
+  requests a minute and 6 image jobs an hour.
 - `GET /sessions/{id}/media/{media_id}` serves one stored image by id, for a client that cannot
   read the Mini's disk. It returns 404 while `MEDIA_ENABLED` is off.
 - Invariant: the surface forwards no wallet route and listens on loopback only

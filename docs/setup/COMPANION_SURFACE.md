@@ -6,7 +6,7 @@ last_reviewed_on: 2026-11-29
 review_in: 6 months
 applies_to: nephilim
 threat_level: High
-ai_summary: "Open before running, pairing a device with, or publishing the companion surface (the authenticated proxy a remote desktop client uses to reach the coordinator). Holds the run and pairing commands, the exact Tailscale Serve command, the tailnet policy suggestion, laptop hardening and the known limits. Publishing is a separate step the owner approves."
+ai_summary: "Open before running, pairing a device with, or publishing the companion surface (the authenticated proxy a remote desktop client uses to reach the coordinator). Holds the run and pairing commands, which personas a device can reach and why the wallet persona is excluded, the per-device limits, the exact Tailscale Serve command, the tailnet policy suggestion, laptop hardening and the known limits. Publishing is a separate step the owner approves."
 ---
 
 # Companion surface — operator guide
@@ -42,7 +42,8 @@ token.
 ## What a paired device can reach
 
 Default deny. A request is forwarded only when its method and raw path match one rule in
-[`allowlist.py`](../../src/companion_surface/allowlist.py).
+[`allowlist.py`](../../src/companion_surface/allowlist.py), **and** the persona it touches is one
+the device may reach (next section).
 
 | Area | Routes |
 |---|---|
@@ -64,9 +65,64 @@ Refused, with a valid token as well as without one:
 - any other path, and any path that is percent-encoded, dotted or has an empty segment
 
 A refused path answers `404` and the coordinator is not contacted. A request without a valid token
-answers `401` for every path, so the surface cannot be used to find out which routes exist. A
-connection that does not come from this machine answers `403` before either check; that only
-happens if the process is started some other way than documented here.
+answers `401` for every method and path, so the surface cannot be used to find out which routes
+exist. A connection that does not come from this machine answers `403` before either check; that
+only happens if the process is started some other way than documented here.
+
+## Which personas a device can reach
+
+A device reaches a persona only when **both** hold:
+
+1. The device is paired for it. The list is stored with the device record and defaults to
+   `gwen`.
+2. The persona holds no wallet tools. The surface asks the coordinator's tool registry
+   (`GET /personas/{key}/toolkit`) and caches the answer for 30 seconds.
+
+**E.E.V.A. is not reachable from another machine.** She holds the wallet toolset, and her chat can
+run the guided wallet-creation flow, which returns a recovery phrase. Naming her in
+`--personas` does not change that: condition 2 cannot be granted in the device file. Making her
+reachable is an open owner decision (D3) and needs a code change, on purpose.
+
+How it applies:
+
+| Request | What happens for a persona the device cannot reach |
+|---|---|
+| Names a persona (`/persona/chat`, `/persona/greet`, `/persona/summary`, `POST /sessions`, toolkit) | `403`. A missing persona is refused too, never defaulted |
+| Addresses a session or an image job | `404`, the same answer as for one that does not exist |
+| `GET /personas`, `GET /sessions` | The entry is left out of the list |
+| `POST /notifications/claim` | The filter is always set to the device's personas |
+| Names a different persona inside an existing session | `403`. A session's persona cannot be changed |
+
+## What a request may carry
+
+The surface rebuilds each request body from the fields its rule names and drops the rest. The
+coordinator's request models hold fields meant for its own internal calls, and those never leave
+a device:
+
+- `extra_system_context` and `session_id` on a chat request
+- `source_type`, `latency_ms` and the multi-message fields on an appended message
+- any `role` other than `user` on `POST /sessions/{id}/messages` (refused with `403`)
+- any history role other than `user` or `assistant` on a stateless chat (refused with `400`)
+
+Routes that take no body forward none. A query string is forwarded only on
+`/notifications/claim`, rebuilt from `limit` and the device's personas.
+
+## Per-device limits
+
+| Limit | Default | Setting |
+|---|---|---|
+| Requests per minute | 120 | `COMPANION_SURFACE_REQUESTS_PER_MINUTE` |
+| Image jobs per hour | 6 | `COMPANION_SURFACE_IMAGE_JOBS_PER_HOUR` |
+| Requests in progress | 4 | fixed |
+
+Over a limit the answer is `429` with `Retry-After`. A limit cannot be set to zero.
+
+The image limit exists because the coordinator's own cooldown and quota are per session, and a
+device can open sessions freely. It counts a job when a reply says one was queued. Once a device
+is at its limit, **every generating turn is refused** (chat, regenerate, continue, narrate) until
+the hour moves on, because the surface cannot tell in advance which message will ask for a
+picture. Reading sessions and fetching images still works. The counts live in memory and reset
+when the surface restarts.
 
 ## Run it on the Mac Mini (loopback only)
 
@@ -84,6 +140,8 @@ environment only; the surface never reads the coordinator's `.env`.
 | `COMPANION_SURFACE_UPSTREAM` | `http://127.0.0.1:8000` | The coordinator. Must be an `http://` loopback address |
 | `COMPANION_SURFACE_TOKEN_FILE` | `data/companion_surface/devices.json` | Hashed device tokens |
 | `COMPANION_SURFACE_CORS_ORIGINS` | empty | Comma-separated exact origins. Wildcards and `null` are refused at startup |
+| `COMPANION_SURFACE_REQUESTS_PER_MINUTE` | `120` | Per device |
+| `COMPANION_SURFACE_IMAGE_JOBS_PER_HOUR` | `6` | Per device |
 
 CORS is off unless an origin is listed. A native client (Rust or Node HTTP) sends no `Origin` and
 needs none. A webview client does: Tauri on macOS is expected to send `tauri://localhost`. Confirm
@@ -96,7 +154,8 @@ program arguments.
 ## Pair, list and revoke devices
 
 ```bash
-.venv/bin/python scripts/companion_devices.py create "macbook-pro"
+.venv/bin/python scripts/companion_devices.py create "macbook-pro"                        # gwen only
+.venv/bin/python scripts/companion_devices.py create "macbook-pro" --personas gwen,gwen_dev
 .venv/bin/python scripts/companion_devices.py list
 .venv/bin/python scripts/companion_devices.py revoke <id>
 ```
@@ -107,7 +166,9 @@ program arguments.
   text editor: an edit made in place can go unnoticed until the surface restarts.
 - One token per device. Do not reuse a token on a second machine.
 - If the device file is missing or unreadable, every token is refused, and `create` and `revoke`
-  refuse to write over a file they cannot read.
+  refuse to write over a file they cannot read. The same goes for a file that is not owned by
+  this user with mode `0600`.
+- `GET /companion/whoami` shows the personas a token is paired for.
 
 Check a token from the Mini:
 
@@ -141,7 +202,8 @@ tailscale serve --bg --https=8443 http://127.0.0.1:8100
 Then:
 
 ```bash
-tailscale serve status        # confirm any earlier mapping is still listed beside the new one
+tailscale serve status        # confirm any earlier mapping is still listed beside the new one,
+                              # and that this one is reported as tailnet only (not Funnel)
 ```
 
 Whether adding a second mapping leaves the first intact is not stated in the Tailscale CLI
@@ -213,17 +275,18 @@ its token like a password to that machine.
 
 ## Known limits
 
-- **Every persona is reachable, not only Gwen.** A paired device can chat with E.E.V.A., and her
-  chat can run the guided wallet-creation flow and create trade proposals. It cannot confirm or
-  execute one: that needs `/wallet/confirm`, which is refused. A per-persona allowlist on the
-  surface would close this and is not built.
-- **Every session is readable.** There is one operator, so sessions are not scoped per device. A
-  paired device can read and delete Telegram's sessions too.
+- **Sessions are scoped by persona, not by device.** There is one operator. A device paired for
+  gwen can read and delete every gwen session, including the ones Telegram opened.
+- **The persona check depends on the coordinator's answer.** If the registry cannot be asked, the
+  request is refused. A persona whose card gains wallet tools is cut off within 30 seconds.
 - **`MediaItem.path` still carries the Mini's absolute path** in chat and notification responses.
   A remote client ignores it and fetches `GET /sessions/{id}/media/{media_id}`.
 - **Notifications race.** `POST /notifications/claim` hands a finished image to whichever client
   asks first. With the Telegram gateway also polling, one of the two gets it. Presence-based
   routing is not built.
-- **No rate limit.** Tokens are 256 bits, so guessing is not the concern; a paired device can
-  still send as many chat turns as it likes.
+- **The image limit is blunt.** At the limit it stops all generating turns, not only drawing
+  requests. It reads `metadata.tools_used` in the reply; if the coordinator stops writing
+  `generate_image` there, a test fails and the limit needs a new signal.
+- **Limits are per process.** They reset on restart and are brakes against a runaway client, not
+  accounting.
 - **No streaming.** Responses are relayed whole, which matches the coordinator today.

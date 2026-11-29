@@ -29,6 +29,8 @@ def main() -> None:
         # The app writes its own line per request (device id, never a header).
         access_log=False,
         proxy_headers=False,
+        # Beyond this many open connections uvicorn answers 503 itself.
+        limit_concurrency=32,
         server_header=False,
     )
 

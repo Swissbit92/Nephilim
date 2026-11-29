@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import json
 from pathlib import Path
 
 import httpx
 import pytest
-from surface_cases import ALLOWED, BYPASS_ATTEMPTS, DENIED, SID
+from surface_cases import ALLOWED, BODY, BYPASS_ATTEMPTS, DENIED, SID
 
 from src.companion_surface.config import SurfaceConfig, SurfaceConfigError
 
@@ -20,20 +21,18 @@ PACKAGE = Path(__file__).resolve().parents[3] / "src" / "companion_surface"
 
 @pytest.mark.parametrize(("method", "path"), ALLOWED)
 def test_allowed_route_is_forwarded(client, auth, upstream, method, path):
-    response = client.request(method, path, headers=auth)
+    body = {"json": BODY} if method in ("POST", "PUT") else {}
+    response = client.request(method, path, headers=auth, **body)
     assert response.status_code == 200
-    assert upstream.paths == [path]
-    assert upstream.requests[0].method == method
+    # Alongside the surface's own lookups, the request itself reached the coordinator.
+    assert upstream.calls(method, path)
 
 
-def test_body_and_query_are_forwarded_unchanged(client, auth, upstream):
-    response = client.post(
-        "/notifications/claim?limit=3&personas=gwen", headers=auth, json={"a": "ü", "n": 1}
-    )
+def test_text_survives_the_rebuilt_body(client, auth, upstream):
+    response = client.post(f"/sessions/{SID}/chat", headers=auth, json={"message": "grüß dich ✨"})
     assert response.status_code == 200
-    sent = upstream.requests[0]
-    assert sent.url.raw_path == b"/notifications/claim?limit=3&personas=gwen"
-    assert sent.read() == b'{"a":"\xc3\xbc","n":1}'
+    (sent,) = upstream.calls("POST", f"/sessions/{SID}/chat")
+    assert json.loads(sent.read()) == {"message": "grüß dich ✨"}
     assert sent.headers["content-type"] == "application/json"
     assert str(sent.url).startswith("http://127.0.0.1:18000/")
 
@@ -132,8 +131,9 @@ def test_an_encoded_spelling_of_an_allowed_route_is_refused(make_client, auth, u
 def test_what_is_forwarded_is_exactly_what_was_matched(client, auth, upstream):
     """No decode-then-forward: the coordinator receives the checked bytes."""
     for method, path in ALLOWED:
-        client.request(method, path, headers=auth)
-    assert upstream.paths == [p for _m, p in ALLOWED]
+        body = {"json": BODY} if method in ("POST", "PUT") else {}
+        client.request(method, path, headers=auth, **body)
+        assert upstream.calls(method, path)
     assert all("%" not in p and ".." not in p and "//" not in p for p in upstream.paths)
 
 
@@ -178,9 +178,10 @@ def test_bearer_scheme_is_case_insensitive(client, upstream, token):
 
 def test_revoked_token_is_401_immediately(client, auth, store, upstream):
     assert client.get("/personas", headers=auth).status_code == 200
+    seen = len(upstream.requests)
     store.revoke(store.list()[0].id)
     assert client.get("/personas", headers=auth).status_code == 401
-    assert len(upstream.requests) == 1
+    assert len(upstream.requests) == seen
 
 
 def test_unauthenticated_caller_cannot_map_the_surface(client, upstream):
@@ -194,6 +195,9 @@ def test_unauthenticated_caller_cannot_map_the_surface(client, upstream):
             client.get("/openapi.json"),
             client.get("/no/such/thing"),
             client.get("/companion/whoami"),
+            client.request("TRACE", "/personas"),
+            client.request("PATCH", "/wallet/confirm/p1"),
+            client.request("PROPFIND", "/docs"),
         )
     }
     assert len(answers) == 1
@@ -205,7 +209,9 @@ def test_whoami_reports_the_device_and_stays_local(client, auth, store, upstream
     response = client.get("/companion/whoami", headers=auth)
     assert response.status_code == 200
     device = store.list()[0]
-    assert response.json()["device"] == {"id": device.id, "name": "test-laptop"}
+    assert response.json()["device"] == {
+        "id": device.id, "name": "test-laptop", "personas": ["gwen"],
+    }
     assert upstream.requests == []
     assert client.post("/companion/whoami", headers=auth).status_code == 404
 
@@ -220,14 +226,15 @@ def test_device_token_is_not_forwarded(client, auth, upstream, token):
                  "X-Forwarded-For": "10.0.0.9", "Tailscale-User-Login": "someone@example.com"},
         json={"persona": "gwen", "message": "hi"},
     )
-    sent = upstream.requests[0]
-    forwarded = {k.lower() for k in sent.headers}
-    assert "authorization" not in forwarded
-    assert "cookie" not in forwarded
-    assert "origin" not in forwarded
-    assert "x-forwarded-for" not in forwarded
-    assert "tailscale-user-login" not in forwarded
-    assert token not in repr(sent.headers.raw)
+    assert upstream.calls("POST", "/persona/chat")
+    for sent in upstream.requests:  # the forward AND the surface's own lookups
+        forwarded = {k.lower() for k in sent.headers}
+        assert "authorization" not in forwarded
+        assert "cookie" not in forwarded
+        assert "origin" not in forwarded
+        assert "x-forwarded-for" not in forwarded
+        assert "tailscale-user-login" not in forwarded
+        assert token not in repr(sent.headers.raw)
 
 
 def test_upstream_cookies_and_cors_headers_are_dropped(client, auth, upstream):
@@ -235,7 +242,8 @@ def test_upstream_cookies_and_cors_headers_are_dropped(client, auth, upstream):
         200, json={}, headers={"set-cookie": "refresh=abc", "access-control-allow-origin": "*",
                                "server": "uvicorn"},
     )
-    response = client.get("/personas", headers=auth)
+    response = client.get(f"/sessions/{SID}/note", headers=auth)
+    assert response.status_code == 200
     assert "set-cookie" not in response.headers
     assert "access-control-allow-origin" not in response.headers
     assert response.headers["cache-control"] == "no-store"
@@ -264,10 +272,11 @@ def test_upstream_redirect_is_not_relayed(client, auth, upstream):
     upstream.responder = lambda request: httpx.Response(
         307, headers={"location": "http://127.0.0.1:8000/wallet/strategies"}
     )
-    response = client.get("/personas", headers=auth)
+    response = client.get(f"/sessions/{SID}/note", headers=auth)
     assert response.status_code == 502
     assert "location" not in response.headers
-    assert len(upstream.requests) == 1  # not followed
+    assert len(upstream.calls("GET", f"/sessions/{SID}/note")) == 1  # not followed
+    assert not upstream.calls("GET", "/wallet/strategies")
 
 
 def test_upstream_down_is_502_without_detail(client, auth, upstream):
@@ -275,7 +284,7 @@ def test_upstream_down_is_502_without_detail(client, auth, upstream):
         raise httpx.ConnectError("connection refused to 127.0.0.1:8000")
 
     upstream.responder = boom
-    response = client.get("/personas", headers=auth)
+    response = client.get(f"/sessions/{SID}/note", headers=auth)
     assert response.status_code == 502
     assert "127.0.0.1" not in response.text
 
@@ -285,14 +294,34 @@ def test_upstream_timeout_is_504(client, auth, upstream):
         raise httpx.ReadTimeout("timed out")
 
     upstream.responder = slow
-    assert client.get("/personas", headers=auth).status_code == 504
+    assert client.get(f"/sessions/{SID}/note", headers=auth).status_code == 504
+
+
+def test_upstream_5xx_detail_is_not_relayed(client, auth, upstream):
+    """Some coordinator handlers put the exception text in ``detail``."""
+    upstream.responder = lambda request: httpx.Response(
+        500, json={"detail": "Summary error: /srv/app/personas/_summaries/x.json"}
+    )
+    response = client.get(f"/sessions/{SID}/note", headers=auth)
+    assert response.status_code == 500
+    assert response.json() == {"detail": "The companion backend failed."}
+
+
+def test_an_oversized_upstream_response_is_not_relayed(make_client, auth, upstream):
+    client = make_client(max_response_bytes=1024)
+    upstream.responder = lambda request: httpx.Response(200, content=b"x" * 2048)
+    assert client.get(f"/sessions/{SID}/note", headers=auth).status_code == 502
+    upstream.responder = lambda request: httpx.Response(200, content=b"x" * 1024)
+    assert client.get(f"/sessions/{SID}/note", headers=auth).content == b"x" * 1024
 
 
 def test_oversized_body_is_refused_before_forwarding(make_client, auth, upstream):
     client = make_client(max_body_bytes=64)
     assert client.post("/persona/chat", headers=auth, content=b"x" * 65).status_code == 413
     assert upstream.requests == []
-    assert client.post("/persona/chat", headers=auth, content=b"x" * 64).status_code == 200
+    small = {"persona": "gwen", "message": "hi"}
+    assert len(json.dumps(small)) <= 64
+    assert client.post("/persona/chat", headers=auth, json=small).status_code == 200
 
 
 def test_oversized_chunked_body_is_refused_without_a_content_length(make_client, auth, upstream):
@@ -307,8 +336,13 @@ def test_oversized_chunked_body_is_refused_without_a_content_length(make_client,
     assert "content-length" not in {k.lower() for k in big.request.headers}
     assert big.status_code == 413
     assert upstream.requests == []
-    assert client.post("/persona/chat", headers=auth, content=chunks(64)).status_code == 200
-    assert upstream.requests[0].read() == b"x" * 64
+
+    def json_chunks():
+        yield b'{"persona": "gwen",'
+        yield b' "message": "hi"}'
+
+    assert client.post("/persona/chat", headers=auth, content=json_chunks()).status_code == 200
+    assert upstream.body_of("POST", "/persona/chat") == {"persona": "gwen", "message": "hi"}
 
 
 def test_non_loopback_peer_is_refused_even_with_a_valid_token(make_client, auth, upstream):
@@ -380,6 +414,14 @@ def test_config_from_env(tmp_path):
     assert config.upstream == "http://127.0.0.1:8001"
     default = SurfaceConfig.from_env({})
     assert default.cors_origins == () and default.port == 8100
+    assert (default.requests_per_minute, default.image_jobs_per_hour) == (120, 6)
+    tuned = SurfaceConfig.from_env({
+        "COMPANION_SURFACE_REQUESTS_PER_MINUTE": "30", "COMPANION_SURFACE_IMAGE_JOBS_PER_HOUR": "2",
+    })
+    assert (tuned.requests_per_minute, tuned.image_jobs_per_hour) == (30, 2)
+    for name in ("COMPANION_SURFACE_REQUESTS_PER_MINUTE", "COMPANION_SURFACE_IMAGE_JOBS_PER_HOUR"):
+        with pytest.raises(SurfaceConfigError):
+            SurfaceConfig.from_env({name: "0"})  # a limit cannot be switched off
     assert default.upstream == "http://127.0.0.1:8000"
 
 
