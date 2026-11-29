@@ -79,33 +79,28 @@ def _cards_by_all_names() -> dict[str, dict]:
 
 
 def resolve_persona_to_card(selector: str | None) -> dict | None:
-    """Resolve persona selector to a card.
+    """Resolve a persona selector to its card, or None when it matches none.
 
-    Args:
-        selector: Persona key/name, or None for default
-
-    Returns:
-        Persona card dict, or None if no personas exist
+    FAILS CLOSED. This used to return ``cards[0]`` for an empty or unknown
+    selector, i.e. whichever card sorted first on disk. That is an accident of
+    file names, and it stops being a harmless one the moment the first card is
+    an NSFW persona (``gwen.json`` once ``gojo.json`` is gone) or a persona with
+    wallet tools: an unknown selector would silently be answered AS her, with
+    her tools. Callers that need *something* to render use
+    :func:`neutral_card` explicitly; callers that record data or authorise
+    anything treat None as "no such persona".
     """
-    cards = _load_all_cards_cached()
-    if not cards:
-        return None
-    if not selector:
-        return cards[0]
-    idx = _cards_by_all_names()
-    hit = idx.get(selector) or idx.get(selector.lower())
-    return hit or cards[0]
+    return resolve_persona_strict(selector)
 
 
 def resolve_persona_strict(selector: str | None) -> dict | None:
     """Resolve a selector to its card, or None when nothing matches it.
 
-    The difference from ``resolve_persona_to_card`` is the whole point: that one
-    falls back to ``cards[0]`` on a miss, so an unknown name silently becomes
-    whichever persona sorts first on disk. That is the right call for *rendering*
-    a chat — the user gets a working companion instead of a 500 — and the wrong
-    call for anything that records data under a persona's name, because the
-    record then belongs to a persona nobody selected.
+    ``resolve_persona_to_card`` is now an alias of this (it used to fall back to
+    ``cards[0]`` on a miss, so an unknown name silently became whichever persona
+    sorted first on disk). A fallback is wrong both for anything that records
+    data under a persona's name, because the record then belongs to a persona
+    nobody selected, and for anything that grants capability.
 
     Measured on the live DB (2026-09-24): ``nephilim_gojo`` matches no card, yet
     carries 2 ``persona_affinity`` rows and 1 ``resonance_log`` row. It reached
@@ -186,18 +181,45 @@ def progression_key(selector: str | None) -> str | None:
     return card["key"]
 
 
-def get_persona_card(selector: str | None) -> dict:
-    """Get persona card with fallback to default.
+#: The ONE card that may stand in for a persona that does not exist.
+#:
+#: Deliberately carries no ``mcp_access``, no ``toolsets``, no ``nsfw`` and no
+#: lore, with ``rarity: common`` so the legacy rarity fallback grants nothing
+#: either: it can chat, it cannot search, spend or draw. It is never ``cards[0]``,
+#: never Gwen and never Eeva (whose card carries wallet tools). Pinned by
+#: ``tests/backend/coordinator/test_persona_fallback_fails_closed.py``.
+NEUTRAL_CARD_KEY = "neutral"
+_NEUTRAL_CARD: dict = {
+    "key": NEUTRAL_CARD_KEY,
+    "display_name": "Assistant",
+    "style": "helpful & concise",
+    "rarity": "common",
+}
+
+
+def neutral_card() -> dict:
+    """A fresh copy of the tool-less neutral card (see ``_NEUTRAL_CARD``)."""
+    return dict(_NEUTRAL_CARD)
+
+
+def get_persona_card(selector: str | None, *, strict: bool = False) -> dict | None:
+    """The card for ``selector``.
 
     Args:
-        selector: Persona key/name
+        selector: Persona key/name.
+        strict: When True, return None for an empty or unknown selector. Every
+            request boundary and every caller that records or authorises must
+            use this. When False (the default, for internal rendering that
+            cannot 4xx) a miss yields :func:`neutral_card` — never another
+            persona's card.
 
     Returns:
-        Persona card dict (never None, falls back to default)
+        The card, ``neutral_card()`` on a non-strict miss, or None on a strict one.
     """
     card = resolve_persona_to_card(selector)
-    return card or {
-        "key": "Persona",
-        "display_name": "Persona — Helpful",
-        "style": "helpful & concise"
-    }
+    if card is not None:
+        return card
+    if strict:
+        return None
+    logger.warning("[Persona] selector %r matches no card; using the neutral tool-less card", selector)
+    return neutral_card()

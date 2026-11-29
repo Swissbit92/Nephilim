@@ -144,7 +144,7 @@ test.describe('Phase 8 Deep UI Testing - Backend Live', () => {
 
     // Verify personas loaded from backend
     const bodyText = await page.textContent('body')
-    const nephilimNames = ['E.E.V.A.', 'Aegis', 'Solace', 'Nyx', 'Cipher', 'Aurora']
+    const nephilimNames = ['E.E.V.A.']
     for (const name of nephilimNames) {
       const found = bodyText.includes(name)
       console.log(`Persona "${name}": ${found ? 'FOUND' : 'MISSING'}`)
@@ -350,7 +350,7 @@ test.describe('Phase 8 Deep UI Testing - Backend Live', () => {
       console.log(`SVG lines/paths (connections): ${lineCount}`)
 
       // Check for persona names near constellation
-      for (const name of ['E.E.V.A.', 'Aegis', 'Solace', 'Nyx', 'Cipher', 'Aurora']) {
+      for (const name of ['E.E.V.A.']) {
         const nameEl = page.getByText(name).first()
         const nameVis = await nameEl.isVisible().catch(() => false)
         console.log(`  Constellation node "${name}": ${nameVis ? 'VISIBLE' : 'NOT VISIBLE'}`)

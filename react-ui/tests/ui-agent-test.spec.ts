@@ -101,8 +101,8 @@ test('Test 3 — Chat with Sage persona', async ({ page }) => {
   console.log('Page title:', await page.title())
   console.log('Page URL:', page.url())
 
-  // Look for Cipher or Nyx persona cards
-  const personaNames = ['Cipher', 'Nyx']
+  // Look for the E.E.V.A. persona card
+  const personaNames = ['E.E.V.A.']
   let clicked = false
 
   for (const name of personaNames) {
@@ -155,9 +155,7 @@ test('Test 3 — Chat with Sage persona', async ({ page }) => {
     // Get personas list from backend
     const personas = await page.request.get('http://localhost:8000/personas')
     const personaList = await personas.json()
-    const sagePersona = personaList.find((p: any) =>
-      p.celestial_order === 'sage' || ['cipher', 'nyx'].some(n => p.key?.toLowerCase().includes(n))
-    )
+    const sagePersona = personaList.find((p: any) => p.key === 'nephilim_eeva')
     if (sagePersona) {
       console.log(`Found sage persona: ${sagePersona.key}`)
       await page.goto(`http://localhost:3001/chat?persona=${encodeURIComponent(sagePersona.key)}`, {

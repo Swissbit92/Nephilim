@@ -40,13 +40,25 @@ from src.coordinator.persona_loader import (
     resolve_persona_strict,
     resolve_persona_to_card,
 )
+from tests.persona_fixtures import point_loader_at, stage_persona_dir
 
 PERSONAS = Path(__file__).parents[3] / "personas"
 
-CANONICAL = [
-    "nephilim_eeva", "nephilim_aegis", "nephilim_solace",
-    "nephilim_nyx", "nephilim_cipher", "nephilim_aurora",
-]
+#: The progression participants. There used to be six; five were deleted, and
+#: what those tests proved (one persona, many spellings) is proved on the
+#: `nephilim_fixture` card, which carries a coordinator_label and display_name.
+CANONICAL = ["nephilim_eeva"]
+FIXTURE = "nephilim_fixture"
+
+
+@pytest.fixture
+def staged(tmp_path, monkeypatch):
+    """A persona directory holding eeva, gwen and the progression fixture."""
+    d = stage_persona_dir(tmp_path / "personas",
+                          shipped=("nephilim_eeva", "gwen"),
+                          fixtures=(FIXTURE,))
+    point_loader_at(monkeypatch, d)
+    return d
 
 
 class TestStrictResolution:
@@ -56,7 +68,7 @@ class TestStrictResolution:
         re-validates all eight JSON files per call, so two calls return equal but
         distinct dicts. Left alone here deliberately: adding the cache would also
         change when a persona edit takes effect, which is its own decision."""
-        for sel in CANONICAL + ["gwen", "Gojo"]:
+        for sel in CANONICAL + ["gwen"]:
             assert resolve_persona_strict(sel) == resolve_persona_to_card(sel)
 
     def test_an_unknown_selector_returns_none_instead_of_the_first_card(self):
@@ -64,8 +76,10 @@ class TestStrictResolution:
         data. Both behaviours are pinned so the difference stays deliberate."""
         assert resolve_persona_strict("nephilim_gojo") is None
         assert resolve_persona_strict("totally-made-up") is None
-        # The lenient path still hands back a usable card — unchanged on purpose.
-        assert resolve_persona_to_card("nephilim_gojo") is not None
+        # And since the Plan A deletion the "lenient" path agrees: it no longer
+        # hands back cards[0] for a miss (that became the NSFW persona's card).
+        assert resolve_persona_to_card("nephilim_gojo") is None
+        assert resolve_persona_to_card("totally-made-up") is None
 
     @pytest.mark.parametrize("empty", [None, ""])
     def test_no_selector_is_not_a_match(self, empty):
@@ -106,21 +120,21 @@ class TestParticipationIsCardDriven:
 
 
 class TestCanonicalKey:
-    def test_the_six_canonical_keys_are_unchanged(self):
+    def test_the_canonical_keys_are_unchanged(self):
         """The behaviour-preservation check that matters: the frontend only ever
         sends these (verified against `chat_sessions` in the live DB), so
         production behaviour is byte-identical."""
         for key in CANONICAL:
             assert progression_key(key) == key
 
-    def test_every_accepted_spelling_of_a_persona_agrees(self):
-        """The fix. Each of these named Nyx correctly for the conversation and got
-        nothing from progression; now they all map to one identity."""
-        for sel in ["Nyx (The Muse)", "Nyx — The Muse", "nyx — the muse",
-                    "nyx (the muse)", "nephilim_nyx"]:
-            assert progression_key(sel) == "nephilim_nyx", sel
+    def test_every_accepted_spelling_of_a_persona_agrees(self, staged):
+        """The fix. Each of these named one persona correctly for the conversation
+        and got nothing from progression; now they all map to one identity."""
+        for sel in ["Fixture (The Quiet)", "Fixture — The Quiet", "fixture — the quiet",
+                    "fixture (the quiet)", FIXTURE]:
+            assert progression_key(sel) == FIXTURE, sel
 
-    def test_non_participants_get_no_key_under_any_spelling(self):
+    def test_non_participants_get_no_key_under_any_spelling(self, staged):
         for sel in ["gwen", "Gwen", "Gwen (Adult / Submissive)",
                     "Gojo", "gojo", "Gojo Satoru — The Strongest Jujutsu Sorcerer"]:
             assert progression_key(sel) is None, sel
@@ -136,7 +150,7 @@ class TestCanonicalKey:
         """Required, not cosmetic: the result is stored, read back, and passed down
         a chain that re-gates on it. A non-idempotent key would gate true on the
         way in and false one call deeper."""
-        for sel in CANONICAL + ["Nyx — The Muse", "gwen", "nephilim_gojo", None]:
+        for sel in CANONICAL + ["gwen", "nephilim_gojo", None]:
             once = progression_key(sel)
             assert progression_key(once) == once, sel
 

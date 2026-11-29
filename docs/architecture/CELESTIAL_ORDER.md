@@ -37,12 +37,9 @@ The **Celestial Order** is the progression/tier system for personas. Each person
 | Persona | Tier | Rationale |
 |---------|------|-----------|
 | E.E.V.A. | `archon` | The Primarch — guides all Seekers, needs full context |
-| Aegis | `warden` | Sentinel/productivity — needs web resources, not trading |
-| Aurora | `warden` | Oracle — gazes into data trends, needs web search |
-| Solace | `warden` | Empath — emotional support needs web resources |
-| Cipher | `sage` | Maven — identity is data research, needs web search |
-| Nyx | `sage` | Muse — creativity flows from imagination, no tools |
-| Legacy personas | `wanderer` | Pure LLM, no MCP tools |
+| Gwen / Gwen-Dev | `wanderer` | Legacy-tier companions; web is limited to image/video search by their own `tools` allowlist |
+
+The Warden and Sage assignments (Aegis, Aurora, Solace, Cipher, Nyx) were removed with those personas in 2026-11. The tiers still exist as a vocabulary; no shipped persona holds `warden` or `sage` today.
 
 ---
 

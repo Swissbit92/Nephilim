@@ -268,12 +268,9 @@ Queries flow through a two-layer classification system:
 ### Celestial Order & Per-Persona MCP Access
 MCP access is controlled per-persona via the `mcp_access` field in persona JSONs:
 - **E.E.V.A.** (Archon): Brave + Solana wallet
-- **Aegis** (Warden): Brave only (productivity needs web)
-- **Aurora** (Warden): Brave only (Oracle insight via web)
-- **Solace** (Warden): Brave only (empathy needs resources)
-- **Cipher** (Sage): Brave only (Maven's research is web-based)
-- **Nyx** (Sage): None (creativity flows from imagination)
-- **Wanderer personas** (Gojo, etc.): None (pure LLM)
+- **Gwen / Gwen-Dev** (Wanderer, NSFW): web (image/video search only, per her `tools` allowlist) + image generation
+- Five Nephilim (Aegis, Aurora, Solace, Cipher, Nyx) and Gojo were **deleted 2026-11** ([CHANGELOG](CHANGELOG.md)); their capability classes now live as fixture cards in `tests/fixtures/personas/`.
+- **An unknown or empty persona selector is a 404, never a fallback card.** `get_persona_card(selector, strict=True)` is what every request boundary uses; the non-strict form yields `neutral_card()` (no tools, no wallet, not NSFW), never `cards[0]`. Pinned by `tests/backend/coordinator/test_persona_fallback_fails_closed.py`.
 
 ### SQLite Concurrency
 - Thread-safe locking via `_lock` in `repositories/base_repository.py`
@@ -298,7 +295,7 @@ See [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) for: backend startup, M
 
 ## NEPHILIM System
 
-6 interconnected personas (E.E.V.A., Aegis, Solace, Nyx, Cipher, Aurora) with worldbuilding, progression (5 ranks), and gamification. Prompt construction via `prompt_builder.py` (XML-tagged bookend pattern). Anti-hallucination for wallet personas via ground-truth injection.
+The NEPHILIM persona (E.E.V.A.; the other five were deleted 2026-11) with worldbuilding, progression (5 ranks), and gamification. Prompt construction via `prompt_builder.py` (XML-tagged bookend pattern). Anti-hallucination for wallet personas via ground-truth injection.
 
 **On-demand lore + capabilities (HERMES-Agents Phase 2).** The `LORE_ONDEMAND_ENABLED` flag and the static-3-entity-only legacy path were **retired 2026-07-04** — per-turn retrieval is now unconditional. Beyond the static 3-entity-per-persona prefill, the coordinator retrieves query-relevant lore per turn and appends it after the cached `build_system_prompt` (never inside it — `lru_cache` would poison). Hybrid: deterministic alias/keyword match + bge-m3 semantic search over the full 34-entity wiki (`memory_rag.search_lore`, reuses the RAG embedder; `canon_only` for the semantic tier), deduped vs the static core, trimmed to `LORE_MAX_BUDGET_TOKENS`. This lights up the 16 previously-dormant wiki entities (NPCs/ranks/concepts/faction). "Skills" are **internal** `entity_type: capability` wiki entries (`docs/lore/wiki/capabilities/`) gated by persona + rank + affinity (`lore_retrieval.py`) — never user-invokable; a brief diegetic unlock toast (`CapabilityUnlockToast`, persona voice) fires via `response.metadata.capability_unlocks`. Progression fixes shipped alongside: `affinity_level` now increments (was dead → affinity-gated lore never fired), and an optional seeker-rank prompt block (`LORE_RANK_CONTEXT_ENABLED`). Tuning/eval: `tests/evaluation/eval_lore_retrieval.py`. See [ADR-003](docs/decisions/003-on-demand-hybrid-lore-retrieval.md).
 

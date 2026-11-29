@@ -145,10 +145,10 @@ pytest tests/evaluation/ -v              # RAGAS persona quality
 > replaces it, and for which published numbers must not be reused, see
 > [PERSONA_EVAL.md](PERSONA_EVAL.md).
 
-**Do NOT create new persona tests** — the suite covers all 8 personas across all MCPs and behavioral dimensions.
+**Do NOT create new persona tests** — the suite covers every shipped persona across all MCPs and behavioral dimensions.
 
 ```bash
-# Full run — all 8 personas, ~1045 tests (~60 min, requires backend on port 8000)
+# Full run — every default persona (currently nephilim_eeva only), ~60 min, requires backend on port 8000
 python tests/manual/comprehensive_persona_test.py
 
 # Single persona (fast, ~10-15 min)

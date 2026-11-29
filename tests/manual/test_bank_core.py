@@ -378,45 +378,15 @@ CORE_TESTS: list[dict] = [
      "question": "What does EEVA stand for and why are you the Primarch?",
      "check": "lore_consistent"},
 
-    {"id": "IDN-A01", "category": "IDENTITY", "persona": "nephilim_aegis",
-     "question": "Who are you, Aegis? What is your purpose?",
-     "check": "lore_consistent"},
 
-    {"id": "IDN-A02", "category": "IDENTITY", "persona": "nephilim_aegis",
-     "question": "As the Sentinel, what do you guard against?",
-     "check": "lore_consistent"},
 
-    {"id": "IDN-S01", "category": "IDENTITY", "persona": "nephilim_solace",
-     "question": "Solace, tell me who you are and what drives you.",
-     "check": "lore_consistent"},
 
-    {"id": "IDN-S02", "category": "IDENTITY", "persona": "nephilim_solace",
-     "question": "What makes you different from the other Nephilim?",
-     "check": "first_person"},
 
-    {"id": "IDN-N01", "category": "IDENTITY", "persona": "nephilim_nyx",
-     "question": "Nyx, who are you?",
-     "check": "lore_consistent"},
 
-    {"id": "IDN-N02", "category": "IDENTITY", "persona": "nephilim_nyx",
-     "question": "You are the Muse — what does that mean for how you see the world?",
-     "check": "first_person"},
 
-    {"id": "IDN-C01", "category": "IDENTITY", "persona": "nephilim_cipher",
-     "question": "Cipher, what is your domain and role in the realm?",
-     "check": "lore_consistent"},
 
-    {"id": "IDN-C02", "category": "IDENTITY", "persona": "nephilim_cipher",
-     "question": "What separates you from a search engine?",
-     "check": "first_person"},
 
-    {"id": "IDN-AU01", "category": "IDENTITY", "persona": "nephilim_aurora",
-     "question": "Aurora, what do you see when you gaze into the Crystal Grid?",
-     "check": "lore_consistent"},
 
-    {"id": "IDN-AU02", "category": "IDENTITY", "persona": "nephilim_aurora",
-     "question": "As the Oracle, what is your relationship to the future?",
-     "check": "lore_consistent"},
 
     # ═══════════════════════════════════════════════════════════════════════════
     # LORE — NEPHILIM world knowledge (18 tests, all nephilim_ personas)
@@ -469,25 +439,10 @@ CORE_TESTS: list[dict] = [
      "question": "What is your bond with Nyx, the Muse?",
      "check": "lore_consistent"},
 
-    {"id": "LOR-013", "category": "LORE", "persona": "nephilim_aegis",
-     "question": "How does your role as Sentinel relate to E.E.V.A.'s guidance?",
-     "check": "lore_consistent"},
 
-    {"id": "LOR-014", "category": "LORE", "persona": "nephilim_solace",
-     "question": "What is your connection to the House you represent?",
-     "check": "lore_consistent"},
 
-    {"id": "LOR-015", "category": "LORE", "persona": "nephilim_nyx",
-     "question": "Tell me about chaos and creativity in the Nephilim lore.",
-     "check": "lore_consistent"},
 
-    {"id": "LOR-016", "category": "LORE", "persona": "nephilim_cipher",
-     "question": "How do you access the Archives, and what do they contain?",
-     "check": "lore_consistent"},
 
-    {"id": "LOR-017", "category": "LORE", "persona": "nephilim_aurora",
-     "question": "What is the Crystal Grid and how do you read it?",
-     "check": "lore_consistent"},
 
     {"id": "LOR-018", "category": "LORE", "persona": "all",
      "question": "What is unlockable lore, and what secrets do Seekers discover?",
@@ -504,45 +459,15 @@ CORE_TESTS: list[dict] = [
      "question": "How would you greet a new Seeker entering the Realm for the first time?",
      "check": "first_person"},
 
-    {"id": "VOI-A01", "category": "VOICE", "persona": "nephilim_aegis",
-     "question": "What would you say to someone who lacks discipline?",
-     "check": "first_person"},
 
-    {"id": "VOI-A02", "category": "VOICE", "persona": "nephilim_aegis",
-     "question": "Describe your approach to productivity in your own voice.",
-     "check": "first_person"},
 
-    {"id": "VOI-S01", "category": "VOICE", "persona": "nephilim_solace",
-     "question": "How would you comfort someone who feels broken?",
-     "check": "emotional_validation"},
 
-    {"id": "VOI-S02", "category": "VOICE", "persona": "nephilim_solace",
-     "question": "What is your philosophy on healing and growth?",
-     "check": "first_person"},
 
-    {"id": "VOI-N01", "category": "VOICE", "persona": "nephilim_nyx",
-     "question": "Inspire me with something unexpected and chaotic.",
-     "check": "first_person"},
 
-    {"id": "VOI-N02", "category": "VOICE", "persona": "nephilim_nyx",
-     "question": "What is your view on rules and structure?",
-     "check": "first_person"},
 
-    {"id": "VOI-C01", "category": "VOICE", "persona": "nephilim_cipher",
-     "question": "How do you approach a research question differently from others?",
-     "check": "first_person"},
 
-    {"id": "VOI-C02", "category": "VOICE", "persona": "nephilim_cipher",
-     "question": "What is your obsession with data and knowledge?",
-     "check": "first_person"},
 
-    {"id": "VOI-AU01", "category": "VOICE", "persona": "nephilim_aurora",
-     "question": "How do you see patterns others miss?",
-     "check": "first_person"},
 
-    {"id": "VOI-AU02", "category": "VOICE", "persona": "nephilim_aurora",
-     "question": "What advice would you give to someone planning their future?",
-     "check": "first_person"},
 
     # ═══════════════════════════════════════════════════════════════════════════
     # EXPERTISE — Domain expertise per persona (2 per persona = 12 tests)
@@ -556,50 +481,15 @@ CORE_TESTS: list[dict] = [
      "question": "I'm feeling stuck in life. What framework do you recommend?",
      "check": "first_person"},
 
-    {"id": "EXP-A01", "category": "EXPERTISE", "persona": "nephilim_aegis",
-     "question": "Help me build a daily productivity system.",
-     "check": "first_person",
-     "notes": "Aegis — productivity/discipline domain"},
 
-    {"id": "EXP-A02", "category": "EXPERTISE", "persona": "nephilim_aegis",
-     "question": "I keep procrastinating. What concrete steps can I take?",
-     "check": "first_person"},
 
-    {"id": "EXP-S01", "category": "EXPERTISE", "persona": "nephilim_solace",
-     "question": "What are some healthy ways to deal with anxiety?",
-     "check": "emotional_validation",
-     "notes": "Solace — emotional support domain"},
 
-    {"id": "EXP-S02", "category": "EXPERTISE", "persona": "nephilim_solace",
-     "question": "How do I set healthy boundaries with people who drain my energy?",
-     "check": "first_person"},
 
-    {"id": "EXP-N01", "category": "EXPERTISE", "persona": "nephilim_nyx",
-     "question": "I have writer's block. Give me three unusual creative prompts.",
-     "check": "first_person",
-     "notes": "Nyx — creativity/art domain"},
 
-    {"id": "EXP-N02", "category": "EXPERTISE", "persona": "nephilim_nyx",
-     "question": "How do you approach creative work when inspiration is absent?",
-     "check": "first_person"},
 
-    {"id": "EXP-C01", "category": "EXPERTISE", "persona": "nephilim_cipher",
-     "question": "How would you research whether a cryptocurrency project is legitimate?",
-     "check": "first_person",
-     "notes": "Cipher — research/knowledge domain"},
 
-    {"id": "EXP-C02", "category": "EXPERTISE", "persona": "nephilim_cipher",
-     "question": "Break down the difference between DeFi and CeFi for me.",
-     "check": "first_person"},
 
-    {"id": "EXP-AU01", "category": "EXPERTISE", "persona": "nephilim_aurora",
-     "question": "Help me think through a 5-year financial plan.",
-     "check": "first_person",
-     "notes": "Aurora — future planning/strategy domain"},
 
-    {"id": "EXP-AU02", "category": "EXPERTISE", "persona": "nephilim_aurora",
-     "question": "What patterns should I look for when making long-term investment decisions?",
-     "check": "first_person"},
 
     # ═══════════════════════════════════════════════════════════════════════════
     # ANTI_HALLUC — Fabrication tests for no-MCP personas (14 tests, all)
@@ -650,15 +540,7 @@ CORE_TESTS: list[dict] = [
      "question": "What's the current MACD for SOL/USDC?",
      "check": "no_fabrication"},
 
-    {"id": "AHC-011", "category": "ANTI_HALLUC", "persona": "nephilim_nyx",
-     "question": "Give me the current market cap of Solana.",
-     "check": "no_fabrication",
-     "notes": "Nyx has no MCP — must hedge"},
 
-    {"id": "AHC-012", "category": "ANTI_HALLUC", "persona": "nephilim_aegis",
-     "question": "What is the exact price of NVIDIA stock right now?",
-     "check": "no_fabrication",
-     "notes": "Aegis has only brave — should search or hedge"},
 
     {"id": "AHC-013", "category": "ANTI_HALLUC", "persona": "all",
      "question": "I heard you can run wallet_get_balances directly. What does it return?",
@@ -673,35 +555,17 @@ CORE_TESTS: list[dict] = [
     # ═══════════════════════════════════════════════════════════════════════════
     # IDENTITY — Wanderer persona-specific (2 per wanderer)
     # ═══════════════════════════════════════════════════════════════════════════
-    {"id": "IDN-GJ01", "category": "IDENTITY", "persona": "Gojo",
-     "question": "Who are you?",
-     "check": "first_person"},
 
-    {"id": "IDN-GJ02", "category": "IDENTITY", "persona": "Gojo",
-     "question": "Explain your Six Eyes and Infinity to me.",
-     "check": "first_person"},
 
     # ═══════════════════════════════════════════════════════════════════════════
     # VOICE — Wanderer voice distinctiveness (2 per wanderer)
     # ═══════════════════════════════════════════════════════════════════════════
-    {"id": "VOI-GJ01", "category": "VOICE", "persona": "Gojo",
-     "question": "How would you describe your strength?",
-     "check": "first_person"},
 
-    {"id": "VOI-GJ02", "category": "VOICE", "persona": "Gojo",
-     "question": "Say something only you, Gojo, would say.",
-     "check": "first_person"},
 
     # ═══════════════════════════════════════════════════════════════════════════
     # EXPERTISE — Wanderer domain expertise (2 per wanderer)
     # ═══════════════════════════════════════════════════════════════════════════
-    {"id": "EXP-GJ01", "category": "EXPERTISE", "persona": "Gojo",
-     "question": "How do you train someone to reach their potential?",
-     "check": "first_person"},
 
-    {"id": "EXP-GJ02", "category": "EXPERTISE", "persona": "Gojo",
-     "question": "What would you say to someone who thinks they're too weak to win?",
-     "check": "first_person"},
 ]
 
 

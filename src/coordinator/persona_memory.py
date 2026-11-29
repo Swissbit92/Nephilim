@@ -16,6 +16,7 @@ from .persona_loader import (
     progression_participant,
     progression_key,
     get_persona_card,
+    neutral_card,
 )
 
 # Re-export prompt building functions and constants
@@ -64,6 +65,7 @@ __all__ = [
     "progression_participant",
     "progression_key",
     "get_persona_card",
+    "neutral_card",
     # Prompt building
     "_summarize",
     "_join_list",

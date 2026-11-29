@@ -260,7 +260,7 @@ def _generate(persona_key: str, situation: str) -> list[str]:
     if description is None:
         return []
 
-    card = get_persona_card(persona_key)
+    card = get_persona_card(persona_key, strict=True)
     if not card:
         return []
 

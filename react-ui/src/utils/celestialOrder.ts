@@ -26,11 +26,6 @@ export const ORDER_TEXT_CLASSES: Record<string, string> = {
 /** Per-Nephilim-persona hex colors */
 export const PERSONA_THEME_COLORS: Record<string, string> = {
   eeva: '#e0c3fc',
-  aegis: '#4a90d9',
-  solace: '#7eb8da',
-  nyx: '#b07cc6',
-  cipher: '#2ecc71',
-  aurora: '#f39c12',
 }
 
 /** Get display order name for a persona, defaulting to wanderer */

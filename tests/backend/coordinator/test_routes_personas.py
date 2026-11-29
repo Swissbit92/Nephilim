@@ -37,8 +37,8 @@ _CARD_MINIMAL = {
 
 _CARD_WITH_LORE = {
     **_CARD_MINIMAL,
-    "key": "aegis",
-    "display_name": "Aegis",
+    "key": "fixture_lore",
+    "display_name": "Fixture Lore",
     "nephilim_lore": {
         "relationships": {"eeva": "ally"},
         "realm_domain": "Protection",
@@ -116,32 +116,39 @@ class TestListPersonas:
 
 class TestPersonaSummary:
     def test_happy_path_returns_summary(self):
-        fake_data = {"key": "eeva", "hash": "abc123", "updated": "2026-01-01", "summary": "E.E.V.A. is the financial AI."}
+        fake_data = {"key": "nephilim_eeva", "hash": "abc123", "updated": "2026-01-01", "summary": "E.E.V.A. is the financial AI."}
         with patch("src.coordinator.routes.personas.get_or_build_cv_summary", return_value=fake_data):
-            resp = client.post("/persona/summary", json={"persona": "eeva"})
+            resp = client.post("/persona/summary", json={"persona": "nephilim_eeva"})
         assert resp.status_code == 200
         body = resp.json()
-        assert body["key"] == "eeva"
+        assert body["key"] == "nephilim_eeva"
         assert "summary" in body
 
-    def test_none_persona_is_accepted(self):
-        fake_data = {"key": "eeva", "hash": "abc", "updated": "2026-01-01", "summary": "..."}
-        with patch("src.coordinator.routes.personas.get_or_build_cv_summary", return_value=fake_data):
+    def test_none_persona_is_a_404_not_the_first_card(self):
+        """It used to resolve to `cards[0]`. Failing closed: nothing selected is
+        nothing answered."""
+        with patch("src.coordinator.routes.personas.get_or_build_cv_summary") as fn:
             resp = client.post("/persona/summary", json={"persona": None})
-        assert resp.status_code == 200
+        assert resp.status_code == 404
+        fn.assert_not_called()
+
+    def test_unknown_persona_is_a_404(self):
+        with patch("src.coordinator.routes.personas.get_or_build_cv_summary") as fn:
+            resp = client.post("/persona/summary", json={"persona": "nephilim_nyx"})
+        assert resp.status_code == 404
+        fn.assert_not_called()
 
     def test_exception_returns_500(self):
-        with patch("src.coordinator.routes.personas.get_or_build_cv_summary", side_effect=ValueError("not found")):
-            resp = client.post("/persona/summary", json={"persona": "unknown"})
+        with patch("src.coordinator.routes.personas.get_or_build_cv_summary", side_effect=ValueError("boom")):
+            resp = client.post("/persona/summary", json={"persona": "nephilim_eeva"})
         assert resp.status_code == 500
         assert "Summary error" in resp.json()["detail"]
 
-    def test_missing_persona_field_uses_none_default(self):
-        fake_data = {"key": "eeva", "hash": "x", "updated": "2026-01-01", "summary": "..."}
-        with patch("src.coordinator.routes.personas.get_or_build_cv_summary", return_value=fake_data) as mock_fn:
+    def test_missing_persona_field_is_a_404(self):
+        with patch("src.coordinator.routes.personas.get_or_build_cv_summary") as fn:
             resp = client.post("/persona/summary", json={})
-        assert resp.status_code == 200
-        mock_fn.assert_called_once_with(None)
+        assert resp.status_code == 404
+        fn.assert_not_called()
 
 
 class TestPersonaToolkit:
@@ -150,7 +157,7 @@ class TestPersonaToolkit:
     _CARDS = [
         {"key": "nephilim_eeva", "display_name": "E.E.V.A.",
          "mcp_access": ["brave_search", "solana_wallet"], "nsfw": True},
-        {"key": "nephilim_nyx", "display_name": "Nyx", "toolsets": [], "nsfw": False},
+        {"key": "fixture_no_grants", "display_name": "Fixture", "toolsets": [], "nsfw": False},
     ]
 
     def test_toolkit_for_web_wallet_persona(self):
@@ -170,7 +177,7 @@ class TestPersonaToolkit:
     def test_toolkit_empty_for_no_tools_persona(self):
         with patch("src.coordinator.routes.personas._load_all_cards_cached",
                    return_value=self._CARDS):
-            resp = client.get("/personas/nephilim_nyx/toolkit")
+            resp = client.get("/personas/fixture_no_grants/toolkit")
         assert resp.status_code == 200
         body = resp.json()
         assert body["toolsets"] == []
@@ -231,20 +238,25 @@ class TestActiveFilter:
 class TestHiddenStillLoadableByKey:
     """Hiding must NOT break by-key resolution (evals, direct chat, toolkit)."""
 
-    def test_real_hidden_personas_resolvable(self):
-        # The 6 hidden personas must still load by key from the real JSONs.
+    def test_real_hidden_persona_resolvable(self):
+        # gwen_dev is `active: false`: hidden from the roster, still loadable by key.
         from src.coordinator.persona_loader import get_persona_card
-        for key in ("nephilim_nyx", "nephilim_aegis", "Gojo", "nephilim_cipher",
-                    "nephilim_aurora", "nephilim_solace"):
-            card = get_persona_card(key)
-            assert card.get("key") == key, f"{key} not resolvable by key"
-            assert card.get("active") is False
+        card = get_persona_card("gwen_dev", strict=True)
+        assert card is not None and card.get("key") == "gwen_dev"
+        assert card.get("active") is False
 
     def test_real_active_personas_visible_in_roster(self):
-        # EEVA + Gwen (real JSONs) appear; the 6 hidden ones do not.
+        # EEVA + Gwen (real JSONs) appear; the hidden one does not.
         resp = client.get("/personas")
         keys = {p["key"] for p in resp.json()}
         assert "nephilim_eeva" in keys and "gwen" in keys
-        for hidden in ("nephilim_nyx", "nephilim_aegis", "Gojo", "nephilim_cipher",
-                       "nephilim_aurora", "nephilim_solace"):
-            assert hidden not in keys
+        assert "gwen_dev" not in keys
+
+    def test_the_deleted_personas_no_longer_resolve(self):
+        """Deleted 2026-11 (Plan A). A resolvable key here would mean a card file
+        came back; the purge script and the fallback tests both assume it did not."""
+        from src.coordinator.persona_loader import get_persona_card
+        for key in ("nephilim_nyx", "nephilim_aegis", "Gojo", "nephilim_cipher",
+                    "nephilim_aurora", "nephilim_solace"):
+            assert get_persona_card(key, strict=True) is None, key
+

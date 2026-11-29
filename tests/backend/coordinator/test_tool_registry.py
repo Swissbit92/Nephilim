@@ -83,14 +83,14 @@ class TestPersonaResolution:
         assert r.toolsets_for_persona(card) == {"web", "memory"}
 
     def test_explicit_empty_toolsets(self, r):
-        assert r.toolsets_for_persona({"key": "nyx", "toolsets": []}) == set()
+        assert r.toolsets_for_persona({"key": "fixture_no_grants_rare", "toolsets": []}) == set()
 
     def test_mcp_access_alias_maps_to_toolsets(self, r):
         card = {"key": "eeva", "mcp_access": ["brave_search", "solana_wallet"]}
         assert r.toolsets_for_persona(card) == {"web", "wallet"}
 
     def test_mcp_access_empty(self, r):
-        assert r.toolsets_for_persona({"key": "nyx", "mcp_access": []}) == set()
+        assert r.toolsets_for_persona({"key": "fixture_no_grants_rare", "mcp_access": []}) == set()
 
     def test_toolsets_field_accepts_legacy_aliases(self, r):
         # A persona listing legacy mcp strings in the new field still resolves.

@@ -14,28 +14,23 @@ from src.coordinator.tools.intent_classifier import classify_query_intent
 
 # ─── Persona Configurations ───────────────────────────────────────────────────
 
+# Capability CLASSES, not personas: the shipped personas this used to name (Aegis,
+# Aurora, Cipher, Solace, Nyx, Gojo) were deleted. The routing question is only ever
+# "what does `mcp_access` + rarity grant", so each class is named for that.
 PERSONAS = {
-    "Aegis": {
+    "brave_epic": {
         "rarity": "epic",
         "mcp_access": ["brave_search"],
     },
-    "Aurora": {
-        "rarity": "epic",
-        "mcp_access": ["brave_search"],
-    },
-    "Cipher": {
+    "brave_rare": {
         "rarity": "rare",
         "mcp_access": ["brave_search"],
     },
-    "Solace": {
-        "rarity": "epic",
-        "mcp_access": ["brave_search"],
-    },
-    "Nyx": {
+    "no_grants_rare": {
         "rarity": "rare",
         "mcp_access": [],
     },
-    "Gojo": {
+    "no_grants_common": {
         "rarity": "common",
         "mcp_access": [],
     },

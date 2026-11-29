@@ -5,7 +5,7 @@ Tests cover:
 - File-level caching (read-once guarantee)
 - Missing entity → None
 - Known persona → combined 3-entity context
-- Unknown persona (Wanderer/Gojo) → empty string
+- Unknown persona (e.g. gwen, or a deleted one) → empty string
 """
 from __future__ import annotations
 
@@ -150,9 +150,9 @@ class TestGetPersonaLoreContext:
         assert "location-central-nexus" in result
 
     def test_unknown_persona_returns_empty_string(self, tmp_path):
-        """Wanderer persona (e.g. 'gojo') is not in mapping → returns empty string."""
+        """A persona with no lore wiki entry (e.g. 'gwen') → returns empty string."""
         import coordinator.lore_loader as ll
-        result = ll.get_persona_lore_context("gojo")
+        result = ll.get_persona_lore_context("gwen")
         assert result == ""
 
     def test_none_persona_key_returns_empty_string(self):
@@ -190,17 +190,13 @@ class TestGetPersonaLoreContext:
         assert word_count <= ll._MAX_WORDS + 20  # headers add a few words
         assert result.endswith("...")
 
-    def test_all_six_nephilim_keys_recognized(self, tmp_path):
-        """All six nephilim persona keys are in the mapping."""
+    def test_only_live_nephilim_keys_are_mapped(self, tmp_path):
+        """The mapping holds exactly the shipped progression personas. Five keys
+        were removed with their cards (Plan A); their wiki entities still exist
+        under docs/lore but nothing resolves to them any more."""
         import coordinator.lore_loader as ll
 
-        keys = [
-            "nephilim_eeva",
-            "nephilim_aegis",
-            "nephilim_aurora",
-            "nephilim_cipher",
-            "nephilim_nyx",
-            "nephilim_solace",
-        ]
-        for key in keys:
-            assert key in ll._PERSONA_ENTITIES, f"{key} missing from _PERSONA_ENTITIES"
+        assert set(ll._PERSONA_ENTITIES) == {"nephilim_eeva"}
+        for gone in ("nephilim_aegis", "nephilim_aurora", "nephilim_cipher",
+                     "nephilim_nyx", "nephilim_solace"):
+            assert ll.get_persona_lore_context(gone) == ""

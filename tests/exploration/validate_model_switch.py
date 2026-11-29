@@ -45,7 +45,7 @@ def test_multi_message_response():
     # Create session
     session_response = requests.post(
         f"{BACKEND_URL}/sessions",
-        json={"persona_key": "Gojo", "title": "Validation Test"}
+        json={"persona_key": "nephilim_eeva", "title": "Validation Test"}
     )
 
     if session_response.status_code != 200:

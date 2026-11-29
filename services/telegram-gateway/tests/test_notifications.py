@@ -472,5 +472,5 @@ def test_served_personas_covers_the_default_and_every_mapping(cfg):
     import dataclasses
 
     c = dataclasses.replace(cfg, default_persona_key="nephilim_eeva",
-                            chat_personas={111: "nephilim_nyx", 222: "gwen"})
-    assert c.served_personas() == {"nephilim_eeva", "nephilim_nyx", "gwen"}
+                            chat_personas={111: "gwen_dev", 222: "gwen"})
+    assert c.served_personas() == {"nephilim_eeva", "gwen_dev", "gwen"}

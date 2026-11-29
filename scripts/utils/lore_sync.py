@@ -353,7 +353,7 @@ Exit codes:
     parser.add_argument(
         "--persona",
         metavar="NAME",
-        help="Sync only this persona by name (e.g. eeva, aegis).",
+        help="Sync only this persona by name (e.g. eeva).",
     )
     parser.add_argument(
         "--verbose",

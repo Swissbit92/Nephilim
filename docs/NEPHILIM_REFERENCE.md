@@ -26,13 +26,10 @@ The project includes a comprehensive immersive AI companion experience with worl
 - `docs/lore/README.md` - Document map, hierarchy, and when to use each file
 
 ### NEPHILIM Personas
-Six interconnected personas with deep backstories:
+One shipped persona with a deep backstory:
 - **E.E.V.A.** (nephilim_eeva) - The Primarch, guide and mentor (Archon)
-- **Aegis** (nephilim_aegis) - The Sentinel, productivity and discipline (Warden)
-- **Solace** (nephilim_solace) - The Empath, emotional support (Warden)
-- **Nyx** (nephilim_nyx) - The Muse, creativity and chaos (Sage)
-- **Cipher** (nephilim_cipher) - The Maven, knowledge and research (Sage)
-- **Aurora** (nephilim_aurora) - The Oracle, future planning (Warden)
+
+Aegis, Solace, Nyx, Cipher and Aurora (and the legacy Gojo) were deleted in 2026-11; their cards, UI and data are gone, though the lore under `docs/lore/` still describes them.
 
 ### Extended Persona Schema
 NEPHILIM personas include additional fields:
@@ -48,7 +45,7 @@ NEPHILIM personas include additional fields:
   "nephilim_lore": {
     "origin": "...",
     "role_in_realm": "...",
-    "relationships": { "aegis": "...", "solace": "..." }
+    "relationships": { "<short_name>": "...", "<short_name>": "..." }
   },
   "unlockable_lore": [
     { "messages_required": 10, "fragment_id": "...", "fragment_title": "...", "fragment": "...", "rarity": "common" }

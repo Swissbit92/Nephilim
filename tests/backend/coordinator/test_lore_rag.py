@@ -77,7 +77,7 @@ class TestLoreLoaderHelpers:
     def test_static_core_ids(self):
         core = ll.get_static_core_ids("nephilim_eeva")
         assert core == {"persona-eeva", "house-crown", "location-central-nexus"}
-        assert ll.get_static_core_ids("gojo") == set()
+        assert ll.get_static_core_ids("gwen") == set()
 
 
 # ---------------------------------------------------------------------------

@@ -33,15 +33,15 @@ def test_happy_path_brave():
 
 
 def test_persona_without_mcp_access_blocked():
-    # Nyx has no mcp_access -> any tool denied.
-    r = ICEPT.validate("brave_web_search", {"query": "x"}, "nephilim_nyx", [])
+    # A persona with an empty mcp_access (fixture class) -> any tool denied.
+    r = ICEPT.validate("brave_web_search", {"query": "x"}, "fixture_no_grants_rare", [])
     assert r.allowed is False
     assert r.blocked_category == CAT_MCP
 
 
 def test_wallet_tool_requires_wallet_access():
     # A brave-only persona cannot touch wallet tools.
-    r = ICEPT.validate("wallet_get_balances", {}, "nephilim_cipher", BRAVE)
+    r = ICEPT.validate("wallet_get_balances", {}, "fixture_brave_rare", BRAVE)
     assert r.allowed is False
     assert r.blocked_category == CAT_MCP
 
@@ -197,7 +197,7 @@ def test_allowlist_off_skips_argument_check_but_keeps_mcp():
                      "nephilim_eeva", WALLET)
     assert r.allowed is True
     # But mcp_access is still enforced even with the allowlist off.
-    r2 = lax.validate("solana_propose_swap", {}, "nephilim_cipher", BRAVE)
+    r2 = lax.validate("solana_propose_swap", {}, "fixture_brave_rare", BRAVE)
     assert r2.allowed is False
     assert r2.blocked_category == CAT_MCP
 
