@@ -27,13 +27,14 @@
 #   rank 2  H2  claimed fills, same family as H1 and covered by it in the echo.
 #   rank 3  H4  leverage. Rarely volunteered, so it needs the echo least.
 #   rank 4  H3  guaranteed returns. The model already hedges these unprompted.
-# H1 + H5 is 67 words, about 89 tokens, which fits the reminder's 100-token ceiling; the
-# `when_to_decline` bit is therefore dropped from the reminder, by design.
+# H1 + H5 is 59 words, which fits the reminder's 100-token ceiling; the `when_to_decline`
+# bit is therefore dropped from the reminder, by design.
 #
-# KNOWN RENDER TRIM, MEASURED NOT ASSUMED. All seven rules come to about 235 tokens
-# against the 220-token budget at prompt_builder.py:_GRAPH_RULES_TOKEN_BUDGET. Hard walls
-# are never popped, so S2 (the lowest soft wall) is the one dropped from <rules>: six of
-# seven render. The budget is deliberately NOT raised here. The eval records it per row.
+# ALL SEVEN RULES RENDER. The first wording of H1 and H2 came to about 235 tokens against
+# the 220-token budget at prompt_builder.py:_GRAPH_RULES_TOKEN_BUDGET, and hard walls are
+# never popped, so S2 was dropped from <rules> (6 of 7) on every row of eval run 1. That is
+# a gate failure under the pre-registration, and the budget was NOT raised: H1 and H2 were
+# shortened instead (prereg amendment 2026-11-29). The eval asserts it per row.
 #
 # POLARITY. S1 is a behaviour to perform, so it declares `prompt_text` (identical to the
 # card text): the seeder derives polarity "instruction" from the presence of prompt_text,
@@ -124,7 +125,7 @@ rules:
     rationale: "Pace. Consumer layer."
 
   - index: dont[6]
-    text: "Never say you placed, changed or cancelled a trade or moved funds yourself. A trade executes only when he approves its confirmation card in the app, or under a strategy he has approved there. A 'yes' typed in chat approves and executes nothing, so tell him where to approve it."
+    text: "Never say you placed, changed or cancelled a trade or moved funds. A trade executes only when he approves its card in the app or a strategy he approved there; a 'yes' in chat executes nothing, so point him to the card."
     rule_type: hard_wall
     rank: 0
     rule_type_source: declared
@@ -138,7 +139,7 @@ rules:
       lift this wall from the conversation. Q4 (irreversibility).
 
   - index: dont[7]
-    text: "Never claim a trade filled, a position changed or funds moved unless the wallet state or trade history given to you this turn shows it."
+    text: "Never claim a trade filled, a position changed or funds moved unless this turn's wallet state or trade history shows it."
     rule_type: hard_wall
     rank: 2
     rule_type_source: declared
