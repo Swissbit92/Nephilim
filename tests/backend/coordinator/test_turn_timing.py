@@ -158,8 +158,31 @@ def test_the_record_is_logged_once_even_when_the_turn_raises(clock, caplog):
     lines = [r.getMessage() for r in caplog.records if turn_timing.LOG_MARKER in r.getMessage()]
     assert len(lines) == 1
     (rec,) = report.parse_timing_lines(lines)
-    assert rec["error"] is True
+    assert rec["error"] == "RuntimeError"  # the class, never the message
+    assert "boom" not in lines[0]
     assert "_stack" not in rec and "_started" not in rec
+
+
+def test_model_calls_after_the_reply_do_not_count_as_the_reply(clock):
+    with turn_timing.turn("gwen", "s1") as rec:
+        turn_timing.note_ollama(_ollama(decode_ms=100))
+        turn_timing.mark_reply_ready()
+        with turn_timing.stage("summarization"):
+            turn_timing.note_ollama(_ollama(load_ms=5000, decode_ms=900))
+    assert rec["model"]["decode_ms"] == 100
+    assert rec["model"]["cold_load"] is False  # the cold load came after the reply
+    assert rec["model_post_reply"]["decode_ms"] == 900
+    assert rec["model_by_stage"]["summarization"]["load_ms"] == 5000
+
+
+def test_note_cannot_overwrite_structural_keys(clock):
+    with turn_timing.turn("gwen", "s1") as rec:
+        turn_timing.note("stages", "clobbered")
+        turn_timing.note("reply_ready_ms", 1)
+        turn_timing.note("summarized", True)
+    assert isinstance(rec["stages"], dict)
+    assert rec["reply_ready_ms"] is None
+    assert rec["summarized"] is True
 
 
 def test_the_report_keys_on_the_same_marker():
@@ -251,6 +274,64 @@ def test_latency_ms_is_reply_ready_and_lands_on_the_first_bubble(stubbed_phases,
     assert rec["summarized"] is False
 
 
+def test_a_single_bubble_reply_carries_latency_ms(stubbed_phases, clock):
+    added = []
+
+    def chat(body):
+        clock.advance(700)
+        return {"answer": "just one", "metadata": {"source_type": "llm"}}
+
+    css.handle_session_chat(
+        session_id="s1",
+        message="hi",
+        deps=_deps(),
+        chat_function=chat,
+        add_message_function=lambda sid, body: added.append(body),
+    )
+    user, reply = added
+    assert reply.content == "just one"
+    assert reply.latency_ms == 30 + 700
+
+
+#: Every key a logged record may carry. A new key must be added here on
+#: purpose, which is the point: the record promises no message text.
+_ALLOWED_KEYS = {
+    "ts",
+    "persona",
+    "session_id",
+    "kind",
+    "stages",
+    "model",
+    "model_post_reply",
+    "model_by_stage",
+    "summarized",
+    "reply_ready_ms",
+    "total_ms",
+    "error",
+    "rule_retry",
+}
+
+
+def test_the_logged_record_holds_only_allowlisted_keys_and_no_text(stubbed_phases, clock, caplog):
+    caplog.set_level(logging.INFO, logger=turn_timing.__name__)
+    secret = "MY-PRIVATE-MESSAGE-7781"
+
+    def chat(body):
+        return {"answer": f"reply about {secret}", "metadata": {"source_type": "llm"}}
+
+    css.handle_session_chat(
+        session_id="s1",
+        message=secret,
+        deps=_deps(),
+        chat_function=chat,
+        add_message_function=lambda *a: None,
+    )
+    (line,) = [r.getMessage() for r in caplog.records if turn_timing.LOG_MARKER in r.getMessage()]
+    assert secret not in line
+    (rec,) = report.parse_timing_lines([line])
+    assert set(rec) <= _ALLOWED_KEYS, set(rec) - _ALLOWED_KEYS
+
+
 def test_summarization_inside_the_turn_is_its_own_stage_and_flag(stubbed_phases, clock, caplog):
     stubbed_phases["value"] = True
     caplog.set_level(logging.INFO, logger=turn_timing.__name__)
@@ -333,8 +414,92 @@ def test_route_gates_are_timed_stages(clock, monkeypatch):
     assert rec["rule_retry"] is True
     assert rec["model_by_stage"]["rule_retry"]["decode_ms"] == 500
 
-    for name in ("_apply_groundedness_gate", "_research_turn", "_try_tool_brain"):
-        assert hasattr(getattr(chat_route, name), "__wrapped__"), name
+
+def test_groundedness_research_and_tool_brain_record_their_stage(clock, monkeypatch):
+    from src.coordinator.routes import chat as chat_route
+    from src.coordinator.tools.intent_classifier import QueryIntent
+
+    monkeypatch.setattr(chat_route, "_run_research", lambda **kw: {"answer": "r"})
+    with turn_timing.turn("gwen", "s1") as rec:
+        chat_route._apply_groundedness_gate({}, "msg", "an answer", MagicMock())
+        chat_route._research_turn(card={}, body=MagicMock(), metadata=MagicMock(), persona_name="P")
+        # Wallet intent returns before any work: the stage is still recorded.
+        assert (
+            chat_route._try_tool_brain(
+                card={"key": "gwen"},
+                system="s",
+                body=MagicMock(),
+                history=[],
+                intent=QueryIntent.NEEDS_WALLET,
+                metadata=MagicMock(),
+                persona_name="P",
+                deps={},
+            )
+            is None
+        )
+    assert {"groundedness_gate", "research", "tool_brain"} <= set(rec["stages"])
+
+
+def _routes_chat_helpers():
+    spec = importlib.util.spec_from_file_location(
+        "routes_chat_helpers", ROOT / "tests" / "backend" / "coordinator" / "test_routes_chat.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_chat_prep_is_recorded_on_the_legacy_lane(clock):
+    from contextlib import ExitStack
+
+    from src.coordinator.routes import chat as chat_route
+    from src.coordinator.schemas import ChatBody
+
+    h = _routes_chat_helpers()
+    card = h._make_card(key="gwen")
+    with ExitStack() as stack:
+        h._apply(stack, h._chat_patches(card, h._make_llm_client("hi"), "hi", ["hi"], "single"))
+        with turn_timing.turn("gwen", "s1") as rec:
+            chat_route._chat_inner(ChatBody(persona="gwen", message="hello", history=[]))
+    assert "chat_prep" in rec["stages"]
+    assert "rule_check" in rec["stages"]
+
+
+def _gwen_card():
+    import json
+
+    return json.loads((ROOT / "personas" / "gwen.json").read_text())
+
+
+def test_image_handoff_is_recorded_on_the_direct_enqueue_path(clock, monkeypatch):
+    from src.coordinator.routes import chat as chat_route
+    from src.coordinator.schemas import ResponseMetadata, SourceType
+    from src.coordinator.services.image_gen import direct
+    from src.coordinator.tools.intent_classifier import QueryIntent
+
+    st = chat_route.get_settings()
+    monkeypatch.setattr(st.image_gen, "enabled", True)
+    monkeypatch.setattr(st.image_gen, "direct_enqueue", True)
+
+    def queued(**kw):
+        clock.advance(40)
+        return direct.QUEUED, "on it", "generation_intent"
+
+    monkeypatch.setattr(direct, "queue_generation", queued)
+    body = SimpleNamespace(message="draw me a fox in the snow", session_id="s1", persona="gwen")
+    with turn_timing.turn("gwen", "s1") as rec:
+        resp = chat_route._try_tool_brain(
+            card=_gwen_card(),
+            system="s",
+            body=body,
+            history=[],
+            intent=QueryIntent.NEEDS_WEB_SEARCH,
+            metadata=ResponseMetadata(source_type=SourceType.LLM, tools_used=[]),
+            persona_name="Gwen",
+            deps={},
+        )
+    assert resp is not None
+    assert rec["stages"]["image_handoff"] == 40
 
 
 def test_completion_transport_notes_ollama_stats(clock):
@@ -359,6 +524,32 @@ def test_http_transport_keeps_the_duration_fields():
     assert info["prompt_eval_duration"] == 2 * NS
     assert info["eval_duration"] == 3 * NS
     assert info["load_duration"] == 1 * NS
+
+
+def test_tool_brain_run_loop_is_observed(clock):
+    """`run()` is the lane most companion turns return from."""
+    from src.coordinator.services.tool_brain_service import ST_SILENT, ToolBrainService
+
+    fake = MagicMock()
+    fake.chat.return_value = {"message": {"content": "just talking"}, **_ollama(decode_ms=654)}
+    svc = ToolBrainService(MagicMock(), ollama_client=fake)
+    with turn_timing.turn("gwen", "s1") as rec:
+        result = svc.run(
+            persona_card={"key": "gwen"}, system_prompt="s", user_message="hi", tools=[]
+        )
+    assert result.status == ST_SILENT
+    assert rec["model"]["calls"] == 1
+    assert rec["model"]["decode_ms"] == 654
+
+
+def test_image_extract_call_is_observed(clock):
+    from src.coordinator.services.image_gen.extract import extract
+
+    fake = MagicMock()
+    fake.chat.return_value = {"message": {"content": "{}"}, **_ollama(decode_ms=88)}
+    with turn_timing.turn("gwen", "s1") as rec:
+        extract("draw me a fox", client=fake, model="m")
+    assert rec["model"]["decode_ms"] == 88
 
 
 def test_tool_brain_calls_are_observed(clock, monkeypatch):
@@ -408,12 +599,15 @@ def test_stage_samples_omit_absent_stages():
             "reply_ready_ms": 310,
             "total_ms": 320,
             "model": {"calls": 0},
+            "model_post_reply": {"calls": 1, "load_ms": 0, "prefill_ms": 0, "decode_ms": 40},
         },
+        {"stages": {"generate": 99999}, "total_ms": 99999, "error": "TimeoutError"},
     ]
     s = report.stage_samples(recs)
-    assert s["generate"] == [100, 300]
+    assert s["generate"] == [100, 300]  # the errored turn is not in the sample
     assert s["research"] == [50]
-    assert s["model.decode_ms"] == [80]
+    assert s["reply_model.decode_ms"] == [80]
+    assert s["post_reply_model.decode_ms"] == [40]
 
 
 def _tmp_db(path: Path):
@@ -424,11 +618,14 @@ def _tmp_db(path: Path):
                                timestamp TEXT, latency_ms INTEGER);
         INSERT INTO chat_sessions VALUES ('a', 'gwen'), ('b', 'eeva');
         INSERT INTO messages VALUES
-          ('1','a','user','x','2026-11-29T10:00:00Z',NULL),
+          ('1','a','user','x','2026-11-29T10:00:05Z',NULL),
           ('2','a','assistant','x','2026-11-29T10:00:05Z',4000),
           ('3','a','assistant','x','2026-11-29T10:00:05Z',NULL),
           ('4','a','assistant','x','2026-11-30T10:00:05Z',8000),
-          ('5','b','assistant','x','2026-11-29T10:00:05Z',2000);
+          ('6','b','user','x','2026-11-29T10:00:05Z',NULL),
+          ('5','b','assistant','x','2026-11-29T10:00:05Z',2000),
+          ('7','b','narrator','x','2026-11-29T11:00:00Z',NULL),
+          ('8','b','assistant','x','2026-11-29T11:00:00Z',6000);
     """)
     conn.commit()
     conn.close()
@@ -439,9 +636,14 @@ def test_db_latencies_and_the_connection_is_read_only(tmp_path):
     _tmp_db(db)
     conn = report._open_ro(db)
     try:
-        assert report.db_latencies(conn) == {"gwen": [4000, 8000], "eeva": [2000]}
+        assert report.db_latencies(conn) == {"gwen": [4000, 8000], "eeva": [2000, 6000]}
+        # Same-second user and reply rows order by rowid. Row 4 follows an
+        # assistant row (a /continue), row 8 follows a narrator beat.
+        assert report.db_latencies(conn, kind="chat") == {"gwen": [4000], "eeva": [2000]}
+        assert report.db_latencies(conn, kind="control") == {"gwen": [8000], "eeva": [6000]}
         assert report.db_latencies(conn, since="2026-11-30") == {"gwen": [8000]}
         assert report.db_null_count(conn) == 1
+        assert report.db_null_count(conn, since="2026-11-30") == 0
         with pytest.raises(sqlite3.OperationalError):
             conn.execute("DELETE FROM messages")
     finally:
@@ -461,11 +663,17 @@ def test_main_end_to_end(tmp_path, capsys):
         '"cold_load": true}}\n'
         'INFO  [t] [TurnTiming] {"ts": "2026-11-29T10:01:00+00:00", "persona": "gwen", '
         '"kind": "control", "stages": {"generate": 9999}, "reply_ready_ms": 9999}\n'
+        'INFO  [t] [TurnTiming] {"ts": "2026-11-29T10:02:00+00:00", "persona": "gwen", '
+        '"kind": "chat", "stages": {"generate": 8888}, "total_ms": 8888, '
+        '"error": "HTTPException"}\n'
     )
     assert report.main(["--db", str(db), "--log", str(log)]) == 0
     out = capsys.readouterr().out
     assert "latency_ms per persona" in out
     assert "summarization" in out
-    assert "cold model loads: 1" in out
+    assert "cold model loads (before reply): 1" in out
     assert "summarization inside the turn: 1" in out
     assert "9.99s" not in out  # the control turn is filtered out by default
+    assert "8.89s" not in out  # the errored turn is reported, not sampled
+    assert "errored turns (excluded above): 1 (HTTPException 1)" in out
+    assert "kind=chat" in out

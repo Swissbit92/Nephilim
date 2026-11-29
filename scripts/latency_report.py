@@ -65,27 +65,45 @@ def parse_timing_lines(lines: Iterable[str]) -> Iterator[dict]:
             yield record
 
 
-def db_latencies(conn: sqlite3.Connection, since: str | None = None) -> dict[str, list[int]]:
-    """persona_key -> list of non-NULL assistant ``latency_ms``."""
-    sql = (
-        "SELECT s.persona_key, m.latency_ms FROM messages m "
-        "JOIN chat_sessions s ON s.session_id = m.session_id "
-        "WHERE m.role = 'assistant' AND m.latency_ms IS NOT NULL"
+#: The messages table records no turn kind, so it is inferred from the row
+#: before the reply. A chat turn's reply follows the user row persisted in the
+#: same turn. /continue follows the previous assistant row, and /narrate follows
+#: a narrator row. /regenerate also follows a user row, so it counts as chat:
+#: it is a fresh reply to the same user turn and skips only post-turn work,
+#: which `latency_ms` excludes anyway. Order is (timestamp, rowid) because both
+#: rows of a turn share one second-precision timestamp.
+_DB_KIND_SQL = """
+    SELECT persona_key, latency_ms, prev_role FROM (
+        SELECT s.persona_key, m.latency_ms, m.role, m.timestamp,
+               LAG(m.role) OVER (PARTITION BY m.session_id
+                                 ORDER BY m.timestamp, m.rowid) AS prev_role
+        FROM messages m JOIN chat_sessions s ON s.session_id = m.session_id
     )
-    params: tuple = ()
-    if since:
-        sql += " AND m.timestamp >= ?"
-        params = (since,)
+    WHERE role = 'assistant' AND latency_ms IS NOT NULL {since}
+"""
+
+
+def db_latencies(
+    conn: sqlite3.Connection, since: str | None = None, kind: str = "all"
+) -> dict[str, list[int]]:
+    """persona_key -> list of non-NULL assistant ``latency_ms`` for `kind`."""
+    sql = _DB_KIND_SQL.format(since="AND timestamp >= ?" if since else "")
+    params: tuple = (since,) if since else ()
     out: dict[str, list[int]] = defaultdict(list)
-    for persona, ms in conn.execute(sql, params):
-        out[persona or "?"].append(int(ms))
+    for persona, ms, prev_role in conn.execute(sql, params):
+        row_kind = "chat" if prev_role == "user" else "control"
+        if kind in ("all", row_kind):
+            out[persona or "?"].append(int(ms))
     return dict(out)
 
 
-def db_null_count(conn: sqlite3.Connection) -> int:
-    row = conn.execute(
-        "SELECT COUNT(*) FROM messages WHERE role = 'assistant' AND latency_ms IS NULL"
-    ).fetchone()
+def db_null_count(conn: sqlite3.Connection, since: str | None = None) -> int:
+    sql = "SELECT COUNT(*) FROM messages WHERE role = 'assistant' AND latency_ms IS NULL"
+    params: tuple = ()
+    if since:
+        sql += " AND timestamp >= ?"
+        params = (since,)
+    row = conn.execute(sql, params).fetchone()
     return int(row[0]) if row else 0
 
 
@@ -93,19 +111,27 @@ def stage_samples(records: Iterable[dict]) -> dict[str, list[int]]:
     """stage -> list of per-turn ms, plus the model split and the turn totals.
 
     A stage absent from a turn is absent from that stage's sample (a turn
-    without research does not contribute a 0 to ``research``).
+    without research does not contribute a 0 to ``research``). Turns that
+    raised are excluded: one timeout would otherwise move every p90. They are
+    counted separately by :func:`report`.
+
+    ``reply_model.*`` is the model time of calls made before the reply was
+    ready; ``post_reply_model.*`` is summarization and post-turn work.
     """
     out: dict[str, list[int]] = defaultdict(list)
     for r in records:
+        if r.get("error"):
+            continue
         for name, ms in (r.get("stages") or {}).items():
             out[name].append(int(ms))
         for key in ("reply_ready_ms", "total_ms"):
             if r.get(key) is not None:
                 out[key].append(int(r[key]))
-        model = r.get("model") or {}
-        if model.get("calls"):
-            for f in MODEL_FIELDS:
-                out[f"model.{f}"].append(int(model.get(f) or 0))
+        for src, label in (("model", "reply_model"), ("model_post_reply", "post_reply_model")):
+            model = r.get(src) or {}
+            if model.get("calls"):
+                for f in MODEL_FIELDS:
+                    out[f"{label}.{f}"].append(int(model.get(f) or 0))
     return dict(out)
 
 
@@ -129,14 +155,19 @@ def report(
     db_rows: dict[str, list[int]] | None,
     null_rows: int | None,
     records: list[dict],
+    kind: str = "chat",
 ) -> str:
     out: list[str] = []
     if db_rows is not None:
-        out += _table("latency_ms per persona (messages table, reply ready)", db_rows)
+        out += _table(
+            f"latency_ms per persona (messages table, reply ready, kind={kind}; "
+            "kind is inferred, regenerate counts as chat)",
+            db_rows,
+        )
         if null_rows is not None:
             out.append(
-                f"  ({null_rows} assistant rows have NULL latency_ms: pre-timing or "
-                "non-first bubbles)"
+                f"  ({null_rows} assistant rows have NULL latency_ms: written before turn "
+                "timing, non-first bubbles, or greetings)"
             )
         out.append("")
 
@@ -146,27 +177,37 @@ def report(
 
     by_persona: dict[str, list[int]] = defaultdict(list)
     for r in records:
-        if r.get("reply_ready_ms") is not None:
+        if not r.get("error") and r.get("reply_ready_ms") is not None:
             by_persona[r.get("persona") or "?"].append(int(r["reply_ready_ms"]))
     out += _table("reply_ready_ms per persona (turn-timing log)", dict(by_persona))
     out.append("")
     out += _table(
-        "per stage, all personas (inclusive; stages nest inside 'generate')", stage_samples(records)
+        "per stage, all personas (inclusive, nested: do not sum; on the tool-brain lane "
+        "research, image_handoff, groundedness_gate and the reply's model call are inside "
+        "tool_brain)",
+        stage_samples(records),
     )
     for persona in sorted({r.get("persona") or "?" for r in records}):
         mine = [r for r in records if (r.get("persona") or "?") == persona]
         out.append("")
         out += _table(f"per stage, {persona} ({len(mine)} turns)", stage_samples(mine))
 
-    cold = sum(1 for r in records if (r.get("model") or {}).get("cold_load"))
-    summ = sum(1 for r in records if r.get("summarized"))
-    retry = sum(1 for r in records if r.get("rule_retry"))
-    n = len(records)
+    ok = [r for r in records if not r.get("error")]
+    cold = sum(1 for r in ok if (r.get("model") or {}).get("cold_load"))
+    summ = sum(1 for r in ok if r.get("summarized"))
+    retry = sum(1 for r in ok if r.get("rule_retry"))
+    errors: dict[str, int] = defaultdict(int)
+    for r in records:
+        if r.get("error"):
+            errors[str(r["error"]) if r["error"] is not True else "unknown"] += 1
     out.append("")
     out.append(
-        f"turns: {n}  cold model loads: {cold}  summarization inside the turn: {summ}  "
-        f"rule retries: {retry}"
+        f"turns: {len(ok)}  cold model loads (before reply): {cold}  "
+        f"summarization inside the turn: {summ}  rule retries: {retry}"
     )
+    if errors:
+        listed = ", ".join(f"{k} {v}" for k, v in sorted(errors.items()))
+        out.append(f"errored turns (excluded above): {sum(errors.values())} ({listed})")
     return "\n".join(out)
 
 
@@ -204,8 +245,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             conn = _open_ro(args.db)
             try:
-                db_rows = db_latencies(conn, args.since)
-                null_rows = db_null_count(conn)
+                db_rows = db_latencies(conn, args.since, args.kind)
+                null_rows = db_null_count(conn, args.since)
             finally:
                 conn.close()
 
@@ -215,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
         if (args.kind == "all" or r.get("kind") == args.kind)
         and (not args.since or str(r.get("ts", "")) >= args.since)
     ]
-    print(report(db_rows=db_rows, null_rows=null_rows, records=records))
+    print(report(db_rows=db_rows, null_rows=null_rows, records=records, kind=args.kind))
     return 0
 
 

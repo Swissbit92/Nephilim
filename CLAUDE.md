@@ -141,7 +141,7 @@ utils/                         # animations.ts, helpers, celestialOrder.ts
 
 **Core Tables:**
 - `chat_sessions`: session_id, persona_key, title, timestamps
-- `messages`: id, session_id, role, content, timestamp, latency_ms (reply-ready wall time, first bubble only; NULL on every row before turn timing, because nothing set it). Per-stage breakdown: one `[TurnTiming]` JSON line per session turn in `logs/launchd-backend.err.log` (`src/coordinator/turn_timing.py`); read both with `scripts/latency_report.py` (read-only)
+- `messages`: id, session_id, role, content, timestamp, latency_ms (reply-ready wall time, first bubble only; NULL on every row before turn timing, because nothing set it). Per-stage breakdown: one `[TurnTiming]` JSON line per session turn in `logs/launchd-backend.err.log` (`src/coordinator/turn_timing.py`). Stages nest and do not sum: on the tool-brain lane the reply's model time, research, image handoff and the groundedness gate sit inside `tool_brain`, not directly in `generate`. Read both with `scripts/latency_report.py` (read-only)
 - `conversation_summaries`: session_id, message_range, summary_text, emotional_developments
 
 **NEPHILIM Progression Tables:**

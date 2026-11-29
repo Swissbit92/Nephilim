@@ -13,12 +13,33 @@ thread, and the services that call the model take no argument for it. When no
 turn is open every function here is a no-op, so stateless `/persona/chat`,
 greetings, background workers and tests pay nothing and record nothing.
 
-Stages are INCLUSIVE wall time and may nest: `generate` contains `chat_prep`,
-`tool_brain`, `research`, `groundedness_gate`, `rule_check` and
-`image_handoff`; `rule_check` contains `rule_retry`. Model time
-(load / prefill / decode, from Ollama's own `*_duration` fields) is attributed
-to the INNERMOST open stage, so `model_by_stage["rule_retry"]` is what the
-retry cost the model and `model_by_stage["generate"]` is the main reply.
+Stages are INCLUSIVE wall time and nest, so they do not sum. `generate`
+contains `chat_prep` and then one lane:
+
+* tool-brain lane (most companion turns): `tool_brain` contains the main
+  reply's model call and, when they run, `research`, `image_handoff` and
+  `groundedness_gate`; the `rule_check` that follows is inside `generate`
+  but outside `tool_brain`. Research enforces its own rules inline, so a
+  research turn has no `rule_check`.
+* legacy lanes: the completion, `groundedness_gate` and `rule_check` sit
+  directly inside `generate`.
+
+`rule_check` contains `rule_retry`. Subtracting the other stages from
+`generate` double-counts whatever nested inside `tool_brain`.
+
+Model time (load / prefill / decode, from Ollama's own `*_duration` fields)
+is attributed to the INNERMOST open stage. So the main reply's model time is
+in `model_by_stage["tool_brain"]` on the tool-brain lane and in
+`model_by_stage["generate"]` on the legacy completion lanes, and
+`model_by_stage["rule_retry"]` is what a retry cost.
+
+`model` totals only the calls made BEFORE the reply was ready; calls after it
+(summarization, post-turn work) go to `model_post_reply`, so a cold load in
+post-turn work cannot mark the reply as cold. `model_by_stage` holds both.
+
+`error` is the exception's class name when the turn raised (never its
+message), so expected control flow such as an HTTP 4xx or a busy machine can
+be told apart from a real failure.
 
 `reply_ready_ms` is the persisted `latency_ms`: from receiving the user turn
 to the final reply being ready, after every safety, groundedness and rule
@@ -58,6 +79,25 @@ _current: ContextVar[dict[str, Any] | None] = ContextVar("turn_timing", default=
 
 _MODEL_FIELDS = ("calls", "load_ms", "prefill_ms", "decode_ms", "prompt_tokens", "output_tokens")
 
+#: Keys :func:`note` may not overwrite: replacing one would corrupt the record.
+_RESERVED = frozenset(
+    {
+        "ts",
+        "persona",
+        "session_id",
+        "kind",
+        "stages",
+        "model",
+        "model_post_reply",
+        "model_by_stage",
+        "reply_ready_ms",
+        "total_ms",
+        "error",
+        "_started",
+        "_stack",
+    }
+)
+
 F = TypeVar("F", bound=Callable[..., Any])
 
 
@@ -79,6 +119,7 @@ def turn(persona: str, session_id: str, kind: str = "chat") -> Iterator[dict[str
         "kind": kind,
         "stages": {},
         "model": {**_new_model_bucket(), "max_load_ms": 0, "cold_load": False},
+        "model_post_reply": _new_model_bucket(),
         "model_by_stage": {},
         "summarized": False,
         "reply_ready_ms": None,
@@ -90,8 +131,8 @@ def turn(persona: str, session_id: str, kind: str = "chat") -> Iterator[dict[str
     token = _current.set(record)
     try:
         yield record
-    except BaseException:
-        record["error"] = True
+    except BaseException as exc:
+        record["error"] = type(exc).__name__
         raise
     finally:
         _current.reset(token)
@@ -135,10 +176,17 @@ def add(name: str, ms: int) -> None:
 
 
 def note(key: str, value: Any) -> None:
-    """Set a top-level fact about the open turn, e.g. `summarized=True`."""
+    """Set a top-level fact about the open turn, e.g. `summarized=True`.
+
+    Structural keys are refused (logged, not raised: telemetry never breaks a turn).
+    """
     record = _current.get()
-    if record is not None:
-        record[key] = value
+    if record is None:
+        return
+    if key in _RESERVED:
+        logger.debug(f"[TurnTiming] note({key!r}) refused: reserved key")
+        return
+    record[key] = value
 
 
 @contextmanager
@@ -215,17 +263,19 @@ def note_ollama(resp: Any) -> Any:
             "prompt_tokens": _int(_field(resp, "prompt_eval_count")),
             "output_tokens": _int(_field(resp, "eval_count")),
         }
-        total = record["model"]
+        after_reply = record["reply_ready_ms"] is not None
+        total = record["model_post_reply" if after_reply else "model"]
         stack = record["_stack"]
         where = stack[-1] if stack else "unstaged"
         bucket = record["model_by_stage"].setdefault(where, _new_model_bucket())
         for k, v in row.items():
             total[k] += v
             bucket[k] += v
-        if load > total["max_load_ms"]:
-            total["max_load_ms"] = load
-        if load >= COLD_LOAD_MS:
-            total["cold_load"] = True
+        if not after_reply:
+            if load > total["max_load_ms"]:
+                total["max_load_ms"] = load
+            if load >= COLD_LOAD_MS:
+                total["cold_load"] = True
     except Exception as e:  # noqa: BLE001 - telemetry must never break a turn
         logger.debug(f"[TurnTiming] note_ollama skipped ({e})")
     return resp
