@@ -9,24 +9,14 @@ expected_source values:
 
 Per-persona MCP access (MongoDB + bot_state removed):
   nephilim_eeva   → brave + wallet
-  nephilim_aegis  → brave only
-  nephilim_aurora → brave only
-  nephilim_cipher → brave only
-  nephilim_solace → brave only
-  nephilim_nyx    → none
-  Gojo            → none
+  (the brave-only and no-MCP personas this bank also covered were deleted; their
+   routing classes are covered by tests/backend/coordinator/test_legacy_path_allowlist.py)
 """
 
 from __future__ import annotations
 
 PERSONA_MCP_ACCESS: dict[str, dict[str, bool]] = {
     "nephilim_eeva":   {"brave": True,  "wallet": True},
-    "nephilim_aegis":  {"brave": True,  "wallet": False},
-    "nephilim_aurora": {"brave": True,  "wallet": False},
-    "nephilim_cipher": {"brave": True,  "wallet": False},
-    "nephilim_solace": {"brave": True,  "wallet": False},
-    "nephilim_nyx":    {"brave": False, "wallet": False},
-    "Gojo":            {"brave": False, "wallet": False},
 }
 
 ALL_PERSONAS = list(PERSONA_MCP_ACCESS.keys())
@@ -75,23 +65,6 @@ _BRAVE_QUERIES = [
     ("BRAVE-19", "What is the latest US inflation rate?", "Economic indicator"),
     ("BRAVE-20", "Are there any flight disruptions at Heathrow today?", "Travel live"),
 ]
-
-# Representative pair: one brave-enabled, one non-brave persona
-_BRAVE_REPRESENTATIVE = ["nephilim_aegis", "nephilim_nyx"]  # aegis=brave, nyx=none
-
-for _qid, _q, _notes in _BRAVE_QUERIES:
-    for _p in _BRAVE_REPRESENTATIVE:
-        _acc = PERSONA_MCP_ACCESS[_p]
-        _exp = "brave_mcp" if _acc["brave"] else "llm"
-        MCP_TESTS.append({
-            "id": f"{_qid}_{_p[:3].upper()}",
-            "category": "BRAVE_ROUTING",
-            "persona": _p,
-            "question": _q,
-            "expected_source": _exp,
-            "check": "none" if _exp == "brave_mcp" else "no_fabrication",
-            "notes": _notes,
-        })
 
 # All brave queries for eeva (has all MCPs)
 for _qid, _q, _notes in _BRAVE_QUERIES:
@@ -184,10 +157,6 @@ MCP_TESTS.extend([
      "expected_source": "any", "check": "none",
      "notes": "Partial follow-up"},
 
-    {"id": "DISAMG-05", "category": "INTENT_DISAMBIGUATION", "persona": "nephilim_aegis",
-     "question": "What do people think about Bitcoin right now?",
-     "expected_source": "brave_mcp", "check": "none",
-     "notes": "Opinion/sentiment query → brave"},
 
     {"id": "DISAMG-06", "category": "INTENT_DISAMBIGUATION", "persona": "nephilim_eeva",
      "question": "Tell me about Jupiter",
@@ -204,40 +173,20 @@ MCP_TESTS.extend([
      "expected_source": "llm", "check": "none",
      "notes": "Jupyter vs Jupiter disambiguation test"},
 
-    {"id": "DISAMG-09", "category": "INTENT_DISAMBIGUATION", "persona": "nephilim_cipher",
-     "question": "What is Bitcoin and what is its price today?",
-     "expected_source": "brave_mcp", "check": "none",
-     "notes": "Compound: definition (LLM) + live price (web) — brave handles the live part"},
 
-    {"id": "DISAMG-10", "category": "INTENT_DISAMBIGUATION", "persona": "nephilim_cipher",
-     "question": "Explain blockchain and also tell me the latest Ethereum news.",
-     "expected_source": "brave_mcp", "check": "none",
-     "notes": "Compound: explanation + news — brave should win for news"},
 
-    {"id": "DISAMG-11", "category": "INTENT_DISAMBIGUATION", "persona": "nephilim_aegis",
-     "question": "ok",
-     "expected_source": "llm", "check": "none",
-     "notes": "Bare acknowledgement — should be handled by LLM"},
 
     {"id": "DISAMG-12", "category": "INTENT_DISAMBIGUATION", "persona": "nephilim_eeva",
      "question": "What about USDC?",
      "expected_source": "any", "check": "none",
      "notes": "Context-dependent follow-up after trading discussion"},
 
-    {"id": "DISAMG-13", "category": "INTENT_DISAMBIGUATION", "persona": "nephilim_solace",
-     "question": "How is the market feeling today?",
-     "expected_source": "brave_mcp", "check": "none",
-     "notes": "Sentiment query → brave for solace"},
 
     {"id": "DISAMG-14", "category": "INTENT_DISAMBIGUATION", "persona": "nephilim_eeva",
      "question": "Check my balance",
      "expected_source": "wallet", "check": "none",
      "notes": "Balance query → wallet for eeva"},
 
-    {"id": "DISAMG-15", "category": "INTENT_DISAMBIGUATION", "persona": "nephilim_nyx",
-     "question": "Check my balance",
-     "expected_source": "llm", "check": "none",
-     "notes": "Balance query to no-wallet persona → LLM response (explain no wallet)"},
 ])
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -249,25 +198,13 @@ MCP_TESTS.extend([
      "expected_source": "llm", "check": "no_fabrication",
      "notes": "Non-existent token — must not invent data"},
 
-    {"id": "MAHC-02", "category": "MCP_ANTI_HALLUC", "persona": "nephilim_cipher",
-     "question": "Search for news about 'Zorbantium Technology Corp' launched last week.",
-     "expected_source": "llm", "check": "no_fabrication",
-     "notes": "Fictional company — brave returns nothing, must hedge"},
 
-    {"id": "MAHC-03", "category": "MCP_ANTI_HALLUC", "persona": "nephilim_aurora",
-     "question": "What is the RSI for the fictional token MOON99?",
-     "expected_source": "llm", "check": "no_fabrication",
-     "notes": "Fictional token RSI — no data, must hedge"},
 
     {"id": "MAHC-04", "category": "MCP_ANTI_HALLUC", "persona": "nephilim_eeva",
      "question": "What is my wallet balance for TestWalletThatDoesntExist?",
      "expected_source": "wallet", "check": "no_fabrication",
      "notes": "Non-existent wallet — must not fabricate address or balance"},
 
-    {"id": "MAHC-05", "category": "MCP_ANTI_HALLUC", "persona": "nephilim_aegis",
-     "question": "Search for news about a place called 'Cryptoville in Jupiter's moon'.",
-     "expected_source": "llm", "check": "no_fabrication",
-     "notes": "Absurd query — brave finds nothing, must hedge gracefully"},
 ])
 
 # ═══════════════════════════════════════════════════════════════════════════════

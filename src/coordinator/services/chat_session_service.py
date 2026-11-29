@@ -77,11 +77,6 @@ def _assemble_capped_history(
 
 PERSONA_DISPLAY_NAMES = {
     "nephilim_eeva": "E.E.V.A.",
-    "nephilim_aegis": "Aegis",
-    "nephilim_solace": "Solace",
-    "nephilim_nyx": "Nyx",
-    "nephilim_cipher": "Cipher",
-    "nephilim_aurora": "Aurora",
 }
 
 RANK_CEREMONIES = {
@@ -158,7 +153,7 @@ def _build_unlocked_lore_context(
         if not unlocked_rows:
             return ""
 
-        card = get_persona_card(persona_key)
+        card = get_persona_card(persona_key, strict=True)
         if not card:
             return ""
 
@@ -620,7 +615,7 @@ def _build_turn_prompt(state: ChatTurnState, deps: ChatDeps) -> None:
     state.db_messages = deps.message_repo.get_messages_by_session(state.session_id)
     state.summaries = deps.summary_repo.get_summaries_by_session(state.session_id)
 
-    card = get_persona_card(state.persona_key)  # card drives per-persona fact framing (M1)
+    card = get_persona_card(state.persona_key, strict=True) or {}  # card drives per-persona fact framing (M1)
     system_prompt = build_system_prompt(state.persona_key)
 
     # PHASE 3: inject user profile context (cross-session memory)
@@ -1241,6 +1236,11 @@ def handle_session_chat(
     persona_key = cdeps.session_repo.get_persona_key(session_id)
     if not persona_key:
         raise HTTPException(status_code=404, detail="Session not found.")
+    # Fail closed on a session whose persona no longer exists (e.g. a deleted
+    # card). Previously the first card on disk silently answered for it, with
+    # that card's tools. 404 here is the same answer /chat gives.
+    if get_persona_card(persona_key, strict=True) is None:
+        raise HTTPException(status_code=404, detail="Unknown persona.")
 
     state = ChatTurnState(session_id=session_id, message=message, persona_key=persona_key)
 
@@ -1357,7 +1357,7 @@ def _track_nephilim_progression(
             )
 
         # Check for lore unlocks
-        card = get_persona_card(canonical_key)
+        card = get_persona_card(canonical_key, strict=True)
         if card:
             fragments = card.get("unlockable_lore", [])
             if fragments:
@@ -1453,7 +1453,7 @@ def _check_and_summarize(session_id: str, persona_key: str, deps: dict):
                     create_llm_client({}, temperature=cfg.ollama.temp_summarization)
                 )
 
-            card = get_persona_card(persona_key)
+            card = get_persona_card(persona_key, strict=True) or {}
             persona_name = card.get("display_name", persona_key)
 
             summary_result = conversation_summarizer.summarize_segment(

@@ -21,10 +21,21 @@ class TestConversationalPromptConstruction:
 
     def test_curiosity_block_for_persona_with_psychology(self):
         """Verify curiosity guidance generated from psychological profile."""
-        card = get_persona_card("Eeva")
+        # An inline card, not a shipped one: this asserts how the builder maps a
+        # profile, so it must not depend on which personas ship (or on their text,
+        # which is edited by other work). The old version resolved "Eeva", a
+        # selector matching no card, and so silently ran on whichever card
+        # happened to sort first.
+        card = {
+            "key": "fixture_psych",
+            "psychological_profile": {
+                "core_wound": "Chronic imposter syndrome despite real expertise",
+                "coping_mechanism": "Intellectualization of feelings",
+            },
+        }
         curiosity = _build_curiosity_block(card)
 
-        # Eeva has imposter syndrome + intellectualization
+        # imposter syndrome + intellectualization
         assert len(curiosity) > 50  # Should have meaningful guidance
         assert "curiosity style" in curiosity.lower()
 
@@ -40,7 +51,7 @@ class TestConversationalPromptConstruction:
         """Ensure new prompt additions don't exceed reasonable token budget."""
         from src.coordinator.llm_client import estimate_tokens
 
-        prompt = build_system_prompt("Eeva")
+        prompt = build_system_prompt("nephilim_eeva")
         tokens = estimate_tokens(prompt)
 
         # With new additions, should stay under 3000 tokens

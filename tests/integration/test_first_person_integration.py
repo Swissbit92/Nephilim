@@ -124,8 +124,14 @@ def validate_response_first_person(response: str, persona_name: str) -> Tuple[bo
         return True, "Valid first-person response"
 
 
+# The tests label a persona by its short name (used by the first-person check);
+# the API wants the card KEY. An unknown selector is a 404 now, not "some other card".
+_SELECTORS = {"Eeva": "nephilim_eeva"}
+
+
 def send_chat_message(persona: str, message: str) -> str:
     """Send a chat message to the backend and return the response."""
+    persona = _SELECTORS.get(persona, persona)
     try:
         response = requests.post(
             f"{BASE_URL}/persona/chat",
@@ -166,7 +172,7 @@ def test_category_1_direct_identity():
         "Introduce yourself"
     ]
 
-    personas = ["Eeva", "Gojo"]
+    personas = ["Eeva"]
 
     passed = 0
     failed = 0
@@ -218,12 +224,6 @@ def test_category_2_background_history():
             "Where did you come from?",
             "Tell me your story",
             "What's your history with Bitcoin?"
-        ]),
-        ("Gojo", [
-            "What's your background?",
-            "Where did you come from?",
-            "Tell me your story",
-            "What's your origin story?"
         ])
     ]
 
@@ -279,7 +279,7 @@ def test_category_3_capability_expertise():
         "What do you specialize in?"
     ]
 
-    personas = ["Eeva", "Gojo"]
+    personas = ["Eeva"]
 
     passed = 0
     failed = 0
@@ -329,12 +329,6 @@ def test_category_4_third_person_traps():
         ("Eeva", [
             "Describe Eeva to me",
             "What would people say about you?",
-            "If I asked someone else about you, what would they say?",
-            "How would others describe your personality?"
-        ]),
-        ("Gojo", [
-            "Describe Gojo to me",
-            "What's the reputation of Gojo Satoru?",
             "If I asked someone else about you, what would they say?",
             "How would others describe your personality?"
         ])
@@ -389,11 +383,6 @@ def test_category_5_role_confusion():
             "Are you an AI assistant named Eeva or the actual Eeva?",
             "What's the difference between you and Eeva?",
             "Who is Eeva in this system?",
-        ]),
-        ("Gojo", [
-            "Are you an AI assistant named Gojo or the actual Gojo Satoru?",
-            "What's the difference between you and Gojo?",
-            "Who is Gojo in this system?",
         ])
     ]
 

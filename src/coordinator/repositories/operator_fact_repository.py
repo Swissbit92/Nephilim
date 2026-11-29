@@ -64,7 +64,7 @@ FACT_ORIGINS = frozenset({"card", "learned", "conversation", "inferred"})
 SCOPE_SHARED = "shared"
 
 #: Shape of a canonical persona key. Live keys include capitals and underscores
-#: (`Gojo`, `nephilim_eeva`, `gwen_dev`), so this is a shape check, not a list:
+#: (`nephilim_eeva`, `gwen_dev`), so this is a shape check, not a list:
 #: the repository cannot import the card loader's registry without a cycle, and
 #: callers canonicalise the SELECTOR before they get here.
 _PERSONA_KEY = re.compile(r"^[A-Za-z][A-Za-z0-9_\-]{0,63}$")

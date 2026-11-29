@@ -15,7 +15,7 @@ def test_raw_llm_output():
     """Check if LLM uses <msg> tags without post-processing."""
 
     # Build system prompt (includes <msg> tag instructions)
-    system_prompt = build_system_prompt("Gojo")
+    system_prompt = build_system_prompt("nephilim_eeva")
 
     # Simple user query
     user_query = "What is Bitcoin mining?"

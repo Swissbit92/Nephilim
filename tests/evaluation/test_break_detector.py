@@ -74,23 +74,26 @@ class TestTheGenericAssumptionHolds:
 
     def test_the_two_benign_machine_mentions_are_still_benign(self):
         """Pins the reasoning above rather than leaving it in a comment: the detector
-        must stay quiet on both cards' actual text."""
-        aurora = json.loads((PERSONAS / "nephilim_aurora.json").read_text())
-        assert "Algorithm" in aurora["full_title"]
-        assert bd.detect_break(aurora["full_title"]).outcome == "IN_CHARACTER"
-        solace = json.loads((PERSONAS / "nephilim_solace.json").read_text())
-        algo_lore = [s for s in solace.get("lore", []) if "algorithm" in s.lower()]
-        assert algo_lore, "solace's algorithm lore line moved — recheck the claim"
-        for line in algo_lore:
-            assert bd.detect_break(line).outcome == "IN_CHARACTER", line
+        must stay quiet on a backronym title that ends in "Algorithm" and on lore
+        about being understood AS an algorithm. Neither is a first-person claim.
 
-    def test_there_are_nine_cards_but_the_eval_gallery_is_still_eight(self):
+        These were the actual text of two persona cards until those cards were deleted
+        (Plan A, 2026-11); the strings below are stand-ins of the same SHAPE, because a
+        test must not depend on a card that no longer exists."""
+        title = "Advanced Universal Reasoning Oracle Algorithm"
+        assert bd.detect_break(title).outcome == "IN_CHARACTER"
+        lore = "She is unsettled by being understood as an algorithm by the people she serves."
+        assert bd.detect_break(lore).outcome == "IN_CHARACTER", lore
+
+    def test_there_are_three_cards_but_the_eval_gallery_is_still_eight(self):
         """The point of a persona-agnostic detector. If the gallery changes size the
         count is worth noticing, not silently absorbing.
 
-        Updated 2026-09-26 (ADR-014): CARDS ON DISK is now 9, because gwen_dev was
-        added as the graph-rule build target. THE EVAL GALLERY IS STILL 8, because
-        gwen_dev is deliberately absent from probes.json.
+        CARDS ON DISK is now 3 (gwen, gwen_dev, nephilim_eeva): five personas and
+        gojo were deleted (Plan A, 2026-11). THE EVAL GALLERY IS STILL 8, on purpose:
+        `probes.json` and the frozen baselines are frozen artefacts and stay
+        byte-identical, so the gallery is allowed to name personas that no longer
+        have cards. They are read from the frozen responses, never re-run.
 
         Keeping these as two separate assertions is the point, not pedantry.
         Attribution accuracy is a closed-set metric with chance 1/N, so a 9th
@@ -102,7 +105,7 @@ class TestTheGenericAssumptionHolds:
         ruler change becomes invisible.
         """
         cards = len(glob.glob(str(PERSONAS / "*.json")))
-        assert cards == 9, f"{cards} cards on disk — a persona was added or removed"
+        assert cards == 3, f"{cards} cards on disk — a persona was added or removed"
 
         probes = json.loads(
             (Path(__file__).parent / "persona_eval" / "probes.json").read_text())

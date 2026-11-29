@@ -1102,9 +1102,11 @@ def busy_drawing_body(persona_key: str = "") -> dict:
 def _chat_inner(body: ChatBody):
     deps = _get_dependencies()
 
-    card = get_persona_card(body.persona)
+    # Strict: an unknown or empty selector is a 404, never "whichever card is
+    # first" -- that fallback would hand an unknown caller a wallet persona's tools.
+    card = get_persona_card(body.persona, strict=True)
     if not card:
-        raise HTTPException(status_code=400, detail="Unknown persona.")
+        raise HTTPException(status_code=404, detail="Unknown persona.")
 
     persona_key = card.get("key")
     persona_rarity = card.get("rarity", "common").lower()
@@ -1453,9 +1455,9 @@ def impersonate_with_session(session_id: str, body: ImpersonateBody):
 @router.post("/persona/greet")
 def greet(body: GreetBody):
     """Generate a greeting from a persona."""
-    card = get_persona_card(body.persona)
+    card = get_persona_card(body.persona, strict=True)
     if not card:
-        raise HTTPException(status_code=400, detail="Unknown persona.")
+        raise HTTPException(status_code=404, detail="Unknown persona.")
 
     system = build_system_prompt(body.persona)
     user_prompt = build_greeting_user_prompt(body.persona)

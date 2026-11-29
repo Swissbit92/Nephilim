@@ -110,10 +110,8 @@ class TestCuriosityStyleByPersona:
     """Test that different personas show curiosity differently."""
 
     @pytest.mark.parametrize("persona,expected_trait", [
-        ("Eeva", "analytical"),  # Should ask about reasoning/frameworks
+        ("nephilim_eeva", "analytical"),  # Should ask about reasoning/frameworks
         # Add other personas when ready
-        # ("Gojo", "bold"),
-        # ("Frieren", "contemplative"),
     ])
     def test_persona_question_style(self, llm_client, persona, expected_trait):
         """Verify each persona's questions reflect their personality."""

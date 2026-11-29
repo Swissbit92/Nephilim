@@ -1321,8 +1321,7 @@ def build_greeting_user_prompt(selector: Optional[str]) -> str:
     Returns:
         User prompt for greeting generation
     """
-    from .persona_loader import get_persona_card
-    card = get_persona_card(selector)
+    card = resolve_persona_to_card(selector) or {}
     voice = card.get("voice") or {}
     greeting_hint = voice.get("greeting", "") if isinstance(voice, dict) else ""
     return (

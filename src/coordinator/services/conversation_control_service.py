@@ -222,7 +222,11 @@ def impersonate(session_id: str, deps: dict, hint: Optional[str] = None) -> Dict
         raise HTTPException(status_code=404, detail="Session not found.")
 
     persona_key = session_repo.get_persona_key(session_id)
-    card = get_persona_card(persona_key) or {}
+    # Strict: a session whose persona no longer exists must not be ghost-written
+    # in some other persona's voice (or with her model/tool settings).
+    card = get_persona_card(persona_key, strict=True)
+    if not card:
+        raise HTTPException(status_code=404, detail="Unknown persona.")
     persona_name = card.get("display_name") or persona_key or "the character"
     messages = message_repo.get_messages_by_session(session_id)
     convo = _format_history_for_impersonate(messages, persona_name)
@@ -255,7 +259,7 @@ def get_session_meta(session_repo, message_repo, session_id: str) -> Dict[str, A
         raise HTTPException(status_code=404, detail="Session not found.")
 
     persona_key = session.get("persona_key")
-    card = get_persona_card(persona_key) or {}
+    card = get_persona_card(persona_key, strict=True) or {}
     return {
         "session_id": session_id,
         "persona_key": persona_key,

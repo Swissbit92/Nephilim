@@ -85,6 +85,10 @@ def list_sessions():
 def create_session(body: CreateSessionBody):
     """Create a new chat session."""
     session_repo, _, _ = _get_repos()
+    # A session for a persona that does not exist could never be answered (every
+    # turn would 404), and would be swept up as an orphan at the next startup.
+    if not get_persona_card(body.persona_key, strict=True):
+        raise HTTPException(status_code=404, detail="Unknown persona.")
     title = body.title.strip() or "New Chat"
     session_id = session_repo.create_session(body.persona_key, title)
     session = session_repo.get_session(session_id)
@@ -394,9 +398,9 @@ def export_session(session_id: str):
     session_data = get_session(session_id)
 
     # Get persona info
-    persona_card = get_persona_card(session_data["session"]["persona_key"])
+    persona_card = get_persona_card(session_data["session"]["persona_key"], strict=True)
     if not persona_card:
-        raise HTTPException(status_code=400, detail="Persona not found.")
+        raise HTTPException(status_code=404, detail="Persona not found.")
 
     export_data = {
         "version": "1.0",
@@ -426,8 +430,8 @@ def import_session(body: ImportBody):
 
     # Verify persona exists
     persona_key = data.persona.get("key") if isinstance(data.persona, dict) else getattr(data.persona, 'key', None)
-    if not persona_key or not get_persona_card(persona_key):
-        raise HTTPException(status_code=400, detail=f"Persona '{persona_key}' not found.")
+    if not persona_key or not get_persona_card(persona_key, strict=True):
+        raise HTTPException(status_code=404, detail="Persona not found.")
 
     # Get session data
     session_id = None if body.create_new_session else (

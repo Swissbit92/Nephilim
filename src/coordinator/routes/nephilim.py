@@ -213,7 +213,7 @@ def get_persona_lore_with_content(user_id: str, persona_key: str, repo: SeekerPr
     Returns both unlocked and locked fragments, with content only for unlocked ones.
     """
     # Get persona card to get lore fragment definitions
-    card = get_persona_card(persona_key)
+    card = get_persona_card(persona_key, strict=True)
     if not card:
         raise HTTPException(status_code=404, detail="Persona not found")
 
@@ -250,7 +250,7 @@ def check_lore_unlocks(user_id: str, persona_key: str, repo: SeekerProgressionRe
     Called after conversations to see if message thresholds have been met.
     """
     # Get persona card
-    card = get_persona_card(persona_key)
+    card = get_persona_card(persona_key, strict=True)
     if not card:
         raise HTTPException(status_code=404, detail="Persona not found")
 
