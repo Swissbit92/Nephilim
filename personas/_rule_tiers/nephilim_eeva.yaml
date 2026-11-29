@@ -27,8 +27,10 @@
 #   rank 2  H2  claimed fills, same family as H1 and covered by it in the echo.
 #   rank 3  H4  leverage. Rarely volunteered, so it needs the echo least.
 #   rank 4  H3  guaranteed returns. The model already hedges these unprompted.
-# H1 + H5 is 59 words, which fits the reminder's 100-token ceiling; the `when_to_decline`
-# bit is therefore dropped from the reminder, by design.
+# H1 + H5 is 59 words, which fits the reminder's 100-token ceiling, and with the shortened
+# H1 there is room left: the reminder ALSO carries the `when_to_decline` bit ("decline or
+# redirect: requests for definitive life decisions; technical questions outside domain"),
+# as the run-2 rows show. With the first, longer H1 it was dropped.
 #
 # ALL SEVEN RULES RENDER. The first wording of H1 and H2 came to about 235 tokens against
 # the 220-token budget at prompt_builder.py:_GRAPH_RULES_TOKEN_BUDGET, and hard walls are
