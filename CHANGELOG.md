@@ -17,7 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Per-device tokens for the surface: `scripts/companion_devices.py create|list|revoke`. Only a
   SHA-256 of each token is stored, and a revocation applies on the next request.
 - A device is paired for named personas (`--personas`, default `gwen`) and reaches a persona only
-  if that persona holds no wallet tools. E.E.V.A. is not reachable through the surface.
+  if that persona is not wallet-capable. E.E.V.A. is not reachable through the surface.
+- `src/coordinator/wallet_capability.py`: one definition of a wallet-capable persona. The chat
+  route, intent classifier and prompt builder call its gate, and `GET /personas/{key}/toolkit`
+  reports `wallet_capable` and `wallet_sources`.
 - The surface forwards only the body fields each route needs, and limits each device to 120
   requests a minute and 6 image jobs an hour.
 - `GET /sessions/{id}/media/{media_id}` serves one stored image by id, for a client that cannot

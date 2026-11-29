@@ -12,8 +12,16 @@ Exits 1 when any of these holds:
   started with ``proxy_headers=False`` (with it on, the peer address the
   loopback check reads comes from ``X-Forwarded-For``);
 * a module in ``src/companion_surface/`` imports from the coordinator;
-* a persona a device is paired for by default holds wallet tools, or leaves
-  its tools to the rarity fallback instead of declaring them;
+* a persona a device is paired for by default is wallet-capable by ANY source
+  on its card (``toolsets`` or ``mcp_access``), or leaves its tools to the
+  rarity fallback instead of declaring them;
+* any card's ``toolsets`` and ``mcp_access`` disagree about the wallet. The tool
+  registry reads the first and the chat route's wallet flow reads the second, so
+  a card where they differ is one field edit from a persona that holds "no
+  wallet tools" and still runs the wallet flow;
+* the chat route, the intent classifier or the prompt builder spells the wallet
+  gate out inline instead of calling ``wallet_capability.mcp_grants_wallet``, or
+  the surface stops reading the coordinator's ``wallet_capable`` answer;
 * a rule forwards a body field the coordinator keeps for its own calls.
 
 Exits 2 when it cannot find the wallet routes it is supposed to test: "found
@@ -113,21 +121,35 @@ def default_personas() -> list[str]:
     return []
 
 
-def wallet_problems(keys: list[str]) -> list[str]:
-    """Why a default persona must not be reachable, read from the cards themselves.
+_WALLET_NAMES = {"wallet", "solana_wallet"}
 
-    Mirrors the registry's precedence (``toolsets`` over ``mcp_access`` over the
-    rarity fallback) without importing it. At run time the surface asks the
-    registry itself; this is the static half, so a card edit is caught in review.
-    """
+
+def load_cards(persona_dir: pathlib.Path) -> dict:
     cards = {}
-    for path in sorted(PERSONA_DIR.glob("*.json")):
+    for path in sorted(persona_dir.glob("*.json")):
         try:
             card = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:
             continue
         if isinstance(card, dict) and isinstance(card.get("key"), str):
             cards[card["key"]] = card
+    return cards
+
+
+def _names(value: object) -> set:
+    return set(value) if isinstance(value, (list, tuple)) else set()
+
+
+def wallet_problems(keys: list, persona_dir: pathlib.Path = PERSONA_DIR) -> list:
+    """Why a default persona must not be reachable, read from the cards themselves.
+
+    The UNION of the fields, not the registry's precedence: an earlier version
+    read ``toolsets`` when present and ignored ``mcp_access``, which is the exact
+    reading that let a persona with ``solana_wallet`` in ``mcp_access`` pass. At
+    run time the surface asks the coordinator's own predicate; this is the
+    static half, so a card edit is caught in review.
+    """
+    cards = load_cards(persona_dir)
     problems = []
     for key in keys:
         card = cards.get(key)
@@ -137,9 +159,54 @@ def wallet_problems(keys: list[str]) -> list[str]:
         toolsets, mcp = card.get("toolsets"), card.get("mcp_access")
         if toolsets is None and mcp is None:
             problems.append(f"default persona {key!r} declares no tools; the rarity fallback decides")
-        granted = set(toolsets if toolsets is not None else (mcp or []))
-        if granted & {"wallet", "solana_wallet"}:
-            problems.append(f"default persona {key!r} holds wallet tools")
+        for field, value in (("toolsets", toolsets), ("mcp_access", mcp)):
+            if value is not None and not isinstance(value, (list, tuple)):
+                problems.append(f"default persona {key!r}: {field} is not a list")
+            if _WALLET_NAMES & _names(value):
+                problems.append(f"default persona {key!r} is wallet-capable through {field}")
+    return problems
+
+
+def card_disagreements(persona_dir: pathlib.Path = PERSONA_DIR) -> list:
+    """Cards whose two grant fields give different answers about the wallet."""
+    problems = []
+    for key, card in load_cards(persona_dir).items():
+        toolsets, mcp = card.get("toolsets"), card.get("mcp_access")
+        if toolsets is None or mcp is None:
+            continue  # one field only: nothing to disagree with
+        in_toolsets = bool(_WALLET_NAMES & _names(toolsets))
+        in_mcp = bool(_WALLET_NAMES & _names(mcp))
+        if in_toolsets != in_mcp:
+            where = "mcp_access but not toolsets" if in_mcp else "toolsets but not mcp_access"
+            problems.append(f"persona {key!r} grants the wallet in {where}")
+    return problems
+
+
+def gate_problems() -> list:
+    """The chat pipeline must decide through the shared gate, and the surface must read it."""
+    problems = []
+    coordinator = ROOT / "src" / "coordinator"
+    for rel, expected in (
+        ("routes/chat.py", 2), ("tools/intent_classifier.py", 1), ("prompt_builder.py", 1),
+    ):
+        tree = ast.parse((coordinator / rel).read_text(encoding="utf-8"))
+        calls = sum(
+            1 for n in ast.walk(tree)
+            if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "mcp_grants_wallet"
+        )
+        inline = sum(
+            1 for n in ast.walk(tree)
+            if isinstance(n, ast.Compare)
+            and any(isinstance(x, ast.Constant) and x.value == "solana_wallet"
+                    for x in [n.left, *n.comparators])
+        )
+        if inline:
+            problems.append(f"{rel} spells the wallet gate out inline ({inline}x)")
+        if calls < expected:
+            problems.append(f"{rel} calls mcp_grants_wallet {calls}x, expected at least {expected}")
+    app = ast.parse((PACKAGE / "app.py").read_text(encoding="utf-8"))
+    if not any(isinstance(n, ast.Constant) and n.value == "wallet_capable" for n in ast.walk(app)):
+        problems.append("the surface no longer reads the coordinator's `wallet_capable` answer")
     return problems
 
 
@@ -217,6 +284,8 @@ def main() -> int:
         print("UNDETERMINED: DEFAULT_PERSONAS was not found in tokens.py")
         return 2
     failures += wallet_problems(defaults)
+    failures += card_disagreements()
+    failures += gate_problems()
 
     for rule in allowlist.RULES:
         leaked = INTERNAL_FIELDS & set(rule.fields)
@@ -233,7 +302,8 @@ def main() -> int:
     print(
         f"OK: {len(routes)} wallet routes and 3 API-description routes are refused "
         f"for {len(methods)} methods each, bind address is 127.0.0.1, "
-        f"default personas {defaults} hold no wallet tools"
+        f"default personas {defaults} are not wallet-capable by any card field, "
+        f"no card's fields disagree about the wallet"
     )
     return 0
 

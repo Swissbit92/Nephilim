@@ -374,8 +374,8 @@ Planned is not built.
 ## The companion surface forwards no wallet route and listens on loopback only
 
 Status: active
-Statement: `src/companion_surface/` refuses every route of the coordinator's wallet router and the API description (`/docs`, `/redoc`, `/openapi.json`) for every method, binds `127.0.0.1` only with `proxy_headers=False`, imports nothing from `coordinator`, pairs a device by default only for personas whose card declares its tools and holds no wallet tools, and forwards no body field the coordinator keeps for its own calls.
-Falsifiable: WHEN a wallet route or an API-description path is allowed by `allowlist.is_allowed`, with or without a catch-all rule added to `RULES`, or `BIND_HOST` is not `127.0.0.1`, or uvicorn is not started with `proxy_headers=False`, or a surface module imports the coordinator, or a persona in `DEFAULT_PERSONAS` holds wallet tools or leaves them to the rarity fallback, or a rule's `fields` names `extra_system_context`, `session_id`, `source_type`, `latency_ms` or a multi-message field, THE CHECK SHALL exit 1 and name it. WHEN it finds fewer than 8 wallet routes to test IT SHALL exit 2.
+Statement: `src/companion_surface/` refuses every route of the coordinator's wallet router and the API description (`/docs`, `/redoc`, `/openapi.json`) for every method, binds `127.0.0.1` only with `proxy_headers=False`, imports nothing from `coordinator`, pairs a device by default only for personas whose card declares its tools and is not wallet-capable by any field, and forwards no body field the coordinator keeps for its own calls. No card's `toolsets` and `mcp_access` disagree about the wallet, and the chat route decides wallet behaviour through `wallet_capability.mcp_grants_wallet`.
+Falsifiable: WHEN a wallet route or an API-description path is allowed by `allowlist.is_allowed`, with or without a catch-all rule added to `RULES`, or `BIND_HOST` is not `127.0.0.1`, or uvicorn is not started with `proxy_headers=False`, or a surface module imports the coordinator, or a persona in `DEFAULT_PERSONAS` has `wallet` or `solana_wallet` in `toolsets` or `mcp_access` or leaves its tools to the rarity fallback, or any card grants the wallet in one of those fields and not the other, or `routes/chat.py`, `tools/intent_classifier.py` or `prompt_builder.py` compares against `solana_wallet` inline, or the surface no longer reads `wallet_capable`, or a rule's `fields` names `extra_system_context`, `session_id`, `source_type`, `latency_ms` or a multi-message field, THE CHECK SHALL exit 1 and name it. WHEN it finds fewer than 8 wallet routes to test IT SHALL exit 2.
 Check: scripts/checks/companion_surface_stays_narrow.py
 
 The surface is the one listener meant to be published to another machine. The coordinator
@@ -394,6 +394,14 @@ refused `POST /wallet/create` does: the guided creation flow runs in chat and re
 recovery phrase. So a persona is reachable only when the device is paired for it AND the
 coordinator's tool registry says it holds no wallet tools. The second condition is asked at
 run time and cannot be granted in the device file.
+
+That second condition was then wrong in the same way, one level down. The surface asked the
+registry, where an explicit `toolsets` list overrides `mcp_access`; the chat route opened the
+wallet flow on `mcp_access` alone. A card with `solana_wallet` in `mcp_access` and a clean
+`toolsets` list passed the surface, passed this check and returned a recovery phrase. Two
+readings of one card is the defect, so there is now one: `wallet_capability.py` holds the chat
+route's gate and the union of every source, the route calls the first, and the surface is told
+the second. Watched failing on 2026-11-29 with `solana_wallet` added to gwen's `mcp_access`.
 
 Three limits of the check. It reads the wallet routes from `routes/wallet.py` with `ast`, so
 a wallet route registered in another file is invisible to it; the pytest suite enumerates the

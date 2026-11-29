@@ -22,6 +22,7 @@ from .lore_loader import get_persona_lore_context
 from .ollama_utils import assert_model_available, require_model_configured
 from .identity_source import overlay_from_graph as _overlay_identity_from_graph
 from .persona_loader import resolve_persona_to_card
+from .wallet_capability import mcp_grants_wallet
 
 # Setup logger
 logger = logging.getLogger(__name__)
@@ -1065,7 +1066,7 @@ def _build_system_prompt_lean(selector: Optional[str], include_examples: bool = 
     card = card or {}
 
     mcp_access = card.get("mcp_access", [])
-    has_wallet = "solana_wallet" in mcp_access
+    has_wallet = mcp_grants_wallet(mcp_access)
 
     parts: List[str] = [
         "<identity>",

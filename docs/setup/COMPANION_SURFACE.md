@@ -75,13 +75,25 @@ A device reaches a persona only when **both** hold:
 
 1. The device is paired for it. The list is stored with the device record and defaults to
    `gwen`.
-2. The persona holds no wallet tools. The surface asks the coordinator's tool registry
-   (`GET /personas/{key}/toolkit`) and caches the answer for 30 seconds.
+2. The persona is not wallet-capable. The surface asks the coordinator
+   (`GET /personas/{key}/toolkit`, field `wallet_capable`) and caches the answer for 30 seconds.
 
-**E.E.V.A. is not reachable from another machine.** She holds the wallet toolset, and her chat can
+"Wallet-capable" means **any** source on the persona's card enables wallet behaviour:
+`solana_wallet` in `mcp_access`, `wallet` or `solana_wallet` in `toolsets`, or whatever the tool
+registry resolves for the card. The coordinator computes it in
+[`wallet_capability.py`](../../src/coordinator/wallet_capability.py), and the chat route's own
+wallet gate is one of the things that function calls, so the surface's answer cannot disagree with
+what chat will do. An earlier version asked the registry's `toolsets` alone. The registry lets
+`toolsets` override `mcp_access`, while chat opens the wallet flow on `mcp_access`, so a card
+could show no wallet tools and still return a recovery phrase.
+
+**E.E.V.A. is not reachable from another machine.** Her card grants the wallet, and her chat can
 run the guided wallet-creation flow, which returns a recovery phrase. Naming her in
 `--personas` does not change that: condition 2 cannot be granted in the device file. Making her
 reachable is an open owner decision (D3) and needs a code change, on purpose.
+
+The surface needs a coordinator that sends `wallet_capable`. Against an older one it refuses
+every persona, so restart the coordinator before starting the surface.
 
 How it applies:
 
@@ -100,7 +112,8 @@ coordinator's request models hold fields meant for its own internal calls, and t
 a device:
 
 - `extra_system_context` and `session_id` on a chat request
-- `source_type`, `latency_ms` and the multi-message fields on an appended message
+- `source_type`, `latency_ms`, `ts` and the multi-message fields on an appended message. The
+  coordinator stamps the time, so a device cannot back-date a turn
 - any `role` other than `user` on `POST /sessions/{id}/messages` (refused with `403`)
 - any history role other than `user` or `assistant` on a stateless chat (refused with `400`)
 
@@ -118,11 +131,13 @@ Routes that take no body forward none. A query string is forwarded only on
 Over a limit the answer is `429` with `Retry-After`. A limit cannot be set to zero.
 
 The image limit exists because the coordinator's own cooldown and quota are per session, and a
-device can open sessions freely. It counts a job when a reply says one was queued. Once a device
-is at its limit, **every generating turn is refused** (chat, regenerate, continue, narrate) until
-the hour moves on, because the surface cannot tell in advance which message will ask for a
-picture. Reading sessions and fetching images still works. The counts live in memory and reset
-when the surface restarts.
+device can open sessions freely. A generating turn reserves one slot when it starts and gives it
+back unless its reply says a job was queued, so turns in flight together cannot overshoot the
+limit. Once a device is at its limit, **every generating turn is refused** (chat, regenerate,
+continue, narrate) until the hour moves on, because the surface cannot tell in advance which
+message will ask for a picture. A turn still in progress holds its slot until it answers.
+Reading sessions and fetching images still works. The counts live in memory and reset when the
+surface restarts.
 
 ## Run it on the Mac Mini (loopback only)
 
@@ -277,8 +292,16 @@ its token like a password to that machine.
 
 - **Sessions are scoped by persona, not by device.** There is one operator. A device paired for
   gwen can read and delete every gwen session, including the ones Telegram opened.
-- **The persona check depends on the coordinator's answer.** If the registry cannot be asked, the
-  request is refused. A persona whose card gains wallet tools is cut off within 30 seconds.
+- **The persona check depends on the coordinator's answer.** If it cannot be asked, the request
+  is refused. A persona whose card gains the wallet in `mcp_access` or `toolsets` is cut off
+  within 30 seconds of the coordinator reloading the card. A wallet trigger that named neither
+  string (a gate on a persona key, say) would not be seen; a test fails when new code compares
+  against a wallet string outside the shared predicate, and that is the limit of the guard.
+- **Wallet turns typed on the host are ordinary messages.** A wallet name or password typed in
+  E.E.V.A.'s creation flow is a user turn like any other and can be picked up by fact extraction.
+  Operator facts are shared across personas, so another persona could later repeat one to a
+  device. Not changed here. Before publishing, exclude wallet-flow turns from extraction or
+  accept this.
 - **`MediaItem.path` still carries the Mini's absolute path** in chat and notification responses.
   A remote client ignores it and fetches `GET /sessions/{id}/media/{media_id}`.
 - **Notifications race.** `POST /notifications/claim` hands a finished image to whichever client

@@ -55,6 +55,9 @@ class FakeCoordinator:
         self.toolsets = {k: list(v) for k, v in TOOLSETS.items()}
         self.sessions = {SID: "gwen", EEVA_SID: "nephilim_eeva", "x1": "gwen"}
         self.jobs = {JOB: SID, EEVA_JOB: EEVA_SID}
+        #: Personas wallet-capable through a source the toolsets do not show.
+        self.wallet_elsewhere: set[str] = set()
+        self.legacy_toolkit = False
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -66,10 +69,16 @@ class FakeCoordinator:
                 key = next((k for k in self.toolsets if k.lower() == found.group(1).lower()), None)
                 if key is None:
                     return httpx.Response(404, json={"detail": "Unknown persona"})
-                return httpx.Response(200, json={
+                toolkit = {
                     "persona_key": key, "nsfw": False, "toolsets": sorted(self.toolsets[key]),
                     "tools": {ts: [] for ts in self.toolsets[key]}, "display_name": key,
-                })
+                    # Wallet in the toolsets, or granted some other way (mcp_access
+                    # on the real coordinator) that the toolsets do not show.
+                    "wallet_capable": "wallet" in self.toolsets[key] or key in self.wallet_elsewhere,
+                }
+                if self.legacy_toolkit:
+                    del toolkit["wallet_capable"]  # a coordinator from before the field
+                return httpx.Response(200, json=toolkit)
             found = _META.fullmatch(path)
             if found:
                 persona = self.sessions.get(found.group(1))

@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import List, Optional
 
+from ..wallet_capability import mcp_grants_wallet
+
 from .keywords import (
     EXPLICIT_SEARCH_COMMANDS,
     WALLET_FASTPATH,
@@ -271,7 +273,7 @@ def classify_query_intent_ex(
     query_lower = query.lower()
 
     # Determine wallet access
-    can_use_wallet = "solana_wallet" in (mcp_access or [])
+    can_use_wallet = mcp_grants_wallet(mcp_access)
 
     # Follow-up detection: short affirmative after wallet-related assistant message
     if can_use_wallet and last_assistant_message:

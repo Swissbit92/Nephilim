@@ -8,12 +8,14 @@ Three of them, each for a different thing a paired device could otherwise do:
   The coordinator's own cooldown and quota are per SESSION, and a device can
   open sessions freely, so neither bounds a device.
 
-**The image limit counts after the fact.** Whether a chat turn queues a job is
-decided inside the coordinator, from the message. The surface cannot know in
-advance, so it counts a job when the reply says one was queued and, once the
-device is at its limit, refuses further generating turns until the hour moves
-on. That is blunter than refusing only the drawing request, and it is the only
-form that needs nothing from the coordinator.
+**The image limit is a reservation.** Whether a chat turn queues a job is
+decided inside the coordinator, from the message, and only the reply says so.
+Checking before the turn and counting after it let every turn already in
+flight pass the check, so a generating turn reserves a slot when it starts and
+gives it back unless its reply shows a job was queued. Once a device is at its
+limit, further generating turns are refused until the hour moves on. That is
+blunter than refusing only the drawing request, and it is the only form that
+needs nothing from the coordinator.
 
 State is per process and lost on restart, which errs towards allowing. These
 are brakes against a runaway client, not an accounting system.
@@ -47,6 +49,25 @@ class SlidingWindow:
 
     def record(self, key: str, now: float) -> None:
         self._trim(key, now).append(now)
+
+    def reserve(self, key: str, now: float) -> float:
+        """Take a slot if one is free. 0.0 when taken, else seconds until one is.
+
+        Check and take in one step with nothing awaited between, so two callers
+        cannot both see the last free slot.
+        """
+        wait = self.retry_after(key, now)
+        if not wait:
+            self._events[key].append(now)
+        return wait
+
+    def release(self, key: str, stamp: float) -> None:
+        """Give back the slot reserved at ``stamp``. A no-op if it is already gone."""
+        events = self._events[key]
+        try:
+            events.remove(stamp)
+        except ValueError:
+            pass
 
 
 class DeviceLimits:

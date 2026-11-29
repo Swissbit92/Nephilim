@@ -13,10 +13,12 @@ Order of checks, and why it is this order:
    coordinator is never contacted.
 5. **The persona.** Every forwarded request touches a persona, named in the
    path, in the body, or through the session or image job it addresses. The
-   persona must be one the device is paired for AND one that holds no wallet
-   tools. The second half is asked of the coordinator's own tool registry, so
-   it cannot be granted in the device file. A session or job that belongs to
-   another persona answers 404, the same as one that does not exist.
+   persona must be one the device is paired for AND one the coordinator says is
+   not wallet-capable. The coordinator answers that from the same predicate its
+   chat route uses to open the wallet flow, plus every other source that grants
+   wallet tools, so the answer cannot be granted in the device file and cannot
+   disagree with what chat will do. A session or job that belongs to another
+   persona answers 404, the same as one that does not exist.
 6. **The body.** It is rebuilt from the fields the rule names; nothing else is
    forwarded.
 7. Forward with a fixed, small set of headers. The device token is not passed
@@ -104,15 +106,24 @@ def _too_many(detail: str, retry_after: float) -> JSONResponse:
 
 
 def toolkit_is_remote_safe(key: str, toolkit: Any) -> bool:
-    """True when the coordinator's toolkit description shows ``key`` holds no wallet tools.
+    """True when the coordinator says ``key`` can do nothing with the wallet.
 
-    ``toolkit`` is the body of ``GET /personas/{key}/toolkit``, which comes from
-    the tool registry — the same source that decides what the persona may call.
-    Anything missing or oddly shaped is read as unsafe. The echoed key must be
-    exactly ``key``: the coordinator matches keys case-insensitively, and a
-    spelling that resolves to some other card must not borrow its answer.
+    ``toolkit`` is the body of ``GET /personas/{key}/toolkit``. The deciding
+    field is ``wallet_capable``, which the coordinator computes from every
+    source that enables wallet behaviour — including the one its chat route
+    reads. ``toolsets`` alone is NOT that answer: the registry lets an explicit
+    ``toolsets`` list override ``mcp_access``, while chat opens the wallet flow
+    on ``mcp_access``, so a card can hold "no wallet tools" and still run it.
+    The toolset check below stays as a second, independent refusal.
+
+    Anything missing or oddly shaped is read as unsafe, including a coordinator
+    too old to send ``wallet_capable``. The echoed key must be exactly ``key``:
+    the coordinator matches keys case-insensitively, and a spelling that
+    resolves to some other card must not borrow its answer.
     """
     if not isinstance(toolkit, dict) or toolkit.get("persona_key") != key:
+        return False
+    if toolkit.get("wallet_capable") is not False:
         return False
     toolsets = toolkit.get("toolsets")
     tools = toolkit.get("tools")
@@ -434,18 +445,32 @@ class _Surface:
         else:  # pragma: no cover - a rule with an unknown scope must not forward
             raise _Refuse(_not_found())
 
-        if rule.turn:
-            wait = self.limits.image_jobs.retry_after(device.id, self.clock())
+        body = json.dumps(fields).encode("utf-8") if rule.fields else None
+        accept = {n: request.headers[n] for n in _FORWARD_REQUEST_HEADERS if n in request.headers}
+
+        if not rule.turn:
+            status, headers, content = await self._send(request.method, target, body, accept)
+        else:
+            # A generating turn may queue an image job, and only its reply says
+            # whether it did. Counting afterwards let several turns in flight all
+            # pass the check first, so a slot is RESERVED here — with no await
+            # between the check and the reservation — and given back unless the
+            # reply shows a job was queued.
+            reserved_at = self.clock()
+            wait = self.limits.image_jobs.reserve(device.id, reserved_at)
             if wait:
                 logger.warning("[Surface] device=%s 429 (image budget)", device.id)
                 raise _Refuse(_too_many(
                     "This device has used its image budget for the hour; chat resumes when it frees up.",
                     wait,
                 ))
-
-        body = json.dumps(fields).encode("utf-8") if rule.fields else None
-        accept = {n: request.headers[n] for n in _FORWARD_REQUEST_HEADERS if n in request.headers}
-        status, headers, content = await self._send(request.method, target, body, accept)
+            queued = False
+            try:
+                status, headers, content = await self._send(request.method, target, body, accept)
+                queued = status == 200 and self._queued_image(content)
+            finally:
+                if not queued:
+                    self.limits.image_jobs.release(device.id, reserved_at)
 
         if status >= 500:
             # Some coordinator handlers put the exception text in ``detail``.
@@ -461,9 +486,6 @@ class _Surface:
             return JSONResponse(
                 [item for item in items if await keep(item)], headers=_SECURITY_HEADERS
             )
-
-        if rule.turn and status == 200 and self._queued_image(content):
-            self.limits.image_jobs.record(device.id, self.clock())
 
         out_headers = dict(_SECURITY_HEADERS)
         for name in _FORWARD_RESPONSE_HEADERS:

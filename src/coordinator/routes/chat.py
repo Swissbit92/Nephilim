@@ -19,6 +19,7 @@ from ..llm_client import create_llm_client, log_context_stats, estimate_tokens
 from ..prompt_builder import build_constraint_reminder, build_graph_rules_block
 from ..rule_compliance import check_reply, reinforcement_for
 from ..wall_detectors import observe
+from ..wallet_capability import mcp_grants_wallet
 from ..persona_memory import (
     build_system_prompt,
     build_greeting_user_prompt,
@@ -1138,7 +1139,7 @@ def _chat_inner(body: ChatBody):
     # Inject wallet ground-truth state for wallet-capable personas (anti-hallucination).
     # This must happen HERE (not in handle_session_chat) because this function
     # rebuilds the system prompt — any injection upstream gets discarded.
-    if "solana_wallet" in (mcp_access or []):
+    if mcp_grants_wallet(mcp_access):
         wallet_state = QueryHandlerService._build_wallet_state_context("default_user")
         if wallet_state:
             system = f"{system}\n{wallet_state}"
@@ -1213,7 +1214,7 @@ def _chat_inner(body: ChatBody):
     from ..services.query_handler_service import has_active_wallet_flow
     # session_id is set by handle_session_chat for session-based flows
     _active_flow_session = body.session_id
-    if has_active_wallet_flow(_active_flow_session) and "solana_wallet" in (mcp_access or []):
+    if has_active_wallet_flow(_active_flow_session) and mcp_grants_wallet(mcp_access):
         handler = QueryHandlerService(
             brave_client=deps.get("brave_client"),
         )

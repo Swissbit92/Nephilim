@@ -12,6 +12,7 @@ from ..persona_memory import (
     _load_all_cards_cached
 )
 from ..startup import cleanup_orphaned_sessions
+from ..wallet_capability import wallet_sources
 
 router = APIRouter(tags=["personas"])
 
@@ -42,6 +43,14 @@ def persona_toolkit(persona_key: str):
 
     desc = registry.describe_for_persona(card)
     desc["display_name"] = card.get("display_name") or card.get("key")
+    # Not the same question as `toolsets` above. The registry lets an explicit
+    # `toolsets` list override `mcp_access`, while the chat route opens the
+    # wallet flow on `mcp_access` alone — so a card can hold "no wallet tools"
+    # and still run the wallet flow. This is the union, and it is what a caller
+    # deciding whether the persona is SAFE to expose must read.
+    sources = wallet_sources(card)
+    desc["wallet_capable"] = bool(sources)
+    desc["wallet_sources"] = sources
     return JSONResponse(content=desc)
 
 _last_persona_keys: set = set()

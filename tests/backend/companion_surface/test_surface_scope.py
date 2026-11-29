@@ -220,10 +220,19 @@ def test_a_persona_that_gains_wallet_tools_is_cut_off(make_client, auth, upstrea
         {"persona_key": "gwen"},
         {"persona_key": "gwen", "toolsets": ["web"]},                      # no tools map
         {"persona_key": "gwen", "toolsets": "web", "tools": {}},
-        {"persona_key": "gwen", "toolsets": ["web", "wallet"], "tools": {}},
-        {"persona_key": "gwen", "toolsets": ["web"], "tools": {"wallet": []}},
-        {"persona_key": "Gwen", "toolsets": ["web"], "tools": {}},         # a different spelling
-        {"persona_key": EEVA, "toolsets": [], "tools": {}},                # a different card
+        {"persona_key": "gwen", "toolsets": ["web", "wallet"], "tools": {}, "wallet_capable": False},
+        {"persona_key": "gwen", "toolsets": ["web"], "tools": {"wallet": []}, "wallet_capable": False},
+        {"persona_key": "Gwen", "toolsets": ["web"], "tools": {}, "wallet_capable": False},  # spelling
+        {"persona_key": EEVA, "toolsets": [], "tools": {}, "wallet_capable": False},  # another card
+        # Clean toolsets, but the coordinator says the wallet is granted some other way.
+        {"persona_key": "gwen", "toolsets": ["image", "web"], "tools": {}, "wallet_capable": True},
+        # A coordinator from before the field existed: the answer is unknown, so no.
+        {"persona_key": "gwen", "toolsets": ["image", "web"], "tools": {}},
+        # Only the literal False is a "no". Nothing falsy is accepted in its place.
+        {"persona_key": "gwen", "toolsets": ["web"], "tools": {}, "wallet_capable": None},
+        {"persona_key": "gwen", "toolsets": ["web"], "tools": {}, "wallet_capable": 0},
+        {"persona_key": "gwen", "toolsets": ["web"], "tools": {}, "wallet_capable": "false"},
+        {"persona_key": "gwen", "toolsets": ["web"], "tools": {}, "wallet_capable": []},
     ],
 )
 def test_anything_but_a_clean_toolkit_is_unsafe(toolkit):
@@ -231,8 +240,10 @@ def test_anything_but_a_clean_toolkit_is_unsafe(toolkit):
 
 
 def test_a_clean_toolkit_is_safe():
-    assert toolkit_is_remote_safe("gwen", {"persona_key": "gwen", "toolsets": ["image", "web"],
-                                           "tools": {"web": [], "image": []}}) is True
+    assert toolkit_is_remote_safe("gwen", {
+        "persona_key": "gwen", "toolsets": ["image", "web"], "tools": {"web": [], "image": []},
+        "wallet_capable": False,
+    }) is True
 
 
 def test_an_unreachable_registry_refuses_rather_than_allows(client, auth, upstream):
@@ -242,20 +253,23 @@ def test_an_unreachable_registry_refuses_rather_than_allows(client, auth, upstre
     assert _forwards(upstream) == []
 
 
-def test_the_surfaces_reading_matches_the_real_registry():
-    """Run the real registry over the shipped cards: exactly the wallet-capable ones are refused."""
-    from src.coordinator.routes.personas import _load_all_cards_cached
-    from src.coordinator.tools import registrations  # noqa: F401 - populates the registry
-    from src.coordinator.tools.registry import registry
+def test_the_surfaces_reading_matches_the_coordinators_predicate():
+    """Over the shipped cards, through the real toolkit route: exactly the wallet-capable are refused."""
+    from fastapi.testclient import TestClient
 
+    from src.coordinator.routes.personas import _load_all_cards_cached
+    from src.coordinator.server import app as coordinator
+    from src.coordinator.wallet_capability import persona_is_wallet_capable
+
+    client = TestClient(coordinator)  # no context manager → lifespan skipped
     verdicts = {}
     for card in _load_all_cards_cached():
         key = card.get("key")
-        granted = registry.toolsets_for_persona(card)
-        verdicts[key] = ("wallet" in granted, toolkit_is_remote_safe(key, registry.describe_for_persona(card)))
+        toolkit = client.get(f"/personas/{key}/toolkit").json()
+        verdicts[key] = (persona_is_wallet_capable(card), toolkit_is_remote_safe(key, toolkit))
     assert len(verdicts) >= 8
-    for key, (has_wallet, safe) in verdicts.items():
-        assert safe is (not has_wallet), key
+    for key, (capable, safe) in verdicts.items():
+        assert safe is (not capable), key
     assert verdicts["gwen"] == (False, True)
     assert verdicts[EEVA] == (True, False), "the wallet persona must read as unsafe"
 
@@ -263,13 +277,145 @@ def test_the_surfaces_reading_matches_the_real_registry():
 def test_the_default_pairing_reaches_no_wallet_capable_persona():
     from src.companion_surface.tokens import DEFAULT_PERSONAS
     from src.coordinator.routes.personas import _load_all_cards_cached
-    from src.coordinator.tools import registrations  # noqa: F401
-    from src.coordinator.tools.registry import registry
+    from src.coordinator.wallet_capability import persona_is_wallet_capable
 
     by_key = {c.get("key"): c for c in _load_all_cards_cached()}
     for key in DEFAULT_PERSONAS:
         assert key in by_key, f"default persona {key!r} has no card"
-        assert "wallet" not in registry.toolsets_for_persona(by_key[key])
+        assert not persona_is_wallet_capable(by_key[key])
+
+
+# ---- R1: wallet-capable by a source the toolsets do not show -----------------------------
+
+
+def test_the_three_wallet_turns_reach_nothing_for_such_a_persona(make_client, auth, upstream):
+    upstream.wallet_elsewhere.add("gwen")
+    client = make_client()
+    toolkit = upstream(httpx.Request("GET", "http://127.0.0.1:18000/personas/gwen/toolkit")).json()
+    assert toolkit["toolsets"] == ["image", "web"] and toolkit["wallet_capable"] is True
+    upstream.requests.clear()
+
+    for message in WALLET_FLOW:
+        assert client.post(f"/sessions/{SID}/chat", headers=auth, json={"message": message}).status_code == 404
+        assert client.post("/persona/chat", headers=auth, json={"persona": "gwen", "message": message}).status_code == 403
+    assert client.post("/sessions", headers=auth, json={"persona_key": "gwen"}).status_code == 403
+    assert client.get("/personas/gwen/toolkit", headers=auth).status_code == 403
+    assert client.get("/personas", headers=auth).json() == []
+    assert client.get("/sessions", headers=auth).json() == []
+    assert client.post("/notifications/claim", headers=auth).json() == {"notifications": []}
+    assert _forwards(upstream) == [("GET", "/personas"), ("GET", "/sessions")]
+
+
+def test_a_coordinator_too_old_to_answer_is_treated_as_unsafe(make_client, auth, upstream):
+    """No ``wallet_capable`` field means the question was not answered. Refuse everything."""
+    upstream.legacy_toolkit = True
+    client = make_client()
+    assert client.post(f"/sessions/{SID}/chat", headers=auth, json={"message": "hi"}).status_code == 404
+    assert client.post("/persona/chat", headers=auth, json={"persona": "gwen", "message": "x"}).status_code == 403
+    assert client.get("/personas", headers=auth).json() == []
+    assert not [f for f in _forwards(upstream) if f[0] == "POST"]
+
+
+# -- the same, against the REAL coordinator --------------------------------------------------
+
+
+class _RealToolkitFakeRest:
+    """The real coordinator answers the toolkit lookup; everything else is recorded and
+    answered here, so no chat pipeline, model or database is touched."""
+
+    def __init__(self, coordinator) -> None:
+        self.real = httpx.ASGITransport(app=coordinator)
+        self.reached: list[tuple[str, str]] = []
+
+    async def __call__(self, request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if request.method == "GET" and path.endswith("/toolkit"):
+            return await self.real.handle_async_request(request)
+        self.reached.append((request.method, path))
+        return httpx.Response(200, json={"reached": path})
+
+
+def _scratch_card(key: str, **grants) -> dict:
+    return {"key": key, "display_name": key, "rarity": "common", **grants}
+
+
+#: One scratch persona per source that can enable wallet behaviour, each alone.
+#: Kept in step with the coordinator's own list by the test below it.
+R1_CARDS = {
+    "mcp_only": _scratch_card("scratch_mcp_only", mcp_access=["brave_search", "solana_wallet"]),
+    "mcp_with_clean_toolsets": _scratch_card(
+        "scratch_bypass", mcp_access=["brave_search", "solana_wallet"], toolsets=["web", "image"]),
+    "toolsets_only": _scratch_card(
+        "scratch_toolsets", mcp_access=["brave_search"], toolsets=["web", "wallet"]),
+    "toolsets_alias": _scratch_card(
+        "scratch_alias", mcp_access=["brave_search"], toolsets=["web", "solana_wallet"]),
+    "toolsets_no_mcp_field": _scratch_card("scratch_nomcp", toolsets=["wallet"]),
+}
+R1_CONTROL = _scratch_card("scratch_clean", mcp_access=["brave_search"], toolsets=["web", "image"])
+
+
+@pytest.fixture
+def real_coordinator(monkeypatch, store, tmp_path):
+    """The surface in front of the real coordinator's toolkit route, over scratch cards."""
+    from starlette.testclient import TestClient
+
+    from src.companion_surface.app import create_app
+    from src.companion_surface.config import SurfaceConfig
+    from src.coordinator.server import app as coordinator
+
+    cards = [*R1_CARDS.values(), R1_CONTROL]
+    monkeypatch.setattr("src.coordinator.routes.personas._load_all_cards_cached", lambda: cards)
+    bridge = _RealToolkitFakeRest(coordinator)
+    config = SurfaceConfig(token_file=tmp_path / "devices.json", upstream="http://127.0.0.1:18000")
+    app = create_app(config, store=store, transport=httpx.MockTransport(bridge))
+    with TestClient(app, base_url="http://127.0.0.1:8100", client=("127.0.0.1", 50000)) as client:
+        yield client, bridge
+
+
+@pytest.mark.parametrize("name", list(R1_CARDS))
+def test_each_wallet_source_alone_is_refused_through_the_real_toolkit_route(
+    real_coordinator, store, name
+):
+    """A device paired for the persona, the real coordinator deciding: nothing is forwarded."""
+    client, bridge = real_coordinator
+    key = R1_CARDS[name]["key"]
+    _, token = store.create(f"device-{name}", [key])
+    headers = _auth(token)
+
+    for message in WALLET_FLOW:
+        chat = client.post("/persona/chat", headers=headers, json={"persona": key, "message": message})
+        assert chat.status_code == 403, (name, message)
+    assert client.post("/persona/greet", headers=headers, json={"persona": key}).status_code == 403
+    assert client.post("/sessions", headers=headers, json={"persona_key": key}).status_code == 403
+    assert client.get(f"/personas/{key}/toolkit", headers=headers).status_code == 403
+    assert client.post("/notifications/claim", headers=headers).json() == {"notifications": []}
+    assert bridge.reached == [], f"{name}: a request reached the coordinator"
+
+
+def test_the_control_persona_is_forwarded_by_the_same_setup(real_coordinator, store):
+    """Otherwise the test above would pass for a surface that refuses everyone."""
+    client, bridge = real_coordinator
+    _, token = store.create("device-control", [R1_CONTROL["key"]])
+    chat = client.post(
+        "/persona/chat", headers=_auth(token), json={"persona": R1_CONTROL["key"], "message": "hi"}
+    )
+    assert chat.status_code == 200
+    assert bridge.reached == [("POST", "/persona/chat")]
+
+
+def test_the_scratch_personas_cover_every_source_the_coordinator_knows():
+    """Each named source in ``wallet_sources`` is the SOLE reason for at least one card above."""
+    from src.coordinator.wallet_capability import wallet_sources
+
+    alone = {tuple(wallet_sources(card)) for card in R1_CARDS.values()}
+    assert ("mcp_access",) in alone                      # chat's gate, with the registry disagreeing
+    assert ("toolsets", "registry") in alone             # declared toolsets, mcp_access disagreeing
+    assert ("mcp_access", "registry") in alone           # mcp_access with no toolsets field
+    assert wallet_sources(R1_CONTROL) == []
+    named = {source for sources in alone for source in sources}
+    assert named == {"mcp_access", "toolsets", "registry"}, (
+        "wallet_sources() names a source no scratch persona exercises; add a card for it"
+    )
 
 
 # ---- F1: a persona cannot be switched inside a session ---------------------------------
@@ -435,7 +581,7 @@ INTERNAL = {
         ("POST", "/persona/summary", {"persona": "gwen"}),
         ("POST", "/sessions", {"persona_key": "gwen", "title": "t"}),
         ("PUT", f"/sessions/{SID}", {"title": "t"}),
-        ("POST", f"/sessions/{SID}/messages", {"role": "user", "content": "c", "ts": "2026-01-01T00:00:00Z"}),
+        ("POST", f"/sessions/{SID}/messages", {"role": "user", "content": "c"}),
         ("POST", f"/sessions/{SID}/chat", {"message": "hi"}),
         ("POST", f"/sessions/{SID}/narrate", {"text": "x"}),
         ("POST", f"/sessions/{SID}/impersonate", {"hint": "h"}),
@@ -463,6 +609,17 @@ def test_bodyless_routes_forward_no_body_at_all(client, auth, upstream, path):
 def test_every_body_carrying_rule_is_in_the_strip_test():
     listed = 10
     assert sum(1 for rule in allowlist.RULES if rule.fields) == listed
+
+
+@pytest.mark.parametrize("ts", ["2020-01-01T00:00:00Z", "2099-12-31T23:59:59Z", "yesterday", "", 0, None])
+def test_a_device_cannot_set_a_messages_timestamp(client, auth, upstream, ts):
+    """The coordinator stamps the message. A device could otherwise back-date a turn,
+    and the fact-extraction window reads that column."""
+    response = client.post(
+        f"/sessions/{SID}/messages", headers=auth, json={"role": "user", "content": "c", "ts": ts}
+    )
+    assert response.status_code == 200
+    assert upstream.body_of("POST", f"/sessions/{SID}/messages") == {"role": "user", "content": "c"}
 
 
 @pytest.mark.parametrize("role", ["assistant", "system", "narrator", "tool", "User", "", None])
@@ -558,6 +715,72 @@ def test_image_jobs_are_limited_per_device_across_sessions(make_client, auth, st
     # And the first device's frees up when the hour moves on.
     now[0] += 3601
     assert client.post(f"/sessions/{SID}/chat", headers=auth, json={"message": "hi"}).status_code == 200
+
+
+def test_the_image_budget_holds_under_concurrency(store, upstream, tmp_path):
+    """Turns already in flight must not all pass the check before any is counted."""
+    import asyncio
+
+    from src.companion_surface.app import create_app
+    from src.companion_surface.config import SurfaceConfig
+
+    _, token = store.create("laptop")
+    release = asyncio.Event()
+    in_chat = 0
+
+    async def slow_coordinator(request: httpx.Request) -> httpx.Response:
+        nonlocal in_chat
+        if request.method == "POST" and request.url.path.endswith("/chat"):
+            in_chat += 1
+            await release.wait()
+            return httpx.Response(200, json={"answer": "soon", "metadata": {"tools_used": ["generate_image"]}})
+        return upstream(request)
+
+    async def run() -> list[int]:
+        config = SurfaceConfig(
+            token_file=tmp_path / "devices.json", upstream="http://127.0.0.1:18000",
+            image_jobs_per_hour=2, max_in_flight=4,
+        )
+        app = create_app(config, store=store, transport=httpx.MockTransport(slow_coordinator))
+        transport = httpx.ASGITransport(app=app, client=("127.0.0.1", 50000))
+        async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1:8100") as client:
+            turns = [
+                asyncio.create_task(client.post(
+                    f"/sessions/{SID}/chat", headers=_auth(token), json={"message": f"draw {i}"}
+                ))
+                for i in range(4)
+            ]
+            for _ in range(200):          # let every turn get as far as it can
+                await asyncio.sleep(0)
+            assert in_chat == 2, "more turns were admitted than the budget allows"
+            release.set()
+            first = [r.status_code for r in await asyncio.gather(*turns)]
+            after = await client.post(f"/sessions/{SID}/chat", headers=_auth(token), json={"message": "hi"})
+            return [*first, after.status_code]
+
+    statuses = asyncio.run(run())
+    assert sorted(statuses[:4]) == [200, 200, 429, 429]
+    assert statuses[4] == 429      # both slots are now spent on real jobs
+    assert in_chat == 2
+
+
+def test_a_turn_that_queues_nothing_gives_its_slot_back(make_client, auth, upstream):
+    """Reserved while the turn runs, released when the reply shows no job — on every exit."""
+    client = make_client(image_jobs_per_hour=1)
+
+    def boom(request):
+        raise httpx.ConnectError("down")
+
+    for _ in range(3):
+        upstream.responder = None
+        assert client.post(f"/sessions/{SID}/chat", headers=auth, json={"message": "hi"}).status_code == 200
+        upstream.responder = boom
+        assert client.post(f"/sessions/{SID}/chat", headers=auth, json={"message": "hi"}).status_code == 502
+        upstream.responder = lambda request: httpx.Response(500, json={"detail": "x"})
+        assert client.post(f"/sessions/{SID}/chat", headers=auth, json={"message": "hi"}).status_code == 500
+    upstream.responder = _image_reply
+    assert client.post(f"/sessions/{SID}/chat", headers=auth, json={"message": "draw"}).status_code == 200
+    assert client.post(f"/sessions/{SID}/chat", headers=auth, json={"message": "hi"}).status_code == 429
 
 
 def test_ordinary_chat_does_not_spend_the_image_budget(make_client, auth, upstream):

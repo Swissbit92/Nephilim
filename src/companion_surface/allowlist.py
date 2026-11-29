@@ -99,7 +99,9 @@ RULES: tuple[Rule, ...] = (
     _rule("GET", _SESSION, SCOPE_SESSION),
     _rule("PUT", _SESSION, SCOPE_SESSION, fields=("title",)),
     _rule("DELETE", _SESSION, SCOPE_SESSION),
-    _rule("POST", rf"{_SESSION}/messages", SCOPE_SESSION, fields=("role", "content", "ts")),
+    # No `ts`: the coordinator stamps the message. A device that could set it
+    # could back-date a turn, and the fact-extraction window reads that column.
+    _rule("POST", rf"{_SESSION}/messages", SCOPE_SESSION, fields=("role", "content")),
     _rule("DELETE", rf"{_SESSION}/messages", SCOPE_SESSION),
     _rule("POST", rf"{_SESSION}/chat", SCOPE_SESSION, fields=("message",), turn=True),
     _rule("POST", rf"{_SESSION}/(?:regenerate|continue)", SCOPE_SESSION, turn=True),
