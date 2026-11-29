@@ -37,6 +37,7 @@ import pytest
 
 from src.coordinator.tools import registrations  # noqa: F401 - register builtins
 from src.coordinator.tools.registry import registry
+from tests.persona_fixtures import fixture_card
 
 _PERSONAS = Path(__file__).resolve().parents[3] / "personas"
 
@@ -94,13 +95,27 @@ def test_the_granted_personas_hold_the_tool(key):
     assert "generate_image" in names
 
 
-@pytest.mark.parametrize("key", ["nephilim_nyx", "nephilim_cipher",
-                                 "nephilim_aegis", "nephilim_solace"])
+@pytest.mark.parametrize("key", ["fixture_brave_epic", "fixture_no_grants_rare",
+                                 "fixture_no_grants_common",
+                                 "fixture_rarity_fallback_rare"])
 def test_no_other_persona_holds_the_tool(key):
-    """Gated to two personas by request. A third acquiring it silently is the
-    failure this catches."""
-    names = {s.name for s in registry.specs_for_persona(_card(key))}
+    """Gated to the granted personas by request. A card that merely has web
+    access, no grants, or only a rarity fallback acquiring it silently is the
+    failure this catches. (The classes were shipped personas until they were
+    deleted -- see tests/persona_fixtures.py.)"""
+    names = {s.name for s in registry.specs_for_persona(fixture_card(key))}
     assert "generate_image" not in names
+
+
+def test_no_shipped_persona_outside_the_grant_holds_the_tool():
+    """The same check over whatever is actually on disk, so a NEW shipped
+    persona is covered without anyone remembering to list it."""
+    granted = {"gwen", "gwen_dev", "nephilim_eeva"}
+    for path in sorted(_PERSONAS.glob("*.json")):
+        if path.stem in granted:
+            continue
+        names = {s.name for s in registry.specs_for_persona(_card(path.stem))}
+        assert "generate_image" not in names, path.stem
 
 
 def test_eeva_keeps_her_web_and_wallet_surface():
