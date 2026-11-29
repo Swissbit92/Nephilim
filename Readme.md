@@ -501,24 +501,21 @@ See [docs/development/ADDING_MCP_SERVERS.md](docs/development/ADDING_MCP_SERVERS
 
 ## Available AI Companions
 
-**Current Roster (February 2026) — 7 Companions**
+**Current Roster (November 2026) — 2 active companions, 1 hidden build target**
 
-### Legacy Companions ("Wanderers")
-
-| Companion | Style | Order | Special Access |
-|-----------|-------|-------|----------------|
-| **Gojo** | Confident, powerful, playful | Wanderer | None |
+Aegis, Solace, Nyx, Cipher, Aurora and Gojo were deleted in November 2026 (see the [CHANGELOG](CHANGELOG.md)). `gwen_dev` is `active: false`: hidden from the roster, still resolvable by key.
 
 ### NEPHILIM Companions
 
 | Companion | Title | Domain | Order | Special Access |
 |-----------|-------|--------|-------|----------------|
-| **E.E.V.A.** | The Primarch | Guidance, wisdom, life planning | Archon | Brave + Solana wallet |
-| **Aegis** | The Sentinel | Productivity and discipline | Warden | Brave |
-| **Solace** | The Empath | Emotional support and wellbeing | Warden | Brave |
-| **Nyx** | The Muse | Creativity and chaos | Sage | None |
-| **Cipher** | The Maven | Knowledge and research | Sage | Brave |
-| **Aurora** | The Oracle | Future planning and strategy | Warden | Brave |
+| **E.E.V.A.** | The Primarch | Guidance, wisdom, life planning | Archon | Brave + Solana wallet (devnet) |
+
+### Other Companions
+
+| Companion | Style | Order | Special Access |
+|-----------|-------|-------|----------------|
+| **Gwen** | Adult companion (NSFW) | Wanderer | Image and video search only, image generation |
 
 ### Companion Features
 
@@ -532,7 +529,7 @@ See [docs/development/ADDING_MCP_SERVERS.md](docs/development/ADDING_MCP_SERVERS
 
 **Add**: Copy `personas/template.jsonc` → `personas/[name].json`, add images to `react-ui/public/images/personas/[name]/`. Auto-discovered on load.
 
-**Remove**: Delete the JSON file. Sessions and collections auto-cleanup on next load.
+**Remove**: Delete the JSON file, its `_summaries/` file and its images. At the next start `cleanup_orphaned_sessions()` deletes that persona's *sessions* (and their messages by cascade), but nothing else: affinity, resonance, unlocked lore, memory facts and the graph's `:Episode` nodes stay behind. Run `scripts/utils/purge_personas.py` (dry run by default) for the full data purge, and run it BEFORE the first start without the card. An unknown persona selector is a 404; there is no fallback card.
 
 **Modify**: Edit the JSON. Summary regenerates on next access.
 

@@ -967,12 +967,10 @@ The `mcp_access` field in each persona's JSON overrides the tier-based fallback:
 | Persona | Order | `mcp_access` |
 |---------|-------|--------------|
 | E.E.V.A. | Archon | `["brave_search", "solana_wallet"]` |
-| Aegis | Warden | `["brave_search"]` |
-| Aurora | Warden | `["brave_search"]` |
-| Solace | Warden | `["brave_search"]` |
-| Cipher | Sage | `["brave_search"]` |
-| Nyx | Sage | `[]` (none) |
-| Legacy / Wanderer personas | Wanderer | not set (fallback: none) |
+| Gwen / Gwen-Dev | Wanderer | `["brave_search"]` plus `toolsets` and a `tools` allowlist (image/video search only) |
+| Any card with no `mcp_access` | by order | not set (fallback: order-based) |
+
+The brave-only and no-grants personas this table used to list were deleted in 2026-11. Their classes (`["brave_search"]` only, `[]` at a high order, and no field at all) are pinned by the fixture cards in `tests/fixtures/personas/`.
 
 ### How It Works
 
@@ -1035,13 +1033,13 @@ should always set `mcp_access` explicitly.
 # Test per-persona mcp_access field (primary path)
 from src.coordinator.tool_definitions import get_tools_for_persona
 
-# Cipher: Sage with explicit mcp_access (brave only)
-cipher_tools = get_tools_for_persona("nephilim_cipher", "sage", mcp_access=["brave_search"])
-assert any(t["function"]["name"] == "brave_web_search" for t in cipher_tools)
+# A Sage-tier card with explicit mcp_access (brave only)
+brave_tools = get_tools_for_persona("fixture_brave_rare", "sage", mcp_access=["brave_search"])
+assert any(t["function"]["name"] == "brave_web_search" for t in brave_tools)
 
-# Nyx: Sage with empty mcp_access — no tools despite sage tier
-nyx_tools = get_tools_for_persona("nephilim_nyx", "sage", mcp_access=[])
-assert len(nyx_tools) == 0
+# A Sage-tier card with empty mcp_access — no tools despite the tier
+bare_tools = get_tools_for_persona("fixture_no_grants_rare", "sage", mcp_access=[])
+assert len(bare_tools) == 0
 
 # Wanderer (legacy): no mcp_access field — falls back to order-based gating → no tools
 wanderer_tools = get_tools_for_persona("legacy_persona", "wanderer")
