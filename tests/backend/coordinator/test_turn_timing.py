@@ -4,6 +4,7 @@ Before this, `messages.latency_ms` was NULL on every assistant row because
 `_persist_turn_messages` read `response.get("latency")`, a key nothing set.
 These tests use a fake clock and fake model replies; no live service is touched.
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -27,7 +28,8 @@ NS = 1_000_000  # Ollama reports nanoseconds
 
 def _load_report():
     spec = importlib.util.spec_from_file_location(
-        "latency_report", ROOT / "scripts" / "latency_report.py")
+        "latency_report", ROOT / "scripts" / "latency_report.py"
+    )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -66,6 +68,7 @@ def _ollama(load_ms=0, prefill_ms=0, decode_ms=0, prompt_tokens=0, output_tokens
 
 # ─── the module ──────────────────────────────────────────────────────────────
 
+
 def test_everything_is_a_noop_outside_a_turn():
     resp = _ollama(load_ms=5000)
     assert turn_timing.note_ollama(resp) is resp
@@ -80,8 +83,11 @@ def test_stages_nest_and_model_time_goes_to_the_innermost(clock):
     with turn_timing.turn("gwen", "s1") as rec:
         with turn_timing.stage("generate"):
             clock.advance(100)
-            turn_timing.note_ollama(_ollama(load_ms=20, prefill_ms=300, decode_ms=900,
-                                            prompt_tokens=1200, output_tokens=80))
+            turn_timing.note_ollama(
+                _ollama(
+                    load_ms=20, prefill_ms=300, decode_ms=900, prompt_tokens=1200, output_tokens=80
+                )
+            )
             with turn_timing.stage("rule_retry"):
                 clock.advance(50)
                 turn_timing.note_ollama(_ollama(prefill_ms=40, decode_ms=700))
@@ -108,8 +114,13 @@ def test_a_long_load_is_flagged_cold(clock):
 
 
 def test_note_ollama_reads_the_ollama_package_response_object(clock):
-    resp = SimpleNamespace(load_duration=0, prompt_eval_duration=12 * NS,
-                           eval_duration=34 * NS, prompt_eval_count=5, eval_count=6)
+    resp = SimpleNamespace(
+        load_duration=0,
+        prompt_eval_duration=12 * NS,
+        eval_duration=34 * NS,
+        prompt_eval_count=5,
+        eval_count=6,
+    )
     with turn_timing.turn("gwen", "s1") as rec:
         turn_timing.note_ollama(resp)
     assert rec["model"]["prefill_ms"] == 12
@@ -157,11 +168,21 @@ def test_the_report_keys_on_the_same_marker():
 
 # ─── the session turn ────────────────────────────────────────────────────────
 
+
 def _deps():
-    deps = {k: MagicMock() for k in (
-        "session_repo", "message_repo", "summary_repo", "emotional_state_repo",
-        "memory_manager", "user_profile_repo", "episodic_memory_rag", "fact_extractor",
-    )}
+    deps = {
+        k: MagicMock()
+        for k in (
+            "session_repo",
+            "message_repo",
+            "summary_repo",
+            "emotional_state_repo",
+            "memory_manager",
+            "user_profile_repo",
+            "episodic_memory_rag",
+            "fact_extractor",
+        )
+    }
     deps["session_repo"].get_persona_key.return_value = "gwen"
     return deps
 
@@ -190,6 +211,7 @@ def _chat_function(clock):
         clock.advance(1000)
         turn_timing.note_ollama(_ollama(load_ms=4000, prefill_ms=250, decode_ms=700))
         return {"answer": ["one", "two"], "metadata": {"source_type": "llm"}}
+
     return chat
 
 
@@ -197,7 +219,9 @@ def test_latency_ms_is_reply_ready_and_lands_on_the_first_bubble(stubbed_phases,
     caplog.set_level(logging.INFO, logger=turn_timing.__name__)
     added = []
     css.handle_session_chat(
-        session_id="s1", message="hi", deps=_deps(),
+        session_id="s1",
+        message="hi",
+        deps=_deps(),
         chat_function=_chat_function(clock),
         add_message_function=lambda sid, body: (clock.advance(3), added.append(body)),
     )
@@ -209,12 +233,17 @@ def test_latency_ms_is_reply_ready_and_lands_on_the_first_bubble(stubbed_phases,
     assert second.latency_ms is None
 
     (rec,) = report.parse_timing_lines(
-        r.getMessage() for r in caplog.records if turn_timing.LOG_MARKER in r.getMessage())
+        r.getMessage() for r in caplog.records if turn_timing.LOG_MARKER in r.getMessage()
+    )
     assert rec["persona"] == "gwen" and rec["kind"] == "chat"
     assert rec["reply_ready_ms"] == 1230
     assert rec["stages"] == {
-        "prompt_assembly": 30, "generate": 1200, "groundedness_gate": 200,
-        "persist": 9, "summarization": 2000, "post_turn": 40,
+        "prompt_assembly": 30,
+        "generate": 1200,
+        "groundedness_gate": 200,
+        "persist": 9,
+        "summarization": 2000,
+        "post_turn": 40,
     }
     assert rec["total_ms"] == 1230 + 9 + 2000 + 40
     assert rec["model"]["cold_load"] is True
@@ -226,11 +255,15 @@ def test_summarization_inside_the_turn_is_its_own_stage_and_flag(stubbed_phases,
     stubbed_phases["value"] = True
     caplog.set_level(logging.INFO, logger=turn_timing.__name__)
     css.handle_session_chat(
-        session_id="s1", message="hi", deps=_deps(),
-        chat_function=_chat_function(clock), add_message_function=lambda *a: None,
+        session_id="s1",
+        message="hi",
+        deps=_deps(),
+        chat_function=_chat_function(clock),
+        add_message_function=lambda *a: None,
     )
     (rec,) = report.parse_timing_lines(
-        r.getMessage() for r in caplog.records if turn_timing.LOG_MARKER in r.getMessage())
+        r.getMessage() for r in caplog.records if turn_timing.LOG_MARKER in r.getMessage()
+    )
     assert rec["summarized"] is True
     assert rec["stages"]["summarization"] == 2000
 
@@ -238,12 +271,17 @@ def test_summarization_inside_the_turn_is_its_own_stage_and_flag(stubbed_phases,
 def test_control_verbs_are_kind_control_and_skip_post_turn(stubbed_phases, clock, caplog):
     caplog.set_level(logging.INFO, logger=turn_timing.__name__)
     css.handle_session_chat(
-        session_id="s1", message="hi", deps=_deps(),
-        chat_function=_chat_function(clock), add_message_function=lambda *a: None,
-        persist_user=False, run_post_turn_updates=False,
+        session_id="s1",
+        message="hi",
+        deps=_deps(),
+        chat_function=_chat_function(clock),
+        add_message_function=lambda *a: None,
+        persist_user=False,
+        run_post_turn_updates=False,
     )
     (rec,) = report.parse_timing_lines(
-        r.getMessage() for r in caplog.records if turn_timing.LOG_MARKER in r.getMessage())
+        r.getMessage() for r in caplog.records if turn_timing.LOG_MARKER in r.getMessage()
+    )
     assert rec["kind"] == "control"
     assert "summarization" not in rec["stages"] and "post_turn" not in rec["stages"]
 
@@ -255,7 +293,9 @@ def test_check_and_summarize_reports_whether_it_ran():
         sr.count_summaries.return_value = summaries
         summ.llm_client = object()
         summ.summarize_segment.return_value = {
-            "summary_text": "s", "emotional_developments": "", "topics_discussed": "",
+            "summary_text": "s",
+            "emotional_developments": "",
+            "topics_discussed": "",
             "token_count": 1,
         }
         return {"message_repo": mr, "summary_repo": sr, "conversation_summarizer": summ}
@@ -268,6 +308,7 @@ def test_check_and_summarize_reports_whether_it_ran():
 
 
 # ─── the call sites that feed it ─────────────────────────────────────────────
+
 
 def test_route_gates_are_timed_stages(clock, monkeypatch):
     from src.coordinator.routes import chat as chat_route
@@ -284,7 +325,8 @@ def test_route_gates_are_timed_stages(clock, monkeypatch):
     monkeypatch.setattr(chat_route, "_complete_or_503", retry)
     with turn_timing.turn("gwen", "s1") as rec:
         out, _still = chat_route._regenerate_once_on_violation(
-            {}, "sys", "user", "msg", "attempt one", MagicMock(), log_context="t")
+            {}, "sys", "user", "msg", "attempt one", MagicMock(), log_context="t"
+        )
     assert out == "retried"
     assert rec["stages"]["rule_check"] == 600
     assert rec["stages"]["rule_retry"] == 600
@@ -333,6 +375,7 @@ def test_tool_brain_calls_are_observed(clock, monkeypatch):
 
 # ─── the report ──────────────────────────────────────────────────────────────
 
+
 def test_percentile_is_nearest_rank():
     assert report.percentile([], 50) is None
     assert report.percentile([5], 90) == 5
@@ -354,10 +397,18 @@ def test_parse_skips_junk_and_other_lines():
 
 def test_stage_samples_omit_absent_stages():
     recs = [
-        {"stages": {"generate": 100, "research": 50}, "reply_ready_ms": 120, "total_ms": 130,
-         "model": {"calls": 1, "load_ms": 0, "prefill_ms": 10, "decode_ms": 80}},
-        {"stages": {"generate": 300}, "reply_ready_ms": 310, "total_ms": 320,
-         "model": {"calls": 0}},
+        {
+            "stages": {"generate": 100, "research": 50},
+            "reply_ready_ms": 120,
+            "total_ms": 130,
+            "model": {"calls": 1, "load_ms": 0, "prefill_ms": 10, "decode_ms": 80},
+        },
+        {
+            "stages": {"generate": 300},
+            "reply_ready_ms": 310,
+            "total_ms": 320,
+            "model": {"calls": 0},
+        },
     ]
     s = report.stage_samples(recs)
     assert s["generate"] == [100, 300]

@@ -58,7 +58,7 @@ def parse_timing_lines(lines: Iterable[str]) -> Iterator[dict]:
         if at < 0:
             continue
         try:
-            record = json.loads(line[at + len(LOG_MARKER):])
+            record = json.loads(line[at + len(LOG_MARKER) :])
         except ValueError:
             continue
         if isinstance(record, dict):
@@ -134,8 +134,10 @@ def report(
     if db_rows is not None:
         out += _table("latency_ms per persona (messages table, reply ready)", db_rows)
         if null_rows is not None:
-            out.append(f"  ({null_rows} assistant rows have NULL latency_ms: pre-timing or "
-                       "non-first bubbles)")
+            out.append(
+                f"  ({null_rows} assistant rows have NULL latency_ms: pre-timing or "
+                "non-first bubbles)"
+            )
         out.append("")
 
     if not records:
@@ -148,8 +150,9 @@ def report(
             by_persona[r.get("persona") or "?"].append(int(r["reply_ready_ms"]))
     out += _table("reply_ready_ms per persona (turn-timing log)", dict(by_persona))
     out.append("")
-    out += _table("per stage, all personas (inclusive; stages nest inside 'generate')",
-                  stage_samples(records))
+    out += _table(
+        "per stage, all personas (inclusive; stages nest inside 'generate')", stage_samples(records)
+    )
     for persona in sorted({r.get("persona") or "?" for r in records}):
         mine = [r for r in records if (r.get("persona") or "?") == persona]
         out.append("")
@@ -160,8 +163,10 @@ def report(
     retry = sum(1 for r in records if r.get("rule_retry"))
     n = len(records)
     out.append("")
-    out.append(f"turns: {n}  cold model loads: {cold}  summarization inside the turn: {summ}  "
-               f"rule retries: {retry}")
+    out.append(
+        f"turns: {n}  cold model loads: {cold}  summarization inside the turn: {summ}  "
+        f"rule retries: {retry}"
+    )
     return "\n".join(out)
 
 
@@ -184,8 +189,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-db", action="store_true", help="skip the messages table")
     ap.add_argument("--log", type=Path, action="append", help="backend log (repeatable)")
     ap.add_argument("--since", help="ISO date/time lower bound, e.g. 2026-11-29")
-    ap.add_argument("--kind", choices=("chat", "control", "all"), default="chat",
-                    help="'control' = ADR-011 regenerate/continue/narrate (default: chat)")
+    ap.add_argument(
+        "--kind",
+        choices=("chat", "control", "all"),
+        default="chat",
+        help="'control' = ADR-011 regenerate/continue/narrate (default: chat)",
+    )
     args = ap.parse_args(argv)
 
     db_rows = null_rows = None
@@ -201,7 +210,8 @@ def main(argv: list[str] | None = None) -> int:
                 conn.close()
 
     records = [
-        r for r in parse_timing_lines(_read_logs(args.log or DEFAULT_LOGS))
+        r
+        for r in parse_timing_lines(_read_logs(args.log or DEFAULT_LOGS))
         if (args.kind == "all" or r.get("kind") == args.kind)
         and (not args.since or str(r.get("ts", "")) >= args.since)
     ]
