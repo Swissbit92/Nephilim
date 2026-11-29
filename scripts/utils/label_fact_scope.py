@@ -110,10 +110,16 @@ def main() -> int:
     labels = json.loads(lp.read_text())
     for fid, lab in labels.items():
         try:
-            if lab["scope"] != SCOPE_SHARED:
-                validate_persona_key(lab["scope"], field=f"{fid}.scope")
-            if lab.get("learned_by") is not None:
-                validate_persona_key(lab["learned_by"], field=f"{fid}.learned_by")
+            for fld in ("scope", "learned_by"):
+                v = lab.get(fld) if fld == "learned_by" else lab[fld]
+                if v is None or (fld == "scope" and v == SCOPE_SHARED):
+                    continue
+                validate_persona_key(v, field=f"{fid}.{fld}")
+                # Shape is not enough: an alias or typo ("Gwen") passes the shape
+                # check and writes a fact no persona can see, and this script never
+                # overwrites, so it could not repair it afterwards.
+                if canonical_persona_key(v) != v:
+                    raise ValueError(f"{fld}={v!r} is not a canonical persona key")
         except (ValueError, KeyError) as e:
             print(f"REFUSING: bad label for {fid}: {e}", file=sys.stderr)
             return 1
@@ -134,11 +140,18 @@ def main() -> int:
                   f"{a.operator}: {unknown[:5]}", file=sys.stderr)
             return 1
 
-        sessions = session_personas(
-            pathlib.Path(a.db),
-            sorted({f["source_session_id"] for f in facts
-                    if f.get("source_session_id")}),
-        )
+        try:
+            sessions = session_personas(
+                pathlib.Path(a.db),
+                sorted({f["source_session_id"] for f in facts
+                        if f.get("source_session_id")}),
+            )
+        except sqlite3.Error as e:
+            # A worktree's data/chats.db is an empty schema-less file; pass the live
+            # tree's with --db. Nothing has been written at this point.
+            print(f"could not determine: cannot read sessions from {a.db}: {e}",
+                  file=sys.stderr)
+            return 2
         todo, left = plan_labels(facts, sessions, labels, canonical_persona_key)
 
         by_scope = collections.Counter(v["scope"] for v in todo.values())

@@ -61,8 +61,12 @@ def main() -> int:
     )
 
     if a.scope != SCOPE_SHARED:
+        from src.coordinator.persona_loader import canonical_persona_key
         try:
             validate_persona_key(a.scope, field="--scope")
+            # An alias passes the shape check and writes facts no persona can see.
+            if canonical_persona_key(a.scope) != a.scope:
+                raise ValueError(f"--scope={a.scope!r} is not a canonical persona key")
         except ValueError as e:
             print(f"REFUSING: {e}", file=sys.stderr)
             return 1

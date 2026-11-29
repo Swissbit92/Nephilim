@@ -5,6 +5,26 @@ All notable changes to the NEPHILIM project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Operator facts are scoped to the persona that learned them.
+  A `:Fact` carries `learned_by` and `scope` (`shared` or a persona key).
+  A persona reads only shared facts and its own, so Eeva no longer receives facts curated or learned in Gwen's conversations.
+  Unlabelled facts are invisible (fail closed).
+  With `MEMORY_FACTS_FROM_GRAPH` on, recall never falls back to the persona-blind SQLite list.
+  On an outage or an empty read it injects nothing.
+- Fact dedup checks only the facts the learning persona can see, so a persona can learn a fact another persona holds privately.
+
+### Added
+
+- `scripts/utils/label_fact_scope.py` backfills `learned_by` and `scope`.
+  It is a dry run by default and never overwrites.
+  Learned facts are labelled from their session; the rest come from `fact_scope_labels.json`, which holds ids only.
+  It must run before and after the deploy restart.
+- `seed_operator_facts.py` takes a required `--scope`.
+
 ## [0.12.0] - 2026-11-01
 
 ### Added
