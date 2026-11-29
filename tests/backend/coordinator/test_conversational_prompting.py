@@ -8,7 +8,6 @@ from src.coordinator.prompt_builder import (
     build_system_prompt,
     _build_curiosity_block,
 )
-from src.coordinator.persona_loader import get_persona_card
 
 
 class TestConversationalPromptConstruction:
