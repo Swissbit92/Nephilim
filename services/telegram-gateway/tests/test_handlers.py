@@ -203,12 +203,12 @@ async def test_reset_non_allowlisted_silent(gateway):
 
 
 async def test_persona_override_routes_to_nyx(gateway):
-    # cfg fixture maps chat 222 -> nephilim_nyx
+    # cfg fixture maps chat 222 -> gwen
     bot = FakeBot()
     ctx = make_context(gateway, bot)
     await handlers.text_message(make_update(222, text="hi"), ctx)
-    # session created under the nyx persona key
-    assert gateway.store.get(222, "nephilim_nyx") is not None
+    # session created under the override persona key
+    assert gateway.store.get(222, "gwen") is not None
     assert gateway.store.get(222, "nephilim_eeva") is None
 
 

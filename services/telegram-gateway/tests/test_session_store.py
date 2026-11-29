@@ -22,9 +22,9 @@ def test_upsert_overwrites_session(store: SessionStore):
 
 def test_persona_scoping_is_independent(store: SessionStore):
     store.set(111, "nephilim_eeva", "sess-eeva")
-    store.set(111, "nephilim_nyx", "sess-nyx")
+    store.set(111, "gwen", "sess-gwen")
     assert store.get(111, "nephilim_eeva") == "sess-eeva"
-    assert store.get(111, "nephilim_nyx") == "sess-nyx"
+    assert store.get(111, "gwen") == "sess-gwen"
 
 
 def test_chat_scoping_is_independent(store: SessionStore):

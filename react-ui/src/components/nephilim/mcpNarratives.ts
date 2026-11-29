@@ -20,14 +20,14 @@ export interface NephilimSourceNarrative {
 
 export const NEPHILIM_SOURCE_NARRATIVES: Record<string, NephilimSourceNarrative> = {
   brave_mcp: {
-    patron: 'Cipher',
-    patronKey: 'nephilim_cipher',
+    patron: 'The Archives',
+    patronKey: '',
     narrativeName: 'The Outer Archives',
     icon: '📚',
     color: '#2ecc71',
     description: 'Knowledge from the Outer Web',
-    accessingMessage: 'Cipher consults the Archives...',
-    completedMessage: 'Cipher found relevant knowledge',
+    accessingMessage: 'The Archives are consulted...',
+    completedMessage: 'The Archives yielded relevant knowledge',
   },
   llm: {
     patron: 'Self',
@@ -132,10 +132,10 @@ export const NEPHILIM_TOOL_NARRATIVES: Record<string, NephilimToolNarrative> = {
 // Loading state messages for different operations
 export const NEPHILIM_LOADING_MESSAGES = {
   search: [
-    'Cipher consults the infinite Archives...',
+    'The infinite Archives are consulted...',
     'Scanning dimensional knowledge streams...',
     'The Archives reveal their secrets...',
-    'Cipher deciphers the threads of information...',
+    'The threads of information are deciphered...',
   ],
   thinking: [
     'Contemplating the depths of wisdom...',

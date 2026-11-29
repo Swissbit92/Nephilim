@@ -42,12 +42,12 @@ def _write_env(path, **overrides) -> None:
 
 def test_load_config_happy_path(tmp_path):
     env = tmp_path / ".env"
-    _write_env(env, TG_CHAT_PERSONAS="222:nephilim_nyx")
+    _write_env(env, TG_CHAT_PERSONAS="222:gwen")
     cfg = load_config(env)
     assert cfg.bot_token == "real-token"
     assert cfg.allowed_chat_ids == frozenset({111, 222})
     assert cfg.default_persona_key == "nephilim_eeva"
-    assert cfg.chat_personas == {222: "nephilim_nyx"}
+    assert cfg.chat_personas == {222: "gwen"}
     # base url trailing slash is normalised away
     assert not cfg.nephilim_base_url.endswith("/")
 
@@ -75,7 +75,7 @@ def test_non_numeric_chat_id_rejected(tmp_path):
 
 def test_malformed_persona_override_rejected(tmp_path):
     env = tmp_path / ".env"
-    _write_env(env, TG_CHAT_PERSONAS="222-nephilim_nyx")  # missing ':'
+    _write_env(env, TG_CHAT_PERSONAS="222-gwen")  # missing ':'
     with pytest.raises(RuntimeError, match="missing ':'"):
         load_config(env)
 
@@ -96,6 +96,6 @@ def test_is_allowed(cfg: TelegramConfig):
 
 
 def test_persona_for_chat_override_and_default(cfg: TelegramConfig):
-    assert cfg.persona_for_chat(222) == "nephilim_nyx"  # override
+    assert cfg.persona_for_chat(222) == "gwen"  # override
     assert cfg.persona_for_chat(111) == "nephilim_eeva"  # default
     assert cfg.persona_for_chat(999) == "nephilim_eeva"  # unknown -> default

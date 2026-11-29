@@ -57,27 +57,6 @@
   --eeva-secondary: #c4a7e7;
   --eeva-glow: rgba(224, 195, 252, 0.5);
 
-  --aegis-primary: #4a90d9;
-  --aegis-secondary: #6ba3e0;
-  --aegis-glow: rgba(74, 144, 217, 0.5);
-
-  --solace-primary: #7eb8da;
-  --solace-secondary: #5eaed3;
-  --solace-glow: rgba(126, 184, 218, 0.5);
-
-  --nyx-primary: #9b59b6;
-  --nyx-secondary: #8e44ad;
-  --nyx-glow: rgba(155, 89, 182, 0.5);
-  --nyx-neon: #ff00ff;
-
-  --cipher-primary: #2ecc71;
-  --cipher-secondary: #27ae60;
-  --cipher-glow: rgba(46, 204, 113, 0.5);
-
-  --aurora-primary: #f39c12;
-  --aurora-secondary: #e67e22;
-  --aurora-glow: rgba(243, 156, 18, 0.5);
-
   /* Type scale */
   --text-xs: 0.75rem;     /* 12px */
   --text-sm: 0.875rem;    /* 14px */
@@ -339,41 +318,6 @@ body.nephilim-eeva {
   --nebula-secondary: rgba(196, 167, 231, 0.10);
 }
 
-body.nephilim-aegis {
-  --accent-color: var(--aegis-primary);
-  --accent-glow: var(--aegis-glow);
-  --nebula-primary: rgba(74, 144, 217, 0.15);
-  --nebula-secondary: rgba(107, 163, 224, 0.10);
-}
-
-body.nephilim-solace {
-  --accent-color: var(--solace-primary);
-  --accent-glow: var(--solace-glow);
-  --nebula-primary: rgba(126, 184, 218, 0.15);
-  --nebula-secondary: rgba(94, 174, 211, 0.10);
-}
-
-body.nephilim-nyx {
-  --accent-color: var(--nyx-primary);
-  --accent-glow: var(--nyx-glow);
-  --nebula-primary: rgba(155, 89, 182, 0.20);
-  --nebula-secondary: rgba(255, 0, 255, 0.10);
-}
-
-body.nephilim-cipher {
-  --accent-color: var(--cipher-primary);
-  --accent-glow: var(--cipher-glow);
-  --nebula-primary: rgba(46, 204, 113, 0.15);
-  --nebula-secondary: rgba(39, 174, 96, 0.10);
-}
-
-body.nephilim-aurora {
-  --accent-color: var(--aurora-primary);
-  --accent-glow: var(--aurora-glow);
-  --nebula-primary: rgba(243, 156, 18, 0.15);
-  --nebula-secondary: rgba(230, 126, 34, 0.10);
-}
-
 /* NEPHILIM Typography */
 .font-nephilim {
   font-family: var(--font-nephilim);
@@ -588,31 +532,6 @@ body.nephilim-aurora {
 .nephilim-badge-eeva {
   --accent-color: var(--eeva-primary);
   --accent-glow: var(--eeva-glow);
-}
-
-.nephilim-badge-aegis {
-  --accent-color: var(--aegis-primary);
-  --accent-glow: var(--aegis-glow);
-}
-
-.nephilim-badge-solace {
-  --accent-color: var(--solace-primary);
-  --accent-glow: var(--solace-glow);
-}
-
-.nephilim-badge-nyx {
-  --accent-color: var(--nyx-primary);
-  --accent-glow: var(--nyx-glow);
-}
-
-.nephilim-badge-cipher {
-  --accent-color: var(--cipher-primary);
-  --accent-glow: var(--cipher-glow);
-}
-
-.nephilim-badge-aurora {
-  --accent-color: var(--aurora-primary);
-  --accent-glow: var(--aurora-glow);
 }
 
 /* NEPHILIM Border Effects */

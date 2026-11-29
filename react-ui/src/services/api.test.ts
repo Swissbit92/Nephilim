@@ -11,7 +11,7 @@ describe('API Service', () => {
   it('fetchPersonas should return a list of personas from API', async () => {
     const mockPersonas = [
       { key: 'Eeva', display_name: 'Eeva', style: 'strategic', rarity: 'legendary', celestial_order: 'archon', mcp_access: ['brave_search'], image: 'images/personas/nephilim_eeva/card.png' },
-      { key: 'Gojo', display_name: 'Gojo', style: 'cool', rarity: 'legendary', celestial_order: 'archon', mcp_access: ['brave_search'], image: 'images/personas/gojo/card.png' },
+      { key: 'gwen', display_name: 'Gwen', style: 'cool', rarity: 'legendary', celestial_order: 'archon', mcp_access: ['brave_search'], image: 'images/personas/gwen/card.png' },
     ];
 
     (fetch as jest.Mock).mockImplementationOnce(() =>
@@ -25,7 +25,7 @@ describe('API Service', () => {
     expect(personas.length).toBe(2);
     expect(personas[0].key).toBe('Eeva');
     expect(personas[0].rarity).toBe('legendary');
-    expect(personas[1].key).toBe('Gojo');
+    expect(personas[1].key).toBe('gwen');
     expect(fetch).toHaveBeenCalledWith('http://127.0.0.1:8000/personas');
   });
 

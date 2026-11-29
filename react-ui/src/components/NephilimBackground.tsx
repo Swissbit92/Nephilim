@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 
 interface NephilimBackgroundProps {
   /** Active persona key for color theming */
-  persona?: 'eeva' | 'aegis' | 'solace' | 'nyx' | 'cipher' | 'aurora' | null
+  persona?: 'eeva' | null
   /** Show animated particles */
   particles?: boolean
   /** Show city skyline silhouette */
@@ -111,16 +111,6 @@ const AuroraOverlay: React.FC<{ persona?: string; intensity: number }> = ({
     switch (persona) {
       case 'eeva':
         return ['rgba(224, 195, 252, 0.15)', 'rgba(196, 167, 231, 0.10)']
-      case 'aegis':
-        return ['rgba(74, 144, 217, 0.15)', 'rgba(107, 163, 224, 0.10)']
-      case 'solace':
-        return ['rgba(126, 184, 218, 0.15)', 'rgba(94, 174, 211, 0.10)']
-      case 'nyx':
-        return ['rgba(155, 89, 182, 0.20)', 'rgba(255, 0, 255, 0.10)']
-      case 'cipher':
-        return ['rgba(46, 204, 113, 0.15)', 'rgba(39, 174, 96, 0.10)']
-      case 'aurora':
-        return ['rgba(243, 156, 18, 0.15)', 'rgba(230, 126, 34, 0.10)']
       default:
         return ['rgba(0, 255, 255, 0.08)', 'rgba(255, 0, 255, 0.05)']
     }
@@ -210,11 +200,6 @@ const NephilimBackground: React.FC<NephilimBackgroundProps> = ({
     const colors = persona
       ? {
           eeva: '#e0c3fc',
-          aegis: '#4a90d9',
-          solace: '#7eb8da',
-          nyx: '#ff00ff',
-          cipher: '#2ecc71',
-          aurora: '#f39c12',
         }[persona] || '#00ffff'
       : '#00ffff'
 

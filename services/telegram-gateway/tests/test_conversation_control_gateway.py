@@ -88,7 +88,7 @@ class FakeClient:
         self.regen_resp = {"answer": "rerolled", "message_flow": "single"}
         self.continue_resp = {"answer": "more", "message_flow": "single"}
         self.narrate_resp = {"answer": "reacts", "message_flow": "single"}
-        self.meta_resp = {"display_name": "Nyx", "nsfw": False, "message_count": 3, "persona_key": "nephilim_nyx"}
+        self.meta_resp = {"display_name": "Gwen", "nsfw": False, "message_count": 3, "persona_key": "gwen"}
         self.impersonate_resp = {"draft": "hey you"}
         self.note = None
         self.set_note_calls = []
@@ -197,7 +197,7 @@ async def test_help_silent_when_not_allowed(gateway):
 async def test_whoami_formats_metadata(gateway):
     bot = FakeBot()
     await handlers.whoami_command(make_update(111, "/whoami"), make_context(gateway, bot))
-    assert any("Nyx" in t and "3 messages" in t for t in bot.texts)
+    assert any("Gwen" in t and "3 messages" in t for t in bot.texts)
 
 
 async def test_regen_happy(gateway):
