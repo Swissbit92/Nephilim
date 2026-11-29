@@ -56,6 +56,10 @@ CYPHER_SOURCES = (
     # label or relationship, but it is a graph writer, and the registry is
     # listed-not-globbed: leaving it out would make its Cypher invisible here.
     ROOT / "scripts" / "utils" / "label_fact_scope.py",
+    # The persona purge DELETES :Episode / :Fact / :Persona nodes and rebuilds
+    # CONTINUES with its own Cypher. It adds no label or relationship, but it is a
+    # graph writer, and this registry is listed-not-globbed.
+    ROOT / "scripts" / "utils" / "purge_personas.py",
 )
 
 #: `(x:Label` / `(:Label` — a parenthesis is required, so a bare `:Label` inside prose
