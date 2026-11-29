@@ -49,7 +49,7 @@ routine rather than exotic. A strict `>` cursor drops a same-second sibling,
 silently and unrepeatably.
 
 `>=` re-includes exactly the boundary second. The overlap is one bubble group,
-and facts re-extracted from it are already in `current_facts`, where the
+and facts re-extracted from it are already in `facts_visible_to` (the learner's own view), where the
 writer's `_norm` exact-containment dedup drops them. Bounded repeated work in
 exchange for no silent loss, which is the trade the evidence above demands.
 
@@ -83,10 +83,11 @@ A high-water mark must live in the SAME STORE as the write it authorises, or it
 can advance past a window that was never persisted. The facts' system of record
 is the graph, so the cursor belongs on the graph.
 
-This is deliberately UNLIKE `chat_session_service._operator_facts`, which falls
-back to SQLite when the graph is unavailable. That is a READ path, where a stale
-answer beats a failed turn. This is a WRITE path, where a stale cursor beats a
-lost fact: if Neo4j is down the fact write does not happen, so a SQLite cursor
+This is deliberately UNLIKE a read path. `chat_session_service._operator_facts`
+no longer falls back to SQLite when the graph is unavailable either (that list is
+persona-blind; it serves [] instead, so a turn still never fails), but there the
+degradation costs one turn of recall. This is a WRITE path, where a stale cursor
+beats a lost fact: if Neo4j is down the fact write does not happen, so a SQLite cursor
 would advance over an unwritten window and convert a transient outage into
 permanent loss. The correct degradation is NO ADVANCE -- re-coverage next time.
 """

@@ -58,11 +58,11 @@ class TestVocabulariesRefuseRatherThanCoerce:
         """A silently accepted value is indistinguishable from a correct one
         later, and this field exists precisely so that distinction survives."""
         with pytest.raises(ValueError, match="asserted_by"):
-            repo.add_fact(_OP, "x", asserted_by="the_model")
+            repo.add_fact(_OP, "x", asserted_by="the_model", scope="shared")
 
     def test_an_unknown_origin_raises(self, repo):
         with pytest.raises(ValueError, match="origin"):
-            repo.add_fact(_OP, "x", asserted_by="user", origin="vibes")
+            repo.add_fact(_OP, "x", asserted_by="user", scope="shared", origin="vibes")
 
     def test_the_vocabularies_are_what_the_questions_need(self):
         assert "user" in ASSERTED_BY and "assistant" in ASSERTED_BY
@@ -71,17 +71,17 @@ class TestVocabulariesRefuseRatherThanCoerce:
         )
 
     def test_blank_text_writes_nothing(self, repo):
-        assert repo.add_fact(_OP, "   ", asserted_by="user") is None
+        assert repo.add_fact(_OP, "   ", asserted_by="user", scope="shared") is None
 
 
 class TestCmpCq01CurrentFacts:
     def test_a_written_fact_comes_back(self, repo):
-        repo.add_fact(_OP, "Ben is vegetarian", asserted_by="user")
+        repo.add_fact(_OP, "Ben is vegetarian", asserted_by="user", scope="shared")
         texts = [r["text"] for r in repo.current_facts(_OP)]
         assert "Ben is vegetarian" in texts
 
     def test_asserted_by_and_origin_survive_the_round_trip(self, repo):
-        repo.add_fact(_OP, "Ben sold his car", asserted_by="user",
+        repo.add_fact(_OP, "Ben sold his car", asserted_by="user", scope="shared",
                       origin="learned", source_session_id="sess-1")
         row = next(r for r in repo.current_facts(_OP)
                    if r["text"] == "Ben sold his car")
@@ -92,14 +92,14 @@ class TestCmpCq01CurrentFacts:
     def test_the_negative_fixture_an_invalidated_fact_disappears(self, repo):
         """cmp.cq01: "A fact whose valid_to has passed must NOT appear."
         Without this the answer is the union of everything ever believed."""
-        fid = repo.add_fact(_OP, "Ben drives a red car", asserted_by="user")
+        fid = repo.add_fact(_OP, "Ben drives a red car", asserted_by="user", scope="shared")
         assert repo.invalidate_fact(fid) is True
         texts = [r["text"] for r in repo.current_facts(_OP)]
         assert "Ben drives a red car" not in texts
 
     def test_invalidate_never_deletes(self, repo):
         """ADR-021: invalidate, never delete. The row must still be there."""
-        fid = repo.add_fact(_OP, "Ben lived in Zurich", asserted_by="user")
+        fid = repo.add_fact(_OP, "Ben lived in Zurich", asserted_by="user", scope="shared")
         repo.invalidate_fact(fid)
         past = repo.facts_at(_OP, "2000-01-01T00:00:00+00:00")
         assert repo.current_facts(_OP) is not None   # read still works
@@ -109,7 +109,7 @@ class TestCmpCq01CurrentFacts:
         assert past is not None
 
     def test_invalidating_twice_is_not_a_second_success(self, repo):
-        fid = repo.add_fact(_OP, "Ben owned a bike", asserted_by="user")
+        fid = repo.add_fact(_OP, "Ben owned a bike", asserted_by="user", scope="shared")
         assert repo.invalidate_fact(fid) is True
         assert repo.invalidate_fact(fid) is False, (
             "the WHERE valid_to IS NULL guard must make this idempotent"
@@ -132,7 +132,7 @@ class TestTheNullPredicateTrap:
     """
 
     def test_a_never_superseded_fact_is_visible_at_a_point_in_time(self, repo):
-        repo.add_fact(_OP, "Ben has always read Orwell", asserted_by="user")
+        repo.add_fact(_OP, "Ben has always read Orwell", asserted_by="user", scope="shared")
         rows = repo.facts_at(_OP, "2099-01-01T00:00:00+00:00")
         assert "Ben has always read Orwell" in [r["text"] for r in rows], (
             "a fact with valid_to = NULL must appear; if this fails the "
@@ -140,7 +140,7 @@ class TestTheNullPredicateTrap:
         )
 
     def test_a_never_superseded_fact_is_visible_in_current_facts(self, repo):
-        repo.add_fact(_OP, "Ben still lifts", asserted_by="user")
+        repo.add_fact(_OP, "Ben still lifts", asserted_by="user", scope="shared")
         assert "Ben still lifts" in [r["text"] for r in repo.current_facts(_OP)]
 
     def test_both_queries_carry_the_is_null_arm(self):
@@ -151,6 +151,7 @@ class TestTheNullPredicateTrap:
         from src.coordinator.repositories import operator_fact_repository as m
 
         for fn in (m.OperatorFactRepository.current_facts,
+                   m.OperatorFactRepository.facts_visible_to,
                    m.OperatorFactRepository.facts_at):
             assert "valid_to IS NULL" in inspect.getsource(fn), fn.__name__
 
@@ -163,8 +164,8 @@ class TestCmpCq02Origin:
         indistinguishable, re-seeding the card silently overwrites months of
         learned facts with shipped defaults.
         """
-        repo.add_fact(_OP, "Ben is the operator", asserted_by="card", origin="card")
-        repo.add_fact(_OP, "Ben is vegetarian", asserted_by="user", origin="learned")
+        repo.add_fact(_OP, "Ben is the operator", asserted_by="card", scope="shared", origin="card")
+        repo.add_fact(_OP, "Ben is vegetarian", asserted_by="user", scope="shared", origin="learned")
         rows = repo.facts_by_origin(_OP)
         by_text = {r["text"]: r["origin"] for r in rows}
         assert by_text["Ben is the operator"] == "card"
@@ -177,8 +178,8 @@ class TestCmpCq02Origin:
         """A card fact written LAST must still read as card. This repo has a
         standing rule against inferring contradiction from recency; provenance
         deserves the same."""
-        repo.add_fact(_OP, "learned first", asserted_by="user", origin="learned")
-        repo.add_fact(_OP, "card second", asserted_by="card", origin="card")
+        repo.add_fact(_OP, "learned first", asserted_by="user", scope="shared", origin="learned")
+        repo.add_fact(_OP, "card second", asserted_by="card", scope="shared", origin="card")
         by_text = {r["text"]: r["origin"] for r in repo.facts_by_origin(_OP)}
         assert by_text["card second"] == "card"
 
