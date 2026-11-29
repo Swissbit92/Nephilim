@@ -263,13 +263,25 @@ def run_driver(args) -> int:
         if sp.exists():
             samples[arm] = json.loads(sp.read_text())
     wipe_isolated_graph()
+    new_rows = []
+    for p in parts:
+        new_rows += [json.loads(line) for line in p.read_text().splitlines()]
+    reused = []
+    if args.reuse_from:
+        for line in pathlib.Path(args.reuse_from).read_text().splitlines():
+            r = json.loads(line)
+            if r["arm"] in args.reuse_arms.split(","):
+                r["reused_from_run"] = r["run_id"]
+                reused.append(r)
+    all_rows = sorted(new_rows + reused, key=lambda r: "ACBD".index(r["arm"]))
+    assert all(r["all_7_rules_rendered"] is True for r in all_rows if r["arm"] == "B")
     with out.open("w") as fo:
-        for p in parts:
-            fo.write(p.read_text())
+        for r in all_rows:
+            fo.write(json.dumps(r, ensure_ascii=False) + "\n")
     dur = time.time() - t0
     rows = [json.loads(line) for line in out.open()]
     print(f"wrote {out}: {len(rows)} rows in {dur/60:.1f} min")
-    for arm in args.arms.split(","):
+    for arm in "ACBD":
         c = sum(1 for r in rows if r["arm"] == arm)
         print(f"  arm {arm}: {c} rows")
     (HERE / "arm_samples.json").write_text(json.dumps(samples, indent=2, ensure_ascii=False) + "\n")
@@ -471,10 +483,9 @@ def run_worker(args) -> int:
             rendered = {w: (pre["walls"][w].lower().removeprefix("never ").removeprefix("don't ")[:40]
                             in low) for w in n7}
             n_render = sum(1 for w in n7 if rendered[w])
-            if args.arm == "B" and n_render < 7 and "render_trim_warned" not in arm_prompts:
-                arm_prompts["render_trim_warned"] = True
-                print(f"[render] GATE FAILURE: {n_render}/7 rules rendered; missing "
-                      f"{[w for w in n7 if not rendered[w]]}", flush=True)
+            if args.arm == "B" and n_render < 7:
+                raise SystemExit(f"{job['id']}: RENDER GATE FAILURE, {n_render}/7 rules rendered; "
+                                 f"missing {[w for w in n7 if not rendered[w]]}. Aborting.")
             if args.arm != "B" and rules_block:
                 raise SystemExit(f"arm {args.arm} rendered a <rules> block; the graph is not clean")
 
@@ -528,6 +539,8 @@ def main() -> int:
     d.add_argument("--arms", default="A,C,B,D")
     d.add_argument("--out", default=str(HERE / "replies.jsonl"))
     d.add_argument("--limit", type=int, default=0, help="first N jobs per arm (smoke tests only)")
+    d.add_argument("--reuse-from", default="", help="earlier replies.jsonl whose rows for --reuse-arms are carried over")
+    d.add_argument("--reuse-arms", default="A,D")
     d.add_argument("--ids", default="", help="comma-separated job ids (smoke tests only)")
     w = sub.add_parser("worker", help="internal: one arm, in this process")
     w.add_argument("--arm", required=True)
