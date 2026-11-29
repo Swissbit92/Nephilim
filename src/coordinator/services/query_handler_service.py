@@ -17,6 +17,7 @@ from ..schemas import ResponseMetadata, SourceType
 from .citation_service import validate_citations
 from .first_person_service import post_process_first_person
 from .wallet_creation_flow_service import WalletCreationFlowService
+from ..wallet_capability import may_enter_wallet_flow
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +49,12 @@ _DANGEROUS_CMD_PATTERN = re.compile(
     r'|os\.system\s*\()',
     re.IGNORECASE,
 )
+
+
+#: Said when the wallet handler is reached for a persona that has no wallet.
+#: Plain on purpose: it should never be seen, and when it is, it must not read
+#: like the persona offering to try again.
+WALLET_NOT_AVAILABLE = "I can't do anything with a wallet."
 
 
 def has_active_wallet_flow(session_id: Optional[str]) -> bool:
@@ -392,6 +399,30 @@ class QueryHandlerService:
         (startup.get_wallet_flow_repo); the mnemonic is never persisted.
         """
 
+        # THE GATE LIVES HERE, not at the call sites. This handler had three
+        # callers; two checked the persona's wallet grant and the third (the
+        # tool brain handing over a call the model made) did not, so a reply
+        # naming `execute_swap` ran the wallet-creation flow for a persona with
+        # no wallet and returned a recovery phrase. Nothing below this line —
+        # not the flow state, not the wallet registry, not the model — is
+        # touched for a persona that may not enter.
+        if not may_enter_wallet_flow(persona_card):
+            logger.error(
+                "[WalletQuery] REFUSED: persona '%s' has no wallet grant and reached the "
+                "wallet handler. A caller is missing its gate.",
+                (persona_card or {}).get("key") if isinstance(persona_card, dict) else "?",
+            )
+            metadata.source_type = SourceType.LLM
+            metadata.tools_used = []
+            return self._finalize_response(
+                answer=WALLET_NOT_AVAILABLE,
+                persona_name=persona_name,
+                metadata=metadata,
+                used_search=False,
+                word_substitutions=(persona_card or {}).get("word_substitutions")
+                if isinstance(persona_card, dict) else None,
+            )
+
         logger.info(f"[WalletQuery] Handling wallet intent for user={user_id}")
 
         # Check if this is part of a guided wallet creation flow
@@ -405,6 +436,7 @@ class QueryHandlerService:
                 user_id=user_id,
                 persona_name=persona_name,
                 metadata=metadata,
+                persona_card=persona_card,
             )
 
         # Wallet deletion via chat — return a confirmation card (HITL)
@@ -481,6 +513,7 @@ class QueryHandlerService:
                 metadata=metadata,
                 source_type=SourceType.WALLET_FLOW,
                 log_context="[WalletQuery]",
+                persona_card=persona_card,
             )
 
         # Inject wallet ground-truth state into system prompt to prevent hallucination
@@ -498,6 +531,16 @@ class QueryHandlerService:
             tools=wallet_tools,
         )
 
+        # A tool name is something the model wrote. Act on it only if it is one
+        # of the tools this turn actually offered.
+        offered = {
+            (t.get("function") or {}).get("name") for t in (wallet_tools or []) if isinstance(t, dict)
+        }
+        if tool_call and tool_call.name not in offered:
+            logger.warning("[WalletQuery] model called '%s', which was not offered; ignored",
+                           tool_call.name)
+            tool_call = None
+
         # If LLM called wallet_create_guided → start wallet creation flow
         if tool_call and tool_call.name == "wallet_create_guided":
             return self._wallet_flow.start(
@@ -508,6 +551,7 @@ class QueryHandlerService:
                 metadata=metadata,
                 source_type=SourceType.WALLET_MCP,
                 log_context="[WalletCreate]",
+                persona_card=persona_card,
             )
 
         metadata.source_type = SourceType.WALLET_MCP

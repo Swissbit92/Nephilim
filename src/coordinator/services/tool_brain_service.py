@@ -36,6 +36,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
+from ..wallet_capability import may_enter_wallet_flow
+
 logger = logging.getLogger(__name__)
 
 # Spurious synthesis-refusal detector. The daily driver is abliterated, but
@@ -348,10 +350,23 @@ class ToolBrainService:
                                   "requires_hitl": res.requires_hitl,
                                   "blocked": res.blocked_category})
 
-                    if res.requires_hitl:
+                    # A tool NAME is something the model wrote. It is not a
+                    # grant. Only a persona that may enter the wallet flow can be
+                    # handed to it, whatever the interceptor's flags say: checked
+                    # here as well as there, because this branch is the one that
+                    # used to turn a blocked call into a wallet hand-off.
+                    wallet_ok = may_enter_wallet_flow(persona_card)
+                    if res.requires_hitl and wallet_ok:
                         # Write op (wallet swap/creation) -> propose/confirm flow.
                         return ToolBrainResult(status=ST_HITL, hitl_tool=name,
                                                hitl_args=args, tool_trace=trace)
+                    if res.requires_hitl and not wallet_ok:
+                        logger.warning(
+                            "[ToolBrain] %s called '%s' without the wallet grant; refused",
+                            persona_key, name)
+                        messages.append({"role": "tool",
+                                         "content": f"[tool '{name}' not permitted]"})
+                        continue
                     if not res.allowed:
                         messages.append({"role": "tool",
                                          "content": f"[tool '{name}' not permitted: {res.reason}]"})
@@ -379,6 +394,13 @@ class ToolBrainService:
                     spec = registry.get(name)
                     toolset = spec.toolset if spec else ""
                     if toolset == "wallet":
+                        if not wallet_ok:
+                            logger.warning(
+                                "[ToolBrain] %s called wallet tool '%s' without the "
+                                "wallet grant; refused", persona_key, name)
+                            messages.append({"role": "tool",
+                                             "content": f"[tool '{name}' not permitted]"})
+                            continue
                         # Wallet reads/ops stay on the existing handler.
                         return ToolBrainResult(status=ST_DELEGATE_WALLET, tool_trace=trace)
 

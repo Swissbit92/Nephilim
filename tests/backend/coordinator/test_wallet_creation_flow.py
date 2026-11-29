@@ -55,6 +55,12 @@ def repos():
         yield {"flow": flow, "wallet": wallet, "registry": registry, "summary": summary}
 
 
+#: The flow is the wallet persona's. Every entry to it now asks for the grant,
+#: so these tests drive it as a persona that holds one. That a persona WITHOUT it
+#: is refused at each step is asserted in test_wallet_entry_gate.py.
+WALLET_PERSONA = {"key": "nephilim_eeva", "mcp_access": ["brave_search", "solana_wallet"]}
+
+
 def _run(svc, message, flow_state):
     # Drives the extracted WalletCreationFlowService (same behavior the
     # QueryHandlerService method had before the refactor).
@@ -65,6 +71,7 @@ def _run(svc, message, flow_state):
         user_id="u1",
         persona_name="E.E.V.A.",
         metadata=ResponseMetadata(),
+        persona_card=WALLET_PERSONA,
     )
 
 

@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import logging
+import re
 import uuid
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse
 
 from .. import startup  # module ref for call-time getter resolution; cycle-free.
 from ..config import get_settings
@@ -386,6 +388,49 @@ def create_fixture_media(session_id: str):
         "metadata": metadata.model_dump(),
         "rewritten": False,
     }
+
+
+#: A stored image id is ``uuid4().hex`` — exactly what ``store_png`` mints.
+#: ``fullmatch``, not ``match``: ``$`` matches before a trailing newline.
+_MEDIA_ID_RE = re.compile(r"[0-9a-f]{32}")
+
+
+@router.get("/sessions/{session_id}/media/{media_id}")
+def get_session_media(session_id: str, media_id: str):
+    """Serve one stored image by id, for a client that cannot read this disk.
+
+    ``MediaItem.path`` is an absolute local path, which only a client on this
+    host can open. A client on another machine (the desktop companion, through
+    the companion surface) gets ``media_id`` and the session id from the same
+    chat-shaped response and fetches the bytes here.
+
+    The client supplies an ID, never a path. The file is located from the
+    session's own media directory, the id must be 32 lowercase hex characters,
+    and the resolved file must sit directly inside that session's ``img``
+    directory — so a symlink planted at a legal name cannot point elsewhere.
+    Every refusal is the same 404: a caller learns nothing about which part
+    was wrong.
+    """
+    not_found = HTTPException(status_code=404, detail="Not found.")
+    if not get_settings().media.enabled:
+        raise not_found
+    if not _MEDIA_ID_RE.fullmatch(media_id):
+        raise not_found
+    media_dir = startup.get_media_repo().get_media_dir(session_id)
+    if not media_dir:
+        raise not_found
+    try:
+        img_dir = media_storage.session_dir(media_dir, "img")
+        resolved = (img_dir / f"{media_id}.png").resolve(strict=True)
+    except (MediaStorageError, OSError):
+        raise not_found from None
+    if resolved.parent != img_dir or not resolved.is_file():
+        raise not_found
+    return FileResponse(
+        resolved,
+        media_type="image/png",
+        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
+    )
 
 
 @router.get("/sessions/{session_id}/export")

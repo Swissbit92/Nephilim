@@ -154,7 +154,7 @@ class TestPersonaToolkit:
     ]
 
     def test_toolkit_for_web_wallet_persona(self):
-        with patch("src.coordinator.routes.personas._load_all_cards_cached",
+        with patch("src.coordinator.persona_loader._load_all_cards_cached",
                    return_value=self._CARDS):
             resp = client.get("/personas/nephilim_eeva/toolkit")
         assert resp.status_code == 200
@@ -168,7 +168,7 @@ class TestPersonaToolkit:
         assert "wallet" in body["tools"]
 
     def test_toolkit_empty_for_no_tools_persona(self):
-        with patch("src.coordinator.routes.personas._load_all_cards_cached",
+        with patch("src.coordinator.persona_loader._load_all_cards_cached",
                    return_value=self._CARDS):
             resp = client.get("/personas/nephilim_nyx/toolkit")
         assert resp.status_code == 200
@@ -177,13 +177,13 @@ class TestPersonaToolkit:
         assert body["tools"] == {}
 
     def test_toolkit_case_insensitive(self):
-        with patch("src.coordinator.routes.personas._load_all_cards_cached",
+        with patch("src.coordinator.persona_loader._load_all_cards_cached",
                    return_value=self._CARDS):
             resp = client.get("/personas/NEPHILIM_EEVA/toolkit")
         assert resp.status_code == 200
 
     def test_unknown_persona_404(self):
-        with patch("src.coordinator.routes.personas._load_all_cards_cached",
+        with patch("src.coordinator.persona_loader._load_all_cards_cached",
                    return_value=self._CARDS):
             resp = client.get("/personas/does_not_exist/toolkit")
         assert resp.status_code == 404

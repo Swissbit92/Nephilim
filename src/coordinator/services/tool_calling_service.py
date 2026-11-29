@@ -313,6 +313,19 @@ class ToolCallingService:
             # Tool call detected
             logger.info(f"Tool call detected: {tool_call.name}({list(tool_call.arguments.keys())})")
 
+            # A tool name is text the model wrote. It is acted on only when it is
+            # one of the tools THIS call offered: models do emit calls for tools
+            # they were never given, and "the name matched a branch below" must
+            # not be what decides whether one runs.
+            offered = {
+                (t.get("function") or {}).get("name") for t in tools if isinstance(t, dict)
+            }
+            if tool_call.name not in offered:
+                logger.warning(f"Tool '{tool_call.name}' was not offered this turn; refused")
+                conversation_history.append(
+                    f"Tool '{tool_call.name}' is not available. Please answer directly.")
+                continue
+
             if tool_call.name == "brave_web_search":
                 # Execute web search
                 if not self.search_executor:

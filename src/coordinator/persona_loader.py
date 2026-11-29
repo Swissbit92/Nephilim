@@ -63,19 +63,90 @@ def _load_all_cards_cached() -> list[dict]:
     return cards
 
 
+def _name_variants(value: object) -> set[str]:
+    if not isinstance(value, str) or not value.strip():
+        return set()
+    return {value.strip(), value.strip().lower()}
+
+
+def _name_index() -> tuple[dict[str, dict], dict[str, str]]:
+    """Every name a persona answers to, and every name that is refused.
+
+    Returns ``(index, refused)``: ``index`` maps a name to its card, ``refused``
+    maps a name to the reason it resolves to nothing.
+
+    THE ONE RESOLVER. The chat route and the toolkit route used to read the
+    cards differently: chat took the last card to claim a name (key, display
+    name or label, cased or lowercased), while the toolkit route took the first
+    card whose KEY matched. Two files with one key, or a card whose display name
+    was another card's key, therefore made the toolkit route describe one card
+    while chat ran as another — and the toolkit route is what a remote surface
+    asks whether a persona is safe. Both now come through here.
+
+    Rules, in this order:
+
+    * A KEY belongs to exactly one card. Two cards with the same key (compared
+      case-insensitively) make that key refused for both. Nothing is guessed.
+    * A key beats an alias. A display name or label that equals another card's
+      key does not take the name over; the alias is dropped.
+    * An alias claimed by two different cards is refused.
+    """
+    cards = _load_all_cards_cached()
+    key_owner: dict[str, int] = {}
+    refused: dict[str, str] = {}
+    for i, card in enumerate(cards):
+        for name in _name_variants(card.get("key")):
+            if name in key_owner and key_owner[name] != i:
+                refused[name] = (
+                    f"key {name!r} is declared by more than one persona card "
+                    f"({cards[key_owner[name]].get('key')!r} and {card.get('key')!r})"
+                )
+            else:
+                key_owner[name] = i
+
+    alias_owner: dict[str, int] = {}
+    for i, card in enumerate(cards):
+        for field in ("coordinator_label", "display_name"):
+            for name in _name_variants(card.get(field)):
+                if name in key_owner:
+                    if key_owner[name] != i:
+                        logger.error(
+                            "[Persona] %s %r of persona %r is another persona's key; "
+                            "the key keeps the name", field, name, card.get("key"))
+                    continue
+                if name in alias_owner and alias_owner[name] != i:
+                    refused[name] = (
+                        f"name {name!r} is claimed by more than one persona card "
+                        f"({cards[alias_owner[name]].get('key')!r} and {card.get('key')!r})"
+                    )
+                else:
+                    alias_owner[name] = i
+
+    index = {
+        name: cards[i]
+        for owners in (alias_owner, key_owner)   # keys written last: a key always wins
+        for name, i in owners.items()
+        if name not in refused
+    }
+    return index, refused
+
+
 def _cards_by_all_names() -> dict[str, dict]:
-    """Build index mapping all persona name variants to their cards."""
-    idx: dict[str, dict] = {}
-    for c in _load_all_cards_cached():
-        cand = set()
-        for field in ("coordinator_label", "display_name", "key"):
-            v = c.get(field)
-            if isinstance(v, str) and v.strip():
-                cand.add(v.strip())
-                cand.add(v.strip().lower())
-        for k in cand:
-            idx[k] = c
-    return idx
+    """Build index mapping all persona name variants to their cards.
+
+    Names that are ambiguous (see ``_name_index``) are absent.
+    """
+    return _name_index()[0]
+
+
+def _lookup(selector: str) -> tuple[dict | None, bool]:
+    """``(card, refused)`` for a selector. ``refused`` means the name is ambiguous."""
+    index, refused = _name_index()
+    for name in (selector, selector.lower()):
+        if name in refused:
+            logger.error("[Persona] %r resolves to nothing: %s", selector, refused[name])
+            return None, True
+    return index.get(selector) or index.get(selector.lower()), False
 
 
 def resolve_persona_to_card(selector: str | None) -> dict | None:
@@ -85,15 +156,19 @@ def resolve_persona_to_card(selector: str | None) -> dict | None:
         selector: Persona key/name, or None for default
 
     Returns:
-        Persona card dict, or None if no personas exist
+        Persona card dict, or None if no personas exist — or if the selector is
+        AMBIGUOUS. An ambiguous name does not fall back to the first card the
+        way an unknown one does: answering as some persona nobody selected is
+        the worse outcome when the two candidates may hold different tools.
     """
     cards = _load_all_cards_cached()
     if not cards:
         return None
     if not selector:
         return cards[0]
-    idx = _cards_by_all_names()
-    hit = idx.get(selector) or idx.get(selector.lower())
+    hit, refused = _lookup(selector)
+    if refused:
+        return None
     return hit or cards[0]
 
 
@@ -114,8 +189,7 @@ def resolve_persona_strict(selector: str | None) -> dict | None:
     """
     if not selector:
         return None
-    idx = _cards_by_all_names()
-    return idx.get(selector) or idx.get(selector.lower())
+    return _lookup(selector)[0]
 
 
 def progression_participant(card: dict | None) -> bool:

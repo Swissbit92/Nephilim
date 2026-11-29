@@ -5,6 +5,39 @@ All notable changes to the NEPHILIM project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Companion surface (`src/companion_surface/`): an authenticated proxy on `127.0.0.1:8100` that a
+  desktop client on another machine can use to reach the coordinator. It forwards an allowlist of
+  session, chat, greet, persona, media, emotional-state and notification routes and refuses
+  everything else, including `/wallet`, `/docs` and `/openapi.json`. Built, not published.
+  See [the operator guide](docs/setup/COMPANION_SURFACE.md).
+- Per-device tokens for the surface: `scripts/companion_devices.py create|list|revoke`. Only a
+  SHA-256 of each token is stored, and a revocation applies on the next request.
+- A device is paired for named personas (`--personas`, default `gwen`) and reaches a persona only
+  if that persona is not wallet-capable. E.E.V.A. is not reachable through the surface.
+- `src/coordinator/wallet_capability.py`: one definition of a wallet-capable persona. The chat
+  route, intent classifier and prompt builder call its gate, and `GET /personas/{key}/toolkit`
+  reports `wallet_capable` and `wallet_sources`.
+- The surface forwards only the body fields each route needs, and limits each device to 120
+  requests a minute and 6 image jobs an hour.
+- `GET /sessions/{id}/media/{media_id}` serves one stored image by id, for a client that cannot
+  read the Mini's disk. It returns 404 while `MEDIA_ENABLED` is off.
+- Invariant: the surface forwards no wallet route and listens on loopback only
+  (`scripts/checks/companion_surface_stays_narrow.py`).
+
+### Fixed
+
+- A model reply naming a wallet tool no longer reaches the wallet handler for a persona without
+  the wallet grant. The tool brain's hand-off was the one ungated caller of three; on the gwen
+  card it could start the guided wallet-creation flow. The gate now sits inside the handler and
+  inside the flow, and a recovery phrase is removed from any reply by a persona without the grant.
+- A tool call the model writes is acted on only if that turn offered the tool.
+- Chat and `GET /personas/{key}/toolkit` resolve a persona name through one resolver. A key beats
+  another card's display name, and a key or name claimed by two cards resolves to neither.
+
 ## [0.12.0] - 2026-11-01
 
 ### Added

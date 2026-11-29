@@ -19,6 +19,7 @@ from ..llm_client import create_llm_client, log_context_stats, estimate_tokens
 from ..prompt_builder import build_constraint_reminder, build_graph_rules_block
 from ..rule_compliance import check_reply, reinforcement_for
 from ..wall_detectors import observe
+from ..wallet_capability import may_enter_wallet_flow, redact_recovery_phrases_in
 from ..persona_memory import (
     build_system_prompt,
     build_greeting_user_prompt,
@@ -901,7 +902,17 @@ def _try_tool_brain(
                 policy=policy,
             )
 
-        if result.status in (ST_HITL, ST_DELEGATE_WALLET):
+        if result.status in (ST_HITL, ST_DELEGATE_WALLET) and not may_enter_wallet_flow(card):
+            # The model named a wallet tool on a persona that has no wallet. That
+            # is the model's text, not a grant: this lane has nothing to say, and
+            # the turn falls through to the ordinary one. This call site was the
+            # one of three into the wallet handler that had no gate at all.
+            logger.warning(
+                "[ToolBrain] %s: wallet hand-off (%s) refused, persona has no wallet grant",
+                card.get("key"), result.status)
+            return None
+
+        if result.status in (ST_HITL, ST_DELEGATE_WALLET) and may_enter_wallet_flow(card):
             # Wallet stays entirely on the existing propose->confirm / read flow.
             handler = QueryHandlerService(brave_client=deps.get("brave_client"))
             return handler.handle_wallet_query(
@@ -1053,7 +1064,31 @@ def chat(body: ChatBody):
     # uses — POST /sessions/{id}/chat — still answering "Something went wrong
     # on my end". Fixing one call site of a condition that has six is this
     # repo's own recorded failure, and I repeated it.
-    return _chat_inner(body)
+    return _no_recovery_phrase_for_a_persona_without_a_wallet(body, _chat_inner(body))
+
+
+def _no_recovery_phrase_for_a_persona_without_a_wallet(body: ChatBody, response):
+    """Last line: a recovery phrase never leaves through a persona that has no wallet.
+
+    Every entry into the wallet flow is gated, so this should never find
+    anything. It exists because "every entry is gated" was believed once before
+    and one entry was not; what was lost that time was a recovery phrase, in a
+    reply. Runs on the one function every chat path returns through (stateless,
+    session, regenerate, continue, narrate), and before the reply is stored.
+    """
+    try:
+        card = get_persona_card(body.persona)
+    except Exception:  # noqa: BLE001 - an unresolvable persona has no wallet
+        card = None
+    if may_enter_wallet_flow(card):
+        return response
+    cleaned, found = redact_recovery_phrases_in(response)
+    if found:
+        logger.error(
+            "[Chat] REDACTED %d recovery phrase(s) from a reply by '%s', which has no wallet "
+            "grant. A wallet path ran for the wrong persona.", found,
+            (card or {}).get("key") if isinstance(card, dict) else body.persona)
+    return cleaned
 
 
 def busy_drawing_body(persona_key: str = "") -> dict:
@@ -1138,7 +1173,7 @@ def _chat_inner(body: ChatBody):
     # Inject wallet ground-truth state for wallet-capable personas (anti-hallucination).
     # This must happen HERE (not in handle_session_chat) because this function
     # rebuilds the system prompt — any injection upstream gets discarded.
-    if "solana_wallet" in (mcp_access or []):
+    if may_enter_wallet_flow(card):
         wallet_state = QueryHandlerService._build_wallet_state_context("default_user")
         if wallet_state:
             system = f"{system}\n{wallet_state}"
@@ -1213,7 +1248,7 @@ def _chat_inner(body: ChatBody):
     from ..services.query_handler_service import has_active_wallet_flow
     # session_id is set by handle_session_chat for session-based flows
     _active_flow_session = body.session_id
-    if has_active_wallet_flow(_active_flow_session) and "solana_wallet" in (mcp_access or []):
+    if has_active_wallet_flow(_active_flow_session) and may_enter_wallet_flow(card):
         handler = QueryHandlerService(
             brave_client=deps.get("brave_client"),
         )
@@ -1242,6 +1277,12 @@ def _chat_inner(body: ChatBody):
         last_assistant_message=last_assistant_msg,
     )
     intent = _intent_decision.intent
+    if intent == QueryIntent.NEEDS_WALLET and not may_enter_wallet_flow(card):
+        # The classifier is gated on the same grant, so this cannot happen today.
+        # It is here so that a classifier change cannot make it happen quietly.
+        logger.error("[Intent] wallet intent for %s, which has no wallet grant; "
+                     "treated as ordinary chat", persona_key)
+        intent = QueryIntent.NEEDS_NEITHER
     # R10: Log prompt version hash for regression correlation
     logger.info(
         f"[Chat] Request received: persona={persona_key}, prompt_v={prompt_version}, "
@@ -1291,7 +1332,7 @@ def _chat_inner(body: ChatBody):
                 metadata=metadata, log_context=f"[Rules] {persona_key} tool-brain:")
 
     # Route wallet intent before MongoDB/Brave checks
-    if intent == QueryIntent.NEEDS_WALLET:
+    if intent == QueryIntent.NEEDS_WALLET and may_enter_wallet_flow(card):
         handler = QueryHandlerService(
             brave_client=deps.get("brave_client"),
         )

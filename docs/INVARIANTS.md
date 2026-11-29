@@ -370,3 +370,54 @@ detected purely by accident through unrelated `MATCH`/`REMOVE` references in the
 `neo4j_rule_repository`'s module docstring contains `(:Rule)-[:LEARNED_FROM]->(:Message)`
 as a shape a future write path will take. A regex sweep reports those two as live schema.
 Planned is not built.
+
+## The companion surface forwards no wallet route and listens on loopback only
+
+Status: active
+Statement: `src/companion_surface/` refuses every route of the coordinator's wallet router and the API description (`/docs`, `/redoc`, `/openapi.json`) for every method, binds `127.0.0.1` only with `proxy_headers=False`, imports nothing from `coordinator`, pairs a device by default only for personas whose card declares its tools and is not wallet-capable by any field, and forwards no body field the coordinator keeps for its own calls. No card's `toolsets` and `mcp_access` disagree about the wallet. Every call into the wallet handler is inside an `if` that asks `wallet_capability.may_enter_wallet_flow`, the handler and the creation flow's entries ask it themselves first, and no two persona cards answer to one name.
+Falsifiable: WHEN a wallet route or an API-description path is allowed by `allowlist.is_allowed`, with or without a catch-all rule added to `RULES`, or `BIND_HOST` is not `127.0.0.1`, or uvicorn is not started with `proxy_headers=False`, or a surface module imports the coordinator, or a persona in `DEFAULT_PERSONAS` has `wallet` or `solana_wallet` in `toolsets` or `mcp_access` or leaves its tools to the rarity fallback, or any card grants the wallet in one of those fields and not the other, or `routes/chat.py`, `tools/intent_classifier.py` or `prompt_builder.py` compares against `solana_wallet` inline, or a `handle_wallet_query(...)` call anywhere in `src/coordinator` is not in the body of an `if` whose test calls `may_enter_wallet_flow`, or the handler, `start`, `advance` or `_step_password` does not ask the gate as its first statement, or two cards share a key, or a card's display name or label is another card's key or name, or the surface no longer reads `wallet_capable`, or a rule's `fields` names `extra_system_context`, `session_id`, `source_type`, `latency_ms` or a multi-message field, THE CHECK SHALL exit 1 and name it. WHEN it finds fewer than 8 wallet routes to test IT SHALL exit 2.
+Check: scripts/checks/companion_surface_stays_narrow.py
+
+The surface is the one listener meant to be published to another machine. The coordinator
+behind it is built for loopback, normally runs with `AUTH_REQUIRED=false`, and serves
+`POST /wallet/confirm/{proposal_id}` and `POST /wallet/strategy/approve`. What the surface
+refuses is therefore the whole boundary.
+
+Default deny already keeps those routes out. The deny list is checked first anyway, and the
+check tests it with a catch-all rule added, because the realistic way this breaks is a later
+edit that widens a rule for an unrelated reason. Watched failing on 2026-11-29 with `/wallet`
+removed from the deny list and with `BIND_HOST` set to `0.0.0.0`.
+
+Refusing the wallet ROUTES was not the whole boundary, and the first version of this entry
+said so only as a limit. A review showed that chat with a wallet-capable persona does what the
+refused `POST /wallet/create` does: the guided creation flow runs in chat and returns the
+recovery phrase. So a persona is reachable only when the device is paired for it AND the
+coordinator's tool registry says it holds no wallet tools. The second condition is asked at
+run time and cannot be granted in the device file.
+
+That second condition was then wrong in the same way, one level down. The surface asked the
+registry, where an explicit `toolsets` list overrides `mcp_access`; the chat route opened the
+wallet flow on `mcp_access` alone. A card with `solana_wallet` in `mcp_access` and a clean
+`toolsets` list passed the surface, passed this check and returned a recovery phrase. Two
+readings of one card is the defect, so there is now one: `wallet_capability.py` holds the chat
+route's gate and the union of every source, the route calls the first, and the surface is told
+the second. Watched failing on 2026-11-29 with `solana_wallet` added to gwen's `mcp_access`.
+
+And then a third time, in the one place neither of those looked. The wallet handler had three
+callers. Two asked for the grant; the third was the tool brain handing over a call the MODEL
+had written, and it asked nothing. A reply naming `execute_swap` on the shipped gwen card ran
+the creation flow and returned a recovery phrase in three turns, with no card edit and no
+surface involved. The trigger was text, so no reading of the card could have seen it. The gate
+is now inside the handler and inside the flow, where a caller cannot forget it, and the call
+sites are checked by call. Reproduced against the previous commit before it was fixed.
+
+The same review found the toolkit route and chat resolving one persona name to two different
+cards. One resolver now serves both.
+
+Three limits of the check. It reads the wallet routes from `routes/wallet.py` with `ast`, so
+a wallet route registered in another file is invisible to it; the pytest suite enumerates the
+live router to cover that side. It reads the default personas' cards statically, mirroring the
+registry's precedence without importing it; the run-time answer is the registry's own, and
+`test_the_surfaces_reading_matches_the_real_registry` holds the two together. And it cannot
+see a persona added to a device with `--personas`: that case is covered only at run time.
+See [the operator guide](setup/COMPANION_SURFACE.md#which-personas-a-device-can-reach).
