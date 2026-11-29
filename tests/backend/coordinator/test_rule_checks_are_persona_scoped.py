@@ -76,9 +76,24 @@ def test_the_production_builder_scopes_both_channels():
     assert md.rule_violations == ["dont[13]:adopted"] and md.wall_observations
 
 
-def test_owners_are_exactly_the_personas_with_seeded_rule_tiers():
+def test_owners_are_gwens_and_each_has_a_rule_tier_overlay():
+    """RULE_OWNERS is "personas that own Gwen's wall detectors and the address wall".
+
+    It used to be pinned EQUAL to the set of `_rule_tiers/*.yaml` stems, which made it
+    mean "personas with seeded rules". That identity broke the day a second persona got
+    rules: `nephilim_eeva.yaml` seeds money walls (H1-H5) that no detector in
+    wall_detectors.py knows how to check, so adding her to RULE_OWNERS would run Gwen's
+    address and skin-tone detectors on Eeva's replies and report "clean" for walls nothing
+    measures. The two sets are therefore different things, and the pin says so: owners are
+    exactly Gwen's two cards, and every owner must still HAVE an overlay (a detector for a
+    rule nobody classified is the drift this test existed to catch). The reverse does not
+    hold. Eeva has an overlay and is deliberately NOT an owner; her detectors need a
+    recall audit first.
+    """
     tiers = {p.stem for p in (PERSONAS / "_rule_tiers").glob("*.yaml")}
-    assert wd.RULE_OWNERS == tiers
+    assert wd.RULE_OWNERS == {"gwen", "gwen_dev"}
+    assert wd.RULE_OWNERS <= tiers
+    assert "nephilim_eeva" in tiers and "nephilim_eeva" not in wd.RULE_OWNERS
 
 
 def _cards():
