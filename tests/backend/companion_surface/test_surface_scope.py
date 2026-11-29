@@ -364,7 +364,7 @@ def real_coordinator(monkeypatch, store, tmp_path):
     from src.coordinator.server import app as coordinator
 
     cards = [*R1_CARDS.values(), R1_CONTROL]
-    monkeypatch.setattr("src.coordinator.routes.personas._load_all_cards_cached", lambda: cards)
+    monkeypatch.setattr("src.coordinator.persona_loader._load_all_cards_cached", lambda: cards)
     bridge = _RealToolkitFakeRest(coordinator)
     config = SurfaceConfig(token_file=tmp_path / "devices.json", upstream="http://127.0.0.1:18000")
     app = create_app(config, store=store, transport=httpx.MockTransport(bridge))

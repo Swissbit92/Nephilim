@@ -80,8 +80,30 @@ def test_cards_whose_fields_disagree_about_the_wallet_are_reported(check, tmp_pa
     assert any("'other_way'" in p and "toolsets but not mcp_access" in p for p in problems)
 
 
+def test_duplicate_keys_and_colliding_names_are_reported(check, tmp_path):
+    persona_dir = _cards(
+        tmp_path,
+        {"key": "gwen", "display_name": "Gwen"},
+        {"key": "zeta", "display_name": "gwen"},                    # a name that is another key
+        {"key": "Nova", "display_name": "The Muse"},
+        {"key": "orbit", "coordinator_label": "the muse"},          # two cards, one name
+    )
+    (tmp_path / "gwen_copy.json").write_text(json.dumps({"key": "GWEN"}))   # the key again
+    problems = check.name_collisions(persona_dir)
+    assert any("key 'gwen' is declared by both" in p for p in problems), problems
+    assert any("display_name 'gwen' of zeta.json is the key of" in p for p in problems), problems
+    assert any("'the muse' is used by both" in p for p in problems), problems
+    assert len(problems) == 3
+
+
+def test_a_card_answering_to_its_own_key_is_not_a_collision(check, tmp_path):
+    persona_dir = _cards(tmp_path, {"key": "gwen", "display_name": "Gwen", "coordinator_label": "gwen"})
+    assert check.name_collisions(persona_dir) == []
+
+
 def test_the_shipped_tree_passes_every_clause(check):
     assert check.wallet_problems(check.default_personas()) == []
     assert check.card_disagreements() == []
     assert check.gate_problems() == []
+    assert check.name_collisions() == []
     assert check.main() == 0

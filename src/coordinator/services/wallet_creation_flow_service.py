@@ -27,6 +27,7 @@ from .. import startup  # module ref (not `from ..startup import get_X`): resolv
                         # getters at call time so tests patching startup.get_X still
                         # intercept. Cycle-free — startup imports no service at load.
 from ..schemas import ResponseMetadata, SourceType
+from ..wallet_capability import may_enter_wallet_flow
 
 logger = logging.getLogger(__name__)
 
@@ -134,9 +135,35 @@ class WalletCreationFlowService:
 
     # ---- start (dedup of the two former start blocks) ----
 
+    def _refuse(self, persona_card, persona_name, metadata, where: str) -> dict | None:
+        """A refusal for a persona that may not enter the flow, else None.
+
+        Asked at every entry to the state machine (start, advance, and again at
+        the step that generates the recovery phrase) and failing closed: a caller
+        that passes no card is refused. The handler above already checks; this is
+        the same question asked where the phrase is made, so a new caller cannot
+        skip it.
+        """
+        if may_enter_wallet_flow(persona_card):
+            return None
+        key = persona_card.get("key") if isinstance(persona_card, dict) else None
+        logger.error("[WalletCreation] REFUSED at %s: persona '%s' has no wallet grant",
+                     where, key)
+        metadata.source_type = SourceType.LLM
+        metadata.tools_used = []
+        return self._finalize(
+            answer="I can't do anything with a wallet.",
+            persona_name=persona_name,
+            metadata=metadata,
+            used_search=False,
+        )
+
     def start(self, *, session_id, user_id, wallet_name, persona_name, metadata,
-              source_type, log_context) -> dict:
+              source_type, log_context, persona_card=None) -> dict:
         """Begin a guided creation flow (step 1): pre-flight, persist, prompt for name."""
+        refused = self._refuse(persona_card, persona_name, metadata, "start")
+        if refused is not None:
+            return refused
         slots_used, slots_max, blocked = self.preflight(
             user_id, persona_name, metadata, log_context=log_context
         )
@@ -174,7 +201,7 @@ class WalletCreationFlowService:
     # ---- advance (the step machine) ----
 
     def advance(self, *, message: str, flow_state: dict, session_id: str, user_id: str,
-                persona_name: str, metadata: ResponseMetadata) -> dict:
+                persona_name: str, metadata: ResponseMetadata, persona_card=None) -> dict:
         """Handle one turn of the guided flow, dispatching on the persisted step.
 
         Step 1: user provides wallet name.
@@ -182,6 +209,12 @@ class WalletCreationFlowService:
         Step 3: display the 12-word mnemonic — user must confirm they saved it.
         Step 4: user confirms — the (never-persisted) mnemonic is out of scope; show success.
         """
+        # Before the flow state is read, written or reset: a persona without the
+        # grant leaves an in-progress flow exactly as it found it.
+        refused = self._refuse(persona_card, persona_name, metadata, "advance")
+        if refused is not None:
+            return refused
+
         flow_repo = startup.get_wallet_flow_repo()
         try:
             step = WalletFlowStep(flow_state.get("step", 1))
@@ -194,7 +227,8 @@ class WalletCreationFlowService:
             case WalletFlowStep.NAME:
                 return self._step_name(message, state, persona_name, metadata, flow_repo)
             case WalletFlowStep.PASSWORD:
-                return self._step_password(message, state, user_id, persona_name, metadata, flow_repo)
+                return self._step_password(message, state, user_id, persona_name, metadata,
+                                           flow_repo, persona_card=persona_card)
             case WalletFlowStep.CONFIRM:
                 return self._step_confirm(message, state, user_id, persona_name, metadata, flow_repo)
             case _:
@@ -217,7 +251,14 @@ class WalletCreationFlowService:
             used_search=True,
         )
 
-    def _step_password(self, message, state, user_id, persona_name, metadata, flow_repo) -> dict:
+    def _step_password(self, message, state, user_id, persona_name, metadata, flow_repo,
+                       *, persona_card=None) -> dict:
+        # The step that makes the recovery phrase and unlocks the wallet. Asked
+        # again here so that neither can happen for a persona without the grant,
+        # however this method came to be called.
+        refused = self._refuse(persona_card, persona_name, metadata, "the recovery-phrase step")
+        if refused is not None:
+            return refused
         from ..jupiter.wallet_manager import (
             cache_session_key,
             encrypt_private_key,

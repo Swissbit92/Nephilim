@@ -145,10 +145,23 @@ def _calls(path: Path, name: str) -> int:
 
 
 def test_the_chat_pipeline_decides_through_the_shared_gate():
-    """Both gates in the chat route, the classifier's, and the prompt builder's."""
-    assert _calls(SRC / "routes" / "chat.py", "mcp_grants_wallet") == 2
+    """The chat route asks ``may_enter_wallet_flow`` (the gate, applied to the card and
+    failing closed) at every wallet decision; the classifier and the prompt builder call the
+    gate itself. That each wallet-handler call site is BEHIND one of those is asserted, by
+    call, in test_wallet_entry_gate.py."""
+    assert _calls(SRC / "routes" / "chat.py", "may_enter_wallet_flow") >= 6
+    assert _calls(SRC / "routes" / "chat.py", "mcp_grants_wallet") == 0
     assert _calls(SRC / "tools" / "intent_classifier.py", "mcp_grants_wallet") == 1
     assert _calls(SRC / "prompt_builder.py", "mcp_grants_wallet") == 1
+
+
+def test_entering_the_flow_is_the_chat_gate_and_fails_closed():
+    from src.coordinator.wallet_capability import may_enter_wallet_flow
+
+    assert may_enter_wallet_flow({"mcp_access": ["solana_wallet"]}) is True
+    for card in (None, "x", [], {}, {"mcp_access": None}, {"mcp_access": 5},
+                 {"mcp_access": ["brave_search"]}, {"toolsets": ["wallet"]}):
+        assert may_enter_wallet_flow(card) is False, card
 
 
 def test_the_predicate_consults_the_gate_the_chat_route_uses():
@@ -290,7 +303,8 @@ def test_the_guard_sees_what_it_claims_to_see(tmp_path, monkeypatch):
 @pytest.fixture
 def scratch_cards(monkeypatch):
     cards = [*WALLET_BY_ONE_SOURCE.values(), *NO_WALLET.values()]
-    monkeypatch.setattr("src.coordinator.routes.personas._load_all_cards_cached", lambda: cards)
+    # The toolkit route resolves through the same resolver chat uses.
+    monkeypatch.setattr("src.coordinator.persona_loader._load_all_cards_cached", lambda: cards)
     return cards
 
 

@@ -227,7 +227,14 @@ class ToolCallInterceptor:
                     "user-confirmed proposal."
                 ),
                 blast_radius="high",
-                requires_hitl=True,
+                # "Ask the human" is an offer only a wallet persona can make. This
+                # block runs before the grant check on purpose, but it used to say
+                # requires_hitl for EVERY persona — and the tool brain read that
+                # as "hand this to the wallet handler", which walked a persona
+                # with no wallet into the wallet-creation flow on the strength of
+                # one model-written tool name. For a persona without the grant
+                # the call is simply blocked.
+                requires_hitl=_MCP_WALLET in mcp_access,
                 blocked_category=CAT_DIRECT_EXEC,
             )
 

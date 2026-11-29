@@ -28,6 +28,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Invariant: the surface forwards no wallet route and listens on loopback only
   (`scripts/checks/companion_surface_stays_narrow.py`).
 
+### Fixed
+
+- A model reply naming a wallet tool no longer reaches the wallet handler for a persona without
+  the wallet grant. The tool brain's hand-off was the one ungated caller of three; on the gwen
+  card it could start the guided wallet-creation flow. The gate now sits inside the handler and
+  inside the flow, and a recovery phrase is removed from any reply by a persona without the grant.
+- A tool call the model writes is acted on only if that turn offered the tool.
+- Chat and `GET /personas/{key}/toolkit` resolve a persona name through one resolver. A key beats
+  another card's display name, and a key or name claimed by two cards resolves to neither.
+
 ## [0.12.0] - 2026-11-01
 
 ### Added

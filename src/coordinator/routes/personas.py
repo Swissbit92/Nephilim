@@ -11,6 +11,7 @@ from ..persona_memory import (
     get_or_build_cv_summary,
     _load_all_cards_cached
 )
+from ..persona_loader import resolve_persona_strict
 from ..startup import cleanup_orphaned_sessions
 from ..wallet_capability import wallet_sources
 
@@ -18,12 +19,19 @@ router = APIRouter(tags=["personas"])
 
 
 def _find_card(persona_key: str):
-    """Return the persona card whose key matches (case-insensitive), else None."""
-    key = (persona_key or "").strip().lower()
-    for card in _load_all_cards_cached():
-        if str(card.get("key", "")).lower() == key:
-            return card
-    return None
+    """The card ``persona_key`` resolves to, or None.
+
+    The SAME resolver chat uses (``persona_loader``), strict form: same key
+    normalisation, same display-name and label handling, same refusal of an
+    ambiguous name. The only difference from chat is a miss, which is None here
+    (a 404) where chat falls back to the default card.
+
+    It used to match on ``key`` alone and take the first hit. Chat took the last
+    card to claim a name, by key OR display name, so the two could describe
+    different cards for one name — and this route is what a remote surface asks
+    whether a persona is safe.
+    """
+    return resolve_persona_strict((persona_key or "").strip())
 
 
 @router.get("/personas/{persona_key}/toolkit")

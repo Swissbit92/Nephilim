@@ -20,8 +20,14 @@ Exits 1 when any of these holds:
   a card where they differ is one field edit from a persona that holds "no
   wallet tools" and still runs the wallet flow;
 * the chat route, the intent classifier or the prompt builder spells the wallet
-  gate out inline instead of calling ``wallet_capability.mcp_grants_wallet``, or
-  the surface stops reading the coordinator's ``wallet_capable`` answer;
+  gate out inline instead of calling ``wallet_capability``, or the surface stops
+  reading the coordinator's ``wallet_capable`` answer;
+* a call to the wallet handler is not inside an ``if`` that asks
+  ``may_enter_wallet_flow``, or the handler and the creation flow's entries do
+  not ask it themselves before anything else;
+* two persona cards share a key, or a card's display name or label is another
+  card's key or another card's name. Chat and the toolkit route resolve names
+  through one resolver, which refuses such a name; this catches it in review;
 * a rule forwards a body field the coordinator keeps for its own calls.
 
 Exits 2 when it cannot find the wallet routes it is supposed to test: "found
@@ -182,18 +188,80 @@ def card_disagreements(persona_dir: pathlib.Path = PERSONA_DIR) -> list:
     return problems
 
 
+def _calls(tree: ast.AST, name: str) -> int:
+    return sum(
+        1 for n in ast.walk(tree)
+        if isinstance(n, ast.Call) and getattr(n.func, "id", "") == name
+    )
+
+
+def _gated(node: ast.AST, parents: dict) -> bool:
+    """``node`` is in the body of an ``if`` whose test calls the gate, not negated."""
+    child = node
+    while child in parents:
+        parent = parents[child]
+        if isinstance(parent, ast.If) and child in parent.body:
+            negated = {
+                id(x) for u in ast.walk(parent.test)
+                if isinstance(u, ast.UnaryOp) and isinstance(u.op, ast.Not)
+                for x in ast.walk(u.operand)
+            }
+            if any(isinstance(x, ast.Call) and getattr(x.func, "id", "") == "may_enter_wallet_flow"
+                   and id(x) not in negated for x in ast.walk(parent.test)):
+                return True
+        child = parent
+    return False
+
+
+def _method_body(tree: ast.AST, class_name: str, method: str) -> list:
+    for cls in ast.walk(tree):
+        if isinstance(cls, ast.ClassDef) and cls.name == class_name:
+            for fn in cls.body:
+                if isinstance(fn, ast.FunctionDef) and fn.name == method:
+                    body = fn.body
+                    if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
+                        body = body[1:]
+                    return body
+    return []
+
+
+def _first_code_line(source: str, method: str) -> str:
+    """The first statement of ``def <method>(`` in ``source``, past signature, docstring
+    and comments. Text-level on purpose: see the call site."""
+    found = re.search(rf"^    def {re.escape(method)}\(", source, re.M)
+    if not found:
+        return ""
+    lines = source[found.start():].splitlines()
+    i = 0
+    while i < len(lines) and not lines[i].rstrip().endswith(":"):
+        i += 1                                   # multi-line signature
+    i += 1
+    in_doc = False
+    while i < len(lines):
+        line = lines[i].strip()
+        i += 1
+        if in_doc:
+            in_doc = '"""' not in line
+            continue
+        if line.startswith('"""'):
+            in_doc = line.count('"""') == 1
+            continue
+        if not line or line.startswith("#"):
+            continue
+        return line
+    return ""
+
+
 def gate_problems() -> list:
-    """The chat pipeline must decide through the shared gate, and the surface must read it."""
+    """Every way into the wallet asks the shared gate, and the surface reads its answer."""
     problems = []
     coordinator = ROOT / "src" / "coordinator"
-    for rel, expected in (
-        ("routes/chat.py", 2), ("tools/intent_classifier.py", 1), ("prompt_builder.py", 1),
+    for rel, name, expected in (
+        ("routes/chat.py", "may_enter_wallet_flow", 6),
+        ("tools/intent_classifier.py", "mcp_grants_wallet", 1),
+        ("prompt_builder.py", "mcp_grants_wallet", 1),
     ):
         tree = ast.parse((coordinator / rel).read_text(encoding="utf-8"))
-        calls = sum(
-            1 for n in ast.walk(tree)
-            if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "mcp_grants_wallet"
-        )
         inline = sum(
             1 for n in ast.walk(tree)
             if isinstance(n, ast.Compare)
@@ -202,11 +270,96 @@ def gate_problems() -> list:
         )
         if inline:
             problems.append(f"{rel} spells the wallet gate out inline ({inline}x)")
-        if calls < expected:
-            problems.append(f"{rel} calls mcp_grants_wallet {calls}x, expected at least {expected}")
+        if _calls(tree, name) < expected:
+            problems.append(f"{rel} calls {name} {_calls(tree, name)}x, expected at least {expected}")
+
+    # Every call into the wallet handler, anywhere in the coordinator.
+    sites = 0
+    for path in sorted(coordinator.rglob("*.py")):
+        source = path.read_text(encoding="utf-8")
+        try:
+            tree = ast.parse(source)
+        except SyntaxError:
+            # This runs under the system interpreter, which is older than the
+            # code. A file it cannot parse is fine as long as it does not call
+            # the handler; if it does, the call cannot be verified here.
+            if ".handle_wallet_query(" in source:
+                problems.append(
+                    f"{path.relative_to(coordinator)} calls the wallet handler and cannot be "
+                    "parsed by this interpreter, so its gate cannot be verified")
+            continue
+        parents = {c: p for p in ast.walk(tree) for c in ast.iter_child_nodes(p)}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "handle_wallet_query":
+                sites += 1
+                if not _gated(node, parents):
+                    problems.append(
+                        f"{path.relative_to(coordinator)}:{node.lineno} calls the wallet handler "
+                        "outside an `if may_enter_wallet_flow(...)`")
+    if sites < 3:
+        problems.append(f"found {sites} calls into the wallet handler, expected at least 3")
+
+    handler = ast.parse((coordinator / "services" / "query_handler_service.py").read_text(encoding="utf-8"))
+    body = _method_body(handler, "QueryHandlerService", "handle_wallet_query")
+    if not (body and isinstance(body[0], ast.If)
+            and "not may_enter_wallet_flow(persona_card)" in ast.unparse(body[0].test)):
+        problems.append("the wallet handler does not ask the gate before anything else")
+
+    # Read as text: this file uses `match`, which the system interpreter's
+    # parser predates.
+    flow = (coordinator / "services" / "wallet_creation_flow_service.py").read_text(encoding="utf-8")
+    for method in ("start", "advance", "_step_password"):
+        if not _first_code_line(flow, method).startswith("refused = self._refuse(persona_card"):
+            problems.append(f"the creation flow's `{method}` does not ask the gate first")
+
     app = ast.parse((PACKAGE / "app.py").read_text(encoding="utf-8"))
     if not any(isinstance(n, ast.Constant) and n.value == "wallet_capable" for n in ast.walk(app)):
         problems.append("the surface no longer reads the coordinator's `wallet_capable` answer")
+    return problems
+
+
+def name_collisions(persona_dir: pathlib.Path = PERSONA_DIR) -> list:
+    """Persona names that two cards would both answer to.
+
+    Mirrors the resolver in ``persona_loader`` (keys, then display name and
+    label, each compared case-insensitively). The resolver refuses such a name at
+    run time; this is the same finding at review time.
+    """
+    def norm(value: object) -> str:
+        return value.strip().lower() if isinstance(value, str) and value.strip() else ""
+
+    problems = []
+    cards = []
+    for path in sorted(persona_dir.glob("*.json")):
+        try:
+            card = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if isinstance(card, dict):
+            cards.append((path.name, card))
+
+    keys: dict = {}
+    for name, card in cards:
+        key = norm(card.get("key"))
+        if not key:
+            continue
+        if key in keys:
+            problems.append(f"key {key!r} is declared by both {keys[key]} and {name}")
+        else:
+            keys[key] = name
+
+    aliases: dict = {}
+    for name, card in cards:
+        for field in ("display_name", "coordinator_label"):
+            alias = norm(card.get(field))
+            if not alias:
+                continue
+            if alias in keys and keys[alias] != name:
+                problems.append(f"{field} {alias!r} of {name} is the key of {keys[alias]}")
+            elif alias in aliases and aliases[alias] != name:
+                problems.append(f"{field} {alias!r} is used by both {aliases[alias]} and {name}")
+            else:
+                aliases.setdefault(alias, name)
     return problems
 
 
@@ -286,6 +439,7 @@ def main() -> int:
     failures += wallet_problems(defaults)
     failures += card_disagreements()
     failures += gate_problems()
+    failures += name_collisions()
 
     for rule in allowlist.RULES:
         leaked = INTERNAL_FIELDS & set(rule.fields)

@@ -95,6 +95,31 @@ reachable is an open owner decision (D3) and needs a code change, on purpose.
 The surface needs a coordinator that sends `wallet_capable`. Against an older one it refuses
 every persona, so restart the coordinator before starting the surface.
 
+A persona name means one card. Chat and the toolkit route resolve names through the same
+resolver (`persona_loader`): a key always beats another card's display name or label, and a
+key or name that two cards claim resolves to neither. The surface therefore refuses a persona
+whose key appears on two cards. Before this, the toolkit route could describe one card while
+chat ran as another.
+
+### What the surface cannot do, and the coordinator does
+
+Pairing and the wallet-capable check decide **which persona** a device reaches. They say nothing
+about what the model writes inside a turn with a persona the device is allowed to reach. A reply
+that named the tool `execute_swap` used to be handed to the wallet handler for any persona, gwen
+included, and three such turns returned a recovery phrase. That was true for the browser and
+Telegram as well as for a device.
+
+It is closed in the coordinator, in layers, so that no single one has to hold:
+
+1. Human confirmation is offered only to a persona that holds the wallet grant.
+2. The tool brain hands a call to the wallet only for such a persona.
+3. Each of the three calls into the wallet handler sits behind the gate.
+4. The wallet handler asks the gate itself before it touches anything.
+5. The creation flow asks it at start, at every step, and again where the phrase is made.
+6. A recovery phrase is removed from any reply by a persona without the grant.
+
+A model-written tool name is also acted on only if that turn offered the tool.
+
 How it applies:
 
 | Request | What happens for a persona the device cannot reach |
@@ -294,9 +319,12 @@ its token like a password to that machine.
   gwen can read and delete every gwen session, including the ones Telegram opened.
 - **The persona check depends on the coordinator's answer.** If it cannot be asked, the request
   is refused. A persona whose card gains the wallet in `mcp_access` or `toolsets` is cut off
-  within 30 seconds of the coordinator reloading the card. A wallet trigger that named neither
-  string (a gate on a persona key, say) would not be seen; a test fails when new code compares
-  against a wallet string outside the shared predicate, and that is the limit of the guard.
+  within 30 seconds of the coordinator reloading the card.
+- **The guards are structural, not proofs.** Tests fail when new code compares against a wallet
+  string outside the shared predicate, or calls the wallet handler outside the gate. A wallet
+  path that did neither (a new handler, or a gate on a persona key) would not be seen by them.
+  The reply redaction is the line behind that, and it recognises a phrase only as 12 or more
+  BIP39 words in a row.
 - **Wallet turns typed on the host are ordinary messages.** A wallet name or password typed in
   E.E.V.A.'s creation flow is a user turn like any other and can be picked up by fact extraction.
   Operator facts are shared across personas, so another persona could later repeat one to a
