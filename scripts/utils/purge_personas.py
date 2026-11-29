@@ -819,6 +819,20 @@ def apply_graph(
         "personas_deleted": 0,
         "facts_deleted": 0,
     }
+    # A :Persona node owns identity and rule nodes that other code may share, so the purge
+    # never cascades through one. Live count was 0 on 2026-11-29. Checked BEFORE any delete,
+    # so a refusal leaves the graph untouched; a human decides what its out-neighbours are.
+    np_ = gd.read(
+        drv,
+        "MATCH (p:Persona) WHERE toLower(p.persona_id) IN $keys RETURN count(p) AS n",
+        db,
+        keys=sorted(k),
+    )
+    if np_ and int(np_[0]["n"]):
+        raise RuntimeError(
+            f"{np_[0]['n']} :Persona node(s) exist for a deleted persona; refusing to "
+            "cascade-delete them. Inspect their out-neighbours and delete by hand."
+        )
     before = graph_kept_counts(drv, db, operators, keys, kept_personas)
     for op in operators:
         rows = gd.write(
@@ -876,18 +890,6 @@ def apply_graph(
             pid=key,
         )
         result["facts_deleted"] += int(f[0]["n"]) if f else 0
-        p = gd.write(
-            drv,
-            "MATCH (p:Persona) WHERE toLower(p.persona_id) = $pid "
-            "OPTIONAL MATCH (p)-[]->(c) "
-            "WITH collect(DISTINCT p) AS ps, collect(DISTINCT c) AS cs "
-            "WITH ps, cs, size(ps) AS n "
-            "FOREACH (x IN cs | DETACH DELETE x) FOREACH (x IN ps | DETACH DELETE x) "
-            "RETURN n",
-            db,
-            pid=key,
-        )
-        result["personas_deleted"] += int(p[0]["n"]) if p else 0
         o = gd.write(
             drv,
             "MATCH (n) WHERE NOT n:Persona AND toLower(n.persona_id) = $pid "
@@ -1098,6 +1100,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     # ---- apply ----
+    phase = "setup"
     try:
         if uncovered:
             print("REFUSING: the schema audit found uncovered tables (above).", file=sys.stderr)
@@ -1127,6 +1130,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             gj = export_graph(drv, cfg.database, keys, operators, bdir / "graph_nodes_edges.json")
             print(f"backup: {gj}")
 
+        phase = "sqlite"
         out = apply_sqlite(
             db, keys, memory_facts=a.memory_facts, resonance=a.resonance, expect_sessions=a.expect
         )
@@ -1137,6 +1141,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"  seeker_profiles recomputed: {out['resonance_profiles_updated']}")
         print(f"  kept-persona counts unchanged: {out['kept_before'] == out['kept_after']}")
         if drv:
+            phase = "graph"
             g = apply_graph(drv, cfg.database, keys, operators)
             _print_table(
                 "Neo4j: applied", {k: v for k, v in g.items() if not k.startswith("kept_")}
@@ -1145,10 +1150,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("\nAPPLIED. Now merge, then kickstart com.nephilim.backend.")
         return 0
     except Exception as e:  # noqa: BLE001
-        print(
-            f"FAILED (SQLite rolls back; the backups above are intact): {type(e).__name__}: {e}",
-            file=sys.stderr,
-        )
+        if phase == "graph":
+            ops = " ".join(f"--operator {o}" for o in sorted(operators)) or "--operator <id>"
+            print(
+                f"FAILED in the GRAPH phase: {type(e).__name__}: {e}\n"
+                "SQLite is ALREADY COMMITTED (the purged sessions are gone); the graph is "
+                "partly or not at all purged. Backups above are intact. To finish the graph "
+                "part, re-run the dry run, then:\n"
+                f"  purge_personas.py --apply --expect 0 --expect-episodes <dry-run count> "
+                f"{ops} --memory-facts {a.memory_facts} --resonance {a.resonance}",
+                file=sys.stderr,
+            )
+        else:
+            print(
+                f"FAILED before or during the SQLite phase ({phase}); SQLite rolled back and "
+                f"nothing was deleted. Backups above are intact: {type(e).__name__}: {e}",
+                file=sys.stderr,
+            )
         return 1
     finally:
         if drv:

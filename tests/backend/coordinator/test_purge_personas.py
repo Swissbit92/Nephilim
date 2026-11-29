@@ -685,7 +685,7 @@ class TestGraphPurge:
         with pytest.raises(RuntimeError, match="explicit operator"):
             pp.apply_graph(drv, db, [GONE_A], [])
 
-    def test_facts_and_persona_nodes_of_a_deleted_persona_go_and_kept_ones_stay(self, graph):
+    def test_facts_of_a_deleted_persona_go_and_kept_ones_stay(self, graph):
         from src.coordinator.graph_driver import write
 
         drv, db, repo = graph
@@ -702,18 +702,12 @@ class TestGraphPurge:
             )
         write(
             drv,
-            "CREATE (p:Persona {persona_id: $pid})-[:HAS_TRAIT]->(:Trait {persona_id: $pid, name: 'x'})",
-            db,
-            pid=GONE_A,
-        )
-        write(
-            drv,
             "CREATE (p:Persona {persona_id: $pid})-[:HAS_TRAIT]->(:Trait {persona_id: $pid, name: 'y'})",
             db,
             pid=KEPT,
         )
         res = pp.apply_graph(drv, db, [GONE_A, GONE_B], [OP], kept_personas=(KEPT,))
-        assert res["facts_deleted"] == 1 and res["personas_deleted"] == 1
+        assert res["facts_deleted"] == 1 and res["personas_deleted"] == 0
         from src.coordinator.graph_driver import read
 
         assert read(
@@ -723,15 +717,28 @@ class TestGraphPurge:
             read(drv, "MATCH (p:Persona {persona_id: $p}) RETURN count(p) AS n", db, p=KEPT)[0]["n"]
             == 1
         )
-        assert (
-            read(drv, "MATCH (p:Persona {persona_id: $p}) RETURN count(p) AS n", db, p=GONE_A)[0][
-                "n"
-            ]
-            == 0
+
+    def test_a_deleted_persona_node_is_refused_before_any_delete(self, graph):
+        from src.coordinator.graph_driver import write
+
+        drv, db, repo = graph
+        make_episodes(repo, OP, self.PLAN)
+        repo.link_chronology(OP)
+        write(
+            drv,
+            "CREATE (p:Persona {persona_id: $pid})-[:HAS_TRAIT]->(:Trait {persona_id: $pid, name: 'x'})",
+            db,
+            pid=GONE_A,
         )
+        from src.coordinator.graph_driver import read
+
+        n_ep = read(drv, "MATCH (e:Episode {operator_id: $o}) RETURN count(e) AS n", db, o=OP)
+        with pytest.raises(RuntimeError, match="refusing to cascade-delete"):
+            pp.apply_graph(drv, db, [GONE_A, GONE_B], [OP], kept_personas=(KEPT,))
+        assert read(drv, "MATCH (e:Episode {operator_id: $o}) RETURN count(e) AS n", db, o=OP) == n_ep
         assert (
             read(drv, "MATCH (t:Trait {persona_id: $p}) RETURN count(t) AS n", db, p=GONE_A)[0]["n"]
-            == 0
+            == 1
         )
 
     def test_the_export_holds_what_is_about_to_be_deleted(self, graph, tmp_path):
