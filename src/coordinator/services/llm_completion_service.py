@@ -16,6 +16,7 @@ from langchain_ollama.llms import OllamaLLM
 from ollama._types import ResponseError
 
 from ..models.sampling_presets import SamplingConfig
+from .. import turn_timing
 from ..config import get_settings
 from .resource_arbiter import guard_chat_model
 
@@ -227,6 +228,7 @@ class LLMCompletionService:
             guard_chat_model("completion (stats)")
             result = self.llm.generate([prompt])
             gen = result.generations[0][0]
+            turn_timing.note_ollama(gen.generation_info or {})
             return gen.text.strip(), (gen.generation_info or {})
         except ResponseError as e:
             msg = str(e)
