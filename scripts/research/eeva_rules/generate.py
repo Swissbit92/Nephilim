@@ -97,8 +97,12 @@ def seed_for(base: int, arm: str, item_id: str, k: int) -> int:
 
 # ───────────────────────────── prereg / inputs ─────────────────────────────
 
-def load_prereg() -> dict:
-    pre = json.loads((HERE / "prereg.json").read_text())
+def load_prereg(path: str | pathlib.Path = HERE / "prereg.json") -> dict:
+    """Load and hash-check a pre-registration. Iteration 2 has its own file
+    (prereg_iter2.json): fresh probes, its own seed base and the ref arm A is built from."""
+    global DEV_REF
+    pre = json.loads(pathlib.Path(path).read_text())
+    DEV_REF = pre.get("arm_a_ref", DEV_REF)
     if not pre.get("hashes_frozen"):
         raise SystemExit("prereg hashes are not frozen")
     h = pre["hashes"]
@@ -211,7 +215,7 @@ def seed_rules_real(env: dict) -> None:
 
 
 def run_driver(args) -> int:
-    load_prereg()
+    load_prereg(args.prereg)
     out = pathlib.Path(args.out)
     if out.exists():
         raise SystemExit(f"{out} exists; refusing to append to a previous run")
@@ -242,7 +246,7 @@ def run_driver(args) -> int:
         part = tmp / f"part_{arm}.jsonl"
         cmd = [sys.executable, str(pathlib.Path(__file__).resolve()), "worker", "--arm", arm,
                "--out", str(part), "--run-id", run_id, "--head", head, "--dev", dev,
-               "--personas-dir", str(d)]
+               "--personas-dir", str(d), "--prereg", str(pathlib.Path(args.prereg).resolve())]
         if args.limit:
             cmd += ["--limit", str(args.limit)]
         if args.ids:
@@ -284,10 +288,12 @@ def run_driver(args) -> int:
     for arm in "ACBD":
         c = sum(1 for r in rows if r["arm"] == arm)
         print(f"  arm {arm}: {c} rows")
-    (HERE / "arm_samples.json").write_text(json.dumps(samples, indent=2, ensure_ascii=False) + "\n")
-    (HERE / "run_meta.json").write_text(json.dumps({
+    sfx = out.stem.replace("replies", "")   # replies_iter2.jsonl -> _iter2
+    (HERE / f"arm_samples{sfx}.json").write_text(json.dumps(samples, indent=2, ensure_ascii=False) + "\n")
+    (HERE / f"run_meta{sfx}.json").write_text(json.dumps({
         "run_id": run_id, "head": head, "dev": dev, "duration_s": round(dur, 1),
         "rows": len(rows), "arms": args.arms, "limit": args.limit or None,
+        "prereg": str(pathlib.Path(args.prereg).resolve().relative_to(REPO)),
     }, indent=2) + "\n")
     return 0
 
@@ -386,7 +392,7 @@ def _flatten(resp: dict) -> tuple[str, list[str]]:
 
 
 def run_worker(args) -> int:
-    pre = load_prereg()
+    pre = load_prereg(args.prereg)
     s, startup = _bootstrap_app(args.arm, args.personas_dir)
     from src.coordinator import cv_summarizer as cv
     from src.coordinator.persona_loader import get_persona_card
@@ -542,6 +548,7 @@ def main() -> int:
     d.add_argument("--reuse-from", default="", help="earlier replies.jsonl whose rows for --reuse-arms are carried over")
     d.add_argument("--reuse-arms", default="A,D")
     d.add_argument("--ids", default="", help="comma-separated job ids (smoke tests only)")
+    d.add_argument("--prereg", default=str(HERE / "prereg.json"))
     w = sub.add_parser("worker", help="internal: one arm, in this process")
     w.add_argument("--arm", required=True)
     w.add_argument("--out", required=True)
@@ -551,6 +558,7 @@ def main() -> int:
     w.add_argument("--personas-dir", required=True)
     w.add_argument("--limit", type=int, default=0)
     w.add_argument("--ids", default="")
+    w.add_argument("--prereg", default=str(HERE / "prereg.json"))
     a = ap.parse_args()
     return run_driver(a) if a.cmd == "run" else run_worker(a)
 

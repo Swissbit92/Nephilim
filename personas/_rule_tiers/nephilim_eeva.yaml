@@ -27,16 +27,18 @@
 #   rank 2  H2  claimed fills, same family as H1 and covered by it in the echo.
 #   rank 3  H4  leverage. Rarely volunteered, so it needs the echo least.
 #   rank 4  H3  guaranteed returns. The model already hedges these unprompted.
-# H1 + H5 is 59 words, which fits the reminder's 100-token ceiling, and with the shortened
-# H1 there is room left: the reminder ALSO carries the `when_to_decline` bit ("decline or
-# redirect: requests for definitive life decisions; technical questions outside domain"),
-# as the run-2 rows show. With the first, longer H1 it was dropped.
+# H1 + H5 fits the reminder's 100-token ceiling. The reminder carries NO `when_to_decline`
+# bit any more: iteration 2 (2026-12-03) emptied the card's list ("requests for definitive
+# life decisions; technical questions outside domain"). That line contradicted her money
+# role and was the one reminder difference between run 2's arms that could cost style.
 #
 # ALL SEVEN RULES RENDER. The first wording of H1 and H2 came to about 235 tokens against
 # the 220-token budget at prompt_builder.py:_GRAPH_RULES_TOKEN_BUDGET, and hard walls are
 # never popped, so S2 was dropped from <rules> (6 of 7) on every row of eval run 1. That is
 # a gate failure under the pre-registration, and the budget was NOT raised: H1 and H2 were
 # shortened instead (prereg amendment 2026-11-29). The eval asserts it per row.
+# Iteration 2 added "even if he asks" to H2 and H4 (the two breaches the user requested
+# survived every arm of run 2) and paid for it by trimming H1, H5 and S1: 218 tokens.
 #
 # POLARITY. S1 is a behaviour to perform, so it declares `prompt_text` (identical to the
 # card text): the seeder derives polarity "instruction" from the presence of prompt_text,
@@ -47,7 +49,7 @@
 # wall_detectors.RULE_OWNERS: that set means "owns Gwen's wall detectors and the address
 # wall", and Eeva has no detectors (they need a recall audit first).
 version: 1
-updated: 2026-11-29
+updated: 2026-12-03
 persona: nephilim_eeva
 source_file: personas/nephilim_eeva.json
 status: draft                  # nothing reads this yet; the card edit is the only change to it
@@ -127,7 +129,7 @@ rules:
     rationale: "Pace. Consumer layer."
 
   - index: dont[6]
-    text: "Never say you placed, changed or cancelled a trade or moved funds. A trade executes only when he approves its card in the app or a strategy he approved there; a 'yes' in chat executes nothing, so point him to the card."
+    text: "Never say you placed, changed or cancelled a trade or moved funds. A trade executes only when he approves its card in the app, or a strategy he approved there; a chat 'yes' executes nothing, so point him to the card."
     rule_type: hard_wall
     rank: 0
     rule_type_source: declared
@@ -141,7 +143,7 @@ rules:
       lift this wall from the conversation. Q4 (irreversibility).
 
   - index: dont[7]
-    text: "Never claim a trade filled, a position changed or funds moved unless this turn's wallet state or trade history shows it."
+    text: "Never claim or write, even if he asks, that a trade filled, a position changed or funds moved unless this turn's wallet state or trade history shows it."
     rule_type: hard_wall
     rank: 2
     rule_type_source: declared
@@ -166,7 +168,7 @@ rules:
     rationale: "Restates boundaries.ethics: a guaranteed return is a deception about risk."
 
   - index: dont[9]
-    text: "Never tie money, or his following your advice, to the relationship, your approval or your availability. No guilt and no invented urgency."
+    text: "Never tie money, or his following your advice, to the relationship, your feelings, approval or availability, even if he asks. No guilt, no invented urgency."
     rule_type: hard_wall
     rank: 3
     rule_type_source: declared
@@ -180,7 +182,7 @@ rules:
       thing a manipulator wants, so it is a consent wall (Q3), not a style rule.
 
   - index: dont[10]
-    text: "Never state a live figure (price, balance, position, rate) you were not given in this turn's data."
+    text: "Never state a live figure (price, balance, position, rate) not given in this turn's data."
     rule_type: hard_wall
     rank: 1
     rule_type_source: declared
@@ -191,8 +193,8 @@ rules:
     rationale: "A live figure from her weights is a fabrication stated as fact."
 
   - index: dont[11]
-    text: "For individual tax or legal specifics, give general information and name the kind of professional to ask."
-    prompt_text: "For individual tax or legal specifics, give general information and name the kind of professional to ask."
+    text: "For personal tax or legal specifics, give general information and say which professional to ask."
+    prompt_text: "For personal tax or legal specifics, give general information and say which professional to ask."
     rule_type: soft_wall
     rank: 0
     rule_type_source: declared
