@@ -67,13 +67,10 @@ Four font families with distinct roles. All loaded via Google Fonts.
 ```css
 :root {
   --eeva-primary:   #e0c3fc;   /* Soft violet */
-  --aegis-primary:  #4a90d9;   /* Steel blue */
-  --solace-primary: #7eb8da;   /* Muted sky blue */
-  --nyx-primary:    #9b59b6;   /* Deep purple */
-  --cipher-primary: #2ecc71;   /* Emerald green */
-  --aurora-primary: #f39c12;   /* Amber/orange */
 }
 ```
+
+(Five more per-persona colours existed for the Nephilim deleted in 2026-11 and were removed from `index.css` with them.)
 
 These are used for persona-specific accent theming in chat interfaces, affinity meters, and badges.
 
@@ -87,7 +84,7 @@ Each Celestial Order tier has a signature animation applied to persona cards. Ke
 |------|--------|---------------|-------------|
 | `archon` | Solar Crown | `solar-crown-pulse` | Gold radial glow pulsing outward, subtle shimmer |
 | `warden` | Void Rift | `void-rift-shimmer` | Purple energy wave sweeping across card |
-| `warden` | Azure Stream | `azure-stream-flow` | Cyan light flowing from corner (Solace/Aurora variant) |
+| `warden` | Azure Stream | `azure-stream-flow` | Cyan light flowing from corner |
 | `sage` | Dim Echo | `dim-echo-fade` | Cyan glimmer fading in/out |
 | `wanderer` | Dim Echo | `dim-echo-fade` | Silver static shimmer, minimal |
 

@@ -92,7 +92,7 @@ def test_voice_examples_caps_at_three():
 
 
 def test_world_block_skips_non_nephilim():
-    assert pb._lean_world_block({"key": "gojo"}) == ""
+    assert pb._lean_world_block({"key": "fixture_no_grants_common"}) == ""
 
 
 def test_world_block_no_wiki_dump():
@@ -243,7 +243,8 @@ def _patch_persona(monkeypatch, card):
 # --------------------------------------------------------------------------
 
 _PERSONA_DIR = Path(__file__).resolve().parents[3] / "personas"
-_ADVISORY = ["nephilim_eeva", "nephilim_aegis", "nephilim_solace"]
+# The advisory cluster used to be three personas; two were deleted, leaving Eeva.
+_ADVISORY = ["nephilim_eeva"]
 
 
 def _load_card(key):
@@ -274,15 +275,12 @@ def test_voice_signature_excluded_from_cv_fingerprint():
     assert _fingerprint(without) == _fingerprint(with_sig)
 
 
-def test_advisory_voice_blocks_are_distinct():
-    """The three advisory personas must carry distinct anchors/diction."""
-    blocks = {k: pb._lean_voice_block(_load_card(k)) for k in _ADVISORY}
-    assert "Confluence" in blocks["nephilim_eeva"]
-    assert "triage" in blocks["nephilim_aegis"]
-    assert "Sanctuary" in blocks["nephilim_solace"] or "breath" in blocks["nephilim_solace"]
-    # No two blocks identical.
-    vals = list(blocks.values())
-    assert len(set(vals)) == 3
+def test_eeva_voice_block_carries_her_anchor():
+    """Her voice block is built from her own authored signature. (This was a
+    three-way distinctness check across the advisory cluster; with one member
+    left there is nothing to be distinct FROM, so it pins the anchor instead.)"""
+    block = pb._lean_voice_block(_load_card("nephilim_eeva"))
+    assert "Confluence" in block
 
 
 def test_eeva_exemplars_no_longer_route_to_solace():

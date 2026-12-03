@@ -76,8 +76,8 @@ test.describe('NEPHILIM Interactive UI Testing', () => {
       const sixVisible = await sixTitle.isVisible().catch(() => false)
       console.log('"THE SIX NEPHILIM" selection: ' + (sixVisible ? 'VISIBLE' : 'NOT FOUND'))
 
-      // Check that all 6 Nephilim cards are visible
-      const nephilimNames = ['E.E.V.A.', 'Aegis', 'Solace', 'Nyx', 'Cipher', 'Aurora']
+      // Check that the Nephilim card is visible
+      const nephilimNames = ['E.E.V.A.']
       for (const name of nephilimNames) {
         const card = page.getByText(name).first()
         const cardVisible = await card.isVisible().catch(() => false)

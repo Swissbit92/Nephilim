@@ -73,16 +73,9 @@ from test_bank_mcp import get_mcp_tests, PERSONA_MCP_ACCESS  # noqa: E402
 
 RESULTS_DIR = os.path.join(_HERE, "results")
 
-# Default personas to test (6 NEPHILIM + 2 Wanderers)
+# Default personas to test (the deleted ones are gone; add gwen explicitly if wanted)
 DEFAULT_PERSONAS = [
     "nephilim_eeva",
-    "nephilim_aegis",
-    "nephilim_aurora",
-    "nephilim_cipher",
-    "nephilim_solace",
-    "nephilim_nyx",
-
-    "Gojo",
 ]
 
 # ANSI

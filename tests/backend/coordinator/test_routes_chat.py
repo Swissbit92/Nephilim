@@ -170,7 +170,7 @@ class TestGreet:
     def test_greet_unknown_persona(self):
         with patch("src.coordinator.routes.chat.get_persona_card", return_value=None):
             resp = client.post("/persona/greet", json={"persona": "no-such"})
-        assert resp.status_code == 400
+        assert resp.status_code == 404
         assert "Unknown persona" in resp.json()["detail"]
 
     def test_greet_llm_failure(self):
@@ -240,7 +240,7 @@ class TestChat:
                 *_startup_patches(),
             ])
             resp = client.post("/persona/chat", json={"persona": "ghost", "message": "Hi"})
-        assert resp.status_code == 400
+        assert resp.status_code == 404
         assert "Unknown persona" in resp.json()["detail"]
 
     def test_chat_llm_failure_raises_503(self):
@@ -739,7 +739,8 @@ class TestWordSubstitutionsWiring:
         # + <msg> parse all run for real.
         from src.coordinator.routes.chat import _build_llm_response
         from src.coordinator.schemas import ResponseMetadata
-        return _build_llm_response(answer, "hi", "Gwen", ResponseMetadata(), word_substitutions=subs)
+        return _build_llm_response(answer, "hi", "Gwen", ResponseMetadata(), word_substitutions=subs,
+                                   persona_key="gwen")
 
     def test_substitution_applied_in_output(self):
         out = self._call("I want your shaft tonight", {"shaft": "cock"})

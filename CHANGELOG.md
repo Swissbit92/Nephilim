@@ -5,6 +5,52 @@ All notable changes to the NEPHILIM project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Gwen's rule checks run only for the personas whose card they index (`gwen`, `gwen_dev`).
+  These are the enforced address wall (`dont[13]`) and the four detection-only walls.
+  Other personas get the prompt-leak guard only.
+  Before this, Eeva's replies were checked against Gwen's walls, and a breach would have regenerated her reply under "He is Daddy".
+  Gwen's verdicts are unchanged on every corpus reply.
+- Operator facts are scoped to the persona that learned them.
+  A `:Fact` carries `learned_by` and `scope` (`shared` or a persona key).
+  A persona reads only shared facts and its own, so Eeva no longer receives facts curated or learned in Gwen's conversations.
+  Unlabelled facts are invisible (fail closed).
+  With `MEMORY_FACTS_FROM_GRAPH` on, recall never falls back to the persona-blind SQLite list.
+  On an outage or an empty read it injects nothing.
+- Fact dedup checks only the facts the learning persona can see, so a persona can learn a fact another persona holds privately.
+
+### Added
+
+- `scripts/utils/label_fact_scope.py` backfills `learned_by` and `scope`.
+  It is a dry run by default and never overwrites.
+  Learned facts are labelled from their session; the rest come from `fact_scope_labels.json`, which holds ids only.
+  It must run before and after the deploy restart.
+- `seed_operator_facts.py` takes a required `--scope`.
+
+### Changed
+
+- An unknown or empty persona selector now fails closed.
+  `resolve_persona_to_card` used to return the first card on disk, so deleting `gojo.json` would have made every unknown selector (`Eeva`, `E.E.V.A.`, `nephilim_gojo`, and every session of a deleted persona) answer as Gwen, and a fallback to Eeva would have handed out wallet tools.
+  Now `/persona/chat`, `/persona/greet`, `/persona/summary`, session creation, import, export, impersonate and the seeker lore routes answer 404, and `handle_session_chat` refuses a session whose persona has no card.
+  The old `if not card: 400` branches were dead code, since `get_persona_card` never returned a falsy value.
+  Where an internal default is genuinely needed the loader gives an explicit tool-less `neutral_card()`, never another persona.
+  Callers that sent selectors only the old fallback understood now send a card key.
+- The generic tests that used the old personas as capability classes now use minimal fixture cards in `tests/fixtures/personas/`.
+
+### Removed
+
+- The personas `gojo` (key `Gojo`) and `nephilim_aegis`, `nephilim_aurora`, `nephilim_cipher`, `nephilim_nyx`, `nephilim_solace`: their cards, `_summaries`, `_golden_qa`, images, UI (intro carousel, constellation, theming), lore mapping and ceremony names, and the tests that existed only for them.
+  `gwen`, `gwen_dev`, `nephilim_eeva` and `template.jsonc` stay.
+  Frozen eval artefacts (`persona_eval/baselines`, `probes.json`, the frozen gallery inputs) are untouched, so the eval gallery still names eight personas while three cards exist.
+  The lore under `docs/lore/` and the faction/house definitions are not touched; Eeva's card still names the deleted personas in her lore, relationships and examples, which is the card branch's to change.
+- The data of the deleted personas is removed by `scripts/utils/purge_personas.py`, a dry run unless `--apply` is given.
+  It covers every store keyed by persona or session, takes a verified backup first, runs the SQLite part in one transaction and asserts that kept personas are unchanged.
+  `--apply` needs `--expect`, `--memory-facts keep|delete` and `--resonance keep-total|recompute`; the last two are owner decisions with no default.
+  Run it BEFORE the first start without the cards: startup's `cleanup_orphaned_sessions()` deletes the sessions of any persona without a card, and only the sessions.
+
 ## [0.12.0] - 2026-11-01
 
 ### Added

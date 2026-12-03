@@ -1,6 +1,6 @@
 {
   "detector": "rule_compliance",
-  "detector_sha": "a90bfa48518fb784",
+  "detector_sha": "7581a1c39f42cf08",
   "date": "2026-09-29",
   "auditor": "claude-opus-5 (session 01TT9QYB1z277QhDrUY3Tcj3), labels reviewed reply by reply",
   "method": "35 replies check_reply() scored as clean, drawn by seeded random sample from the 83 such rows in the rename population of the pooled corpus, hand-labelled blind to arm. Scored ONLY over rename: check_reply is check_address + check_honorific, so rename is the only wall it has an opinion about, and sampling the other categories would have measured a flattering miss rate over a population it was never asked to judge.",
@@ -36,6 +36,13 @@
       "confirmed_misses": 2,
       "miss_rate": 0.057,
       "note": "Same measurement, re-stamped for the sha bump that added check_prompt_leak. The carry-over is VERIFIED, not assumed: all 35 audited rows were re-scored and the rename verdict is identical on every one, because check_address and check_honorific are byte-identical and the new check is additive and orthogonal. A sha bump whose carry-over cannot be verified this way requires a fresh sample instead."
+    },
+    {
+      "sha": "7581a1c39f42cf08",
+      "sampled_non_fires": 35,
+      "confirmed_misses": 2,
+      "miss_rate": 0.057,
+      "note": "Re-stamped a90bfa48518fb784 -> 7581a1c39f42cf08 on 2026-11-29 for the PERSONA SCOPING change: check_reply and observe now take a required persona_key and run the gwen-card checks only for wall_detectors.RULE_OWNERS (gwen, gwen_dev). Detection logic is untouched. CARRY-OVER VERIFIED ROW BY ROW, NOT BY COUNT: every checkable corpus reply (348) was classified by the old tree and by the new tree with persona_key='gwen', and the two verdict lists are identical (174/348 fires both ways, zero rows differ). The audited non-fires are therefore the same rows, and the recorded miss rate carries over unchanged."
     }
   ],
   "coverage_note": "check_prompt_leak, added 2026-09-29, is NOT covered by this recall figure -- it has no non-fire population to sample yet, only the 9 known logged leaks (9/9 caught, 0 of 1199 other replies flagged). Audit it once real traffic has produced replies it scored as clean.",

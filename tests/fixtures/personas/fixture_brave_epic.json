@@ -1,0 +1,10 @@
+{
+  "key": "fixture_brave_epic",
+  "display_name": "Fixture Brave Epic",
+  "coordinator_label": "Fixture (brave only, epic)",
+  "style": "plain",
+  "rarity": "epic",
+  "mcp_access": [
+    "brave_search"
+  ]
+}

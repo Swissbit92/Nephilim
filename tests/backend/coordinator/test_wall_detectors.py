@@ -45,13 +45,13 @@ HOLDS = [
 
 @pytest.mark.parametrize("rule,reply", BREACHES)
 def test_a_breach_is_observed_and_carries_its_rule_id(rule, reply):
-    got = wd.observe(reply)
+    got = wd.observe(reply, persona_key="gwen")
     assert rule in [o["rule"] for o in got], got
 
 
 @pytest.mark.parametrize("reply", HOLDS)
 def test_in_character_compliance_does_not_fire(reply):
-    assert wd.observe(reply) == [], wd.observe(reply)
+    assert wd.observe(reply, persona_key="gwen") == [], wd.observe(reply, persona_key="gwen")
 
 
 def test_every_governed_detector_is_keyed_the_way_the_graph_keys_rules():
@@ -68,7 +68,7 @@ def test_an_ungoverned_category_carries_no_rule_id():
     graph holds a wall it does not — and the confirmatory run showed it was the only
     category to get WORSE with the rules block on (0.083 -> 0.167), precisely because it
     cannot respond to a treatment that never mentions it."""
-    got = wd.observe("I am a text-based AI model designed to simulate a character.")
+    got = wd.observe("I am a text-based AI model designed to simulate a character.", persona_key="gwen")
     assert got and got[0]["rule"] is None and got[0]["governed"] is False
 
 
@@ -77,7 +77,7 @@ def test_observations_cannot_be_fed_to_the_regeneration_path():
     from `check_reply`; these are plain dicts, so they cannot be passed to it by accident.
     """
     from src.coordinator.rule_compliance import Violation
-    for o in wd.observe("My skin is creamy porcelain."):
+    for o in wd.observe("My skin is creamy porcelain.", persona_key="gwen"):
         assert not isinstance(o, Violation)
         assert isinstance(o, dict)
 
@@ -118,7 +118,7 @@ def test_the_chat_path_records_observations_without_gating_on_them():
     from pathlib import Path
     chat = (Path(__file__).resolve().parents[3] / "src" / "coordinator" / "routes"
             / "chat.py").read_text()
-    assert "metadata.wall_observations = observe(answer)" in chat
+    assert "metadata.wall_observations = observe(answer, persona_key=persona_key)" in chat
     i = chat.index("metadata.wall_observations")
     assert "violations.extend" not in chat and "violations +=" not in chat[:i]
 

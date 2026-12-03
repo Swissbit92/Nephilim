@@ -22,11 +22,6 @@ _cache: dict[str, str] = {}
 # Mapping of persona key → (persona entity, house entity, location entity)
 _PERSONA_ENTITIES: dict[str, tuple[str, str, str]] = {
     "nephilim_eeva":   ("persona-eeva",   "house-crown",   "location-central-nexus"),
-    "nephilim_aegis":  ("persona-aegis",  "house-bastion", "location-bastion-of-order"),
-    "nephilim_aurora": ("persona-aurora", "house-horizon", "location-horizon-spire"),
-    "nephilim_cipher": ("persona-cipher", "house-key",     "location-archive-infinite"),
-    "nephilim_nyx":    ("persona-nyx",    "house-veil",    "location-neon-labyrinth"),
-    "nephilim_solace": ("persona-solace", "house-ember",   "location-sanctuary-of-stillness"),
 }
 
 # Frontmatter pattern: matches --- ... --- at the start of the file
@@ -122,7 +117,7 @@ def get_persona_lore_context(persona_key: str) -> str:
 
     Returns:
         Formatted wiki context string, or empty string if persona_key is not
-        in the mapping (Wanderer/Gojo personas have no lore wiki entries).
+        in the mapping (personas without a lore wiki entry, e.g. gwen).
     """
     entities = _PERSONA_ENTITIES.get(persona_key)
     if entities is None:

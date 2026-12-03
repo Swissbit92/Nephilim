@@ -43,6 +43,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--operator", required=True,
                     help="the operator id, e.g. user_be5d9dbe")
+    ap.add_argument("--scope", required=True,
+                    help='who may read the seeded facts: "shared" (every persona) '
+                         'or a canonical persona key such as gwen (private to it)')
     ap.add_argument("--apply", action="store_true",
                     help="write. Omit for a dry run, which is the default")
     ap.add_argument("--curated", default=str(CURATED))
@@ -52,8 +55,21 @@ def main() -> int:
     from src.coordinator.config import get_settings
     from src.coordinator.graph_driver import build_driver
     from src.coordinator.repositories.operator_fact_repository import (
+        SCOPE_SHARED,
         OperatorFactRepository,
+        validate_persona_key,
     )
+
+    if a.scope != SCOPE_SHARED:
+        from src.coordinator.persona_loader import canonical_persona_key
+        try:
+            validate_persona_key(a.scope, field="--scope")
+            # An alias passes the shape check and writes facts no persona can see.
+            if canonical_persona_key(a.scope) != a.scope:
+                raise ValueError(f"--scope={a.scope!r} is not a canonical persona key")
+        except ValueError as e:
+            print(f"REFUSING: {e}", file=sys.stderr)
+            return 1
 
     cfg = get_settings().graph
     if not cfg.enabled:
@@ -100,6 +116,7 @@ def main() -> int:
         print(f"  already in the graph   : {len(existing)}")
         print(f"  would write            : {len(todo)}")
         print(f"  origin / asserted_by   : learned / operator_curated")
+        print(f"  scope / learned_by     : {a.scope} / (none: operator-curated)")
         if drift:
             print(f"  ⚠️  {len(drift)} line(s) differ between the curated file and "
                   f"SQLite — the graph will follow the CURATED file:")
@@ -117,7 +134,7 @@ def main() -> int:
         written = 0
         for f in todo:
             if repo.add_fact(a.operator, f, asserted_by="operator_curated",
-                             origin="learned"):
+                             origin="learned", scope=a.scope, learned_by=None):
                 written += 1
         after = repo.current_facts(a.operator, limit=1024)
         print(f"\nAPPLIED. wrote {written}, graph now holds {len(after)} current facts")

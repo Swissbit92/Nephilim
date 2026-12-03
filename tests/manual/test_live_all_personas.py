@@ -1,5 +1,5 @@
 """
-Live API validation — 20 queries per persona (6 personas, 120 total).
+Live API validation — 20 queries per persona.
 Runs against the actual backend with real MCP execution.
 Tests that each persona's mcp_access config is respected end-to-end.
 
@@ -17,13 +17,7 @@ API_URL = "http://localhost:8000/persona/chat"
 # ─── Persona Configs ─────────────────────────────────────────────────────────
 # brave_access
 PERSONAS = {
-    "nephilim_aegis":   True,    # brave only
-    "nephilim_aurora":  True,    # brave only
-    "nephilim_cipher":  True,    # brave only
-    "nephilim_solace":  True,    # brave only
-    "nephilim_nyx":     False,   # no MCP
-
-    "Gojo":             False,   # no MCP
+    "nephilim_eeva":    True,    # brave (+ wallet)
 }
 
 # ─── 20 Test Queries ─────────────────────────────────────────────────────────

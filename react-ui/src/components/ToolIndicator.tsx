@@ -14,7 +14,7 @@ interface ToolIndicatorProps {
 
 // Tool-type color map — matches mcpNarratives.ts hex values exactly
 const TOOL_COLORS: Record<ToolType, string> = {
-  brave: '#2ecc71',    // Cipher's Archives green
+  brave: '#2ecc71',    // Archives green
   wallet: '#FFD700',   // E.E.V.A.'s Solana Nexus gold
   generic: '#b07cc6',  // Inner Wisdom purple
 };

@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from ..schemas import SummaryBody
 from ..persona_memory import (
     get_or_build_cv_summary,
+    resolve_persona_strict,
     _load_all_cards_cached
 )
 from ..startup import cleanup_orphaned_sessions
@@ -98,6 +99,8 @@ def summary(body: SummaryBody):
     Returns the cached or freshly built CV-style summary for a persona.
     { key, hash, updated, summary }
     """
+    if resolve_persona_strict(body.persona) is None:
+        raise HTTPException(status_code=404, detail="Unknown persona.")
     try:
         data = get_or_build_cv_summary(body.persona)
         return data

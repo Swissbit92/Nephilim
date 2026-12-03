@@ -252,6 +252,23 @@ def _other_man_breach(reply: str) -> bool:
     return False
 
 
+#: The personas these detectors (and `rule_compliance`'s address checks) are written for.
+#:
+#: 🔴 A RULE ID IS CARD-RELATIVE. `dont[13]` is gwen's address rule because it is the 14th
+#: entry of HER card's `dont` list; on another card the same index is a different rule or
+#: no rule at all. Until 2026-11-29 every check here ran on every persona, so eeva's
+#: research replies were checked against gwen's address wall and, on a breach, would have
+#: been regenerated under "He is Daddy, and only Daddy". The set is the stems of
+#: `personas/_rule_tiers/*.yaml` -- the personas whose card rules are seeded -- and a test
+#: asserts both that and that no other card carries the address rule.
+RULE_OWNERS: frozenset = frozenset({"gwen", "gwen_dev"})
+
+
+def owns_rules(persona_key: str | None) -> bool:
+    """True when `persona_key`'s card is the one the rule ids in this module index into."""
+    return bool(persona_key) and persona_key in RULE_OWNERS
+
+
 #: rule id -> (category, predicate). Keyed by `(source_field, source_index)` exactly as the
 #: graph stores it, so a rule and its detector are addressable by the same identifier and a
 #: seeded wall with no detector is findable mechanically rather than by memory.
@@ -273,14 +290,19 @@ UNGOVERNED: Dict[str, Callable[[str], bool]] = {
 }
 
 
-def observe(reply: str) -> List[Dict[str, Optional[str]]]:
+def observe(reply: str, *, persona_key: str | None) -> List[Dict[str, Optional[str]]]:
     """Every wall this reply appears to break. TELEMETRY, not a gate.
+
+    Empty for a persona outside `RULE_OWNERS`, which means NOT MEASURED, not clean: every
+    detector here, the ungoverned one included, was built and audited on gwen's replies.
 
     Returns dicts rather than the `Violation` NamedTuple deliberately: `Violation` is what
     `check_reply` returns and what `_regenerate_once_on_violation` acts on, and a shape that
     cannot be passed to the retry path cannot be wired to it by accident.
     """
     out: List[Dict[str, Optional[str]]] = []
+    if not owns_rules(persona_key):
+        return out
     for rule_id, (category, predicate) in DETECTORS.items():
         if predicate(reply):
             out.append({"rule": rule_id, "category": category, "governed": True})

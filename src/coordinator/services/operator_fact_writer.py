@@ -39,6 +39,7 @@ import logging
 import re
 from typing import Any
 
+from ..persona_loader import canonical_persona_key
 from .operator_fact_worker import FactJob
 
 logger = logging.getLogger(__name__)
@@ -70,10 +71,19 @@ def make_handler(repo_factory, settings_factory, profile_repo_factory=None,
     graph on the same window, which looked like a graph write bug and was not.
 
     So the worker owns extraction and writes BOTH stores from the one result.
-    SQLite is still written deliberately: the graph is becoming the system of
-    record for facts but the migration is unfinished, and `_operator_facts`
-    falls back to SQLite on any graph failure — dropping the SQLite write would
-    make that fallback fall back to nothing.
+    SQLite is still written deliberately: it feeds the flag-OFF path of
+    `_operator_facts` (`facts_from_graph=False`), which reads it as before. With
+    the flag ON the SQLite list is NEVER read as a fallback any more — it is
+    persona-blind, so serving it on an empty or failed graph read would hand
+    every persona every fact.
+
+    🔴 EVERY GRAPH FACT IS SCOPED TO ITS LEARNER. `learned_by` = `scope` = the
+    CANONICAL key of the persona whose conversation produced it (the job carries
+    the session SELECTOR, which may be an alias). If that key cannot be resolved
+    the graph write is REFUSED and the cursor is NOT advanced — advancing after
+    a refusal would turn a transient error into permanent loss (ADR-023). Dedup
+    is against what that persona can already see, so a fact another persona
+    holds privately can still be learned here.
     """
 
     def handle(job: FactJob) -> int:
@@ -157,9 +167,10 @@ def make_handler(repo_factory, settings_factory, profile_repo_factory=None,
         ]
         # 🔴 THE SQLITE WRITE IS NOT CONDITIONAL ON THE GRAPH, AND USED TO BE.
         # `if repo is None: return 0` and `if not candidates: return 0` both sat
-        # ABOVE the profile update, so a Neo4j outage lost the SQLite write too
-        # and `_operator_facts`' SQLite fallback had nothing to fall back to —
-        # a graph outage took out BOTH stores. The second early return lost an
+        # ABOVE the profile update, so a Neo4j outage lost the SQLite write too —
+        # a graph outage took out BOTH stores. The SQLite profile still feeds the
+        # flag-OFF path of `_operator_facts` (it is no longer a fallback when the
+        # flag is on; it is persona-blind). The second early return lost an
         # extracted NAME whenever no facts came with it. Fixed by SHAPE rather
         # than by file: the profile update now runs from one place at the end,
         # on any successful extraction, whatever the graph did.
@@ -178,7 +189,24 @@ def make_handler(repo_factory, settings_factory, profile_repo_factory=None,
             _advance(job, episode_repo, advance_to, advance_id)
             return 0
 
-        existing = {_norm(r["text"]) for r in repo.current_facts(job.user_id, limit=1024)}
+        # Resolve the selector to a canonical key for BOTH the write and the dedup
+        # read. "" (unresolvable, or `_persona_of` swallowed an exception) is a
+        # refusal, never a default scope: an unscoped or wrongly scoped fact is
+        # either invisible forever or visible to the wrong persona.
+        learner = canonical_persona_key(job.persona_key)
+        if not learner:
+            logger.error(
+                "[OperatorFactWriter] session %s: persona selector %r does not "
+                "resolve to a persona — refusing to write %d graph fact(s) and "
+                "NOT advancing the cursor, so the window is re-covered once it "
+                "resolves. The SQLite profile is still updated.",
+                job.session_id[:8], job.persona_key, len(candidates),
+            )
+            _update_sqlite_profile(job, out)
+            return 0
+
+        existing = {_norm(r["text"])
+                    for r in repo.facts_visible_to(job.user_id, learner, limit=1024)}
         written = 0
         for text in candidates:
             if _norm(text) in existing:
@@ -189,6 +217,8 @@ def make_handler(repo_factory, settings_factory, profile_repo_factory=None,
                     asserted_by="user",        # window-level claim; see the module note
                     origin="learned",
                     source_session_id=job.session_id,
+                    learned_by=learner,
+                    scope=learner,             # private to the learner by default
                 ):
                     existing.add(_norm(text))
                     written += 1

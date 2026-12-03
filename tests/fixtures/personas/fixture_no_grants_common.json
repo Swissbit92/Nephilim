@@ -1,0 +1,8 @@
+{
+  "key": "fixture_no_grants_common",
+  "display_name": "Fixture No Grants Common",
+  "coordinator_label": "Fixture (empty mcp_access, common)",
+  "style": "plain",
+  "rarity": "common",
+  "mcp_access": []
+}
