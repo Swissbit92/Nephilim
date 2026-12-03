@@ -1,0 +1,10 @@
+{
+  "run_id": "1796332366",
+  "head": "e5e72e26c1caf68d3d53c6ffe3ed47dab1524513",
+  "dev": "981c187dcfbaa9d9f28ad37088c338c0b135e711",
+  "duration_s": 3901.8,
+  "rows": 610,
+  "arms": "A,C,B,D",
+  "limit": null,
+  "prereg": "scripts/research/eeva_rules/prereg_iter2.json"
+}
