@@ -4,39 +4,19 @@ import type { SeekerSummary } from '../../services/api'
 
 // NEPHILIM persona colors
 const PERSONA_COLORS: Record<string, string> = {
-  'nephilim_eeva': '#e0c3fc',
-  'nephilim_aegis': '#4a90d9',
-  'nephilim_solace': '#7eb8da',
-  'nephilim_nyx': '#b07cc6',
-  'nephilim_cipher': '#2ecc71',
-  'nephilim_aurora': '#f39c12'
+  'nephilim_eeva': '#e0c3fc'
 }
 
 const PERSONA_NAMES: Record<string, string> = {
-  'nephilim_eeva': 'E.E.V.A.',
-  'nephilim_aegis': 'Aegis',
-  'nephilim_solace': 'Solace',
-  'nephilim_nyx': 'Nyx',
-  'nephilim_cipher': 'Cipher',
-  'nephilim_aurora': 'Aurora'
+  'nephilim_eeva': 'E.E.V.A.'
 }
 
 const PERSONA_SHORT: Record<string, string> = {
-  'nephilim_eeva': 'EEVA',
-  'nephilim_aegis': 'AEGIS',
-  'nephilim_solace': 'SOLACE',
-  'nephilim_nyx': 'NYX',
-  'nephilim_cipher': 'CIPHER',
-  'nephilim_aurora': 'AURORA'
+  'nephilim_eeva': 'EEVA'
 }
 
 const PERSONA_ORDER = [
-  'nephilim_eeva',
-  'nephilim_aegis',
-  'nephilim_solace',
-  'nephilim_nyx',
-  'nephilim_cipher',
-  'nephilim_aurora'
+  'nephilim_eeva'
 ]
 
 export { PERSONA_COLORS, PERSONA_NAMES, PERSONA_ORDER }

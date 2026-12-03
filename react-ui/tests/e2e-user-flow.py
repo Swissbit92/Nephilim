@@ -187,7 +187,7 @@ with sync_playwright() as p:
             log("FAIL", "No Celestial Order classes found in DOM")
 
         # Check for persona names
-        persona_names = ["E.E.V.A.", "Aegis", "Solace", "Nyx", "Cipher", "Aurora"]
+        persona_names = ["E.E.V.A."]
         found_personas = [n for n in persona_names if n in auth_page.locator("body").inner_text()]
         if len(found_personas) > 0:
             log("PASS", f"Persona cards visible: {', '.join(found_personas)}")

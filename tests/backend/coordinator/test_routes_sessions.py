@@ -102,18 +102,29 @@ class TestListSessions:
 class TestCreateSession:
     def test_creates_and_returns_session(self):
         with patch("src.coordinator.routes.sessions._get_repos", return_value=_make_repos()):
-            resp = client.post("/sessions", json={"persona_key": "eeva", "title": "New Chat"})
+            resp = client.post("/sessions", json={"persona_key": "nephilim_eeva", "title": "New Chat"})
         assert resp.status_code == 200
         body = resp.json()
         assert body["id"] == "sess-1"
         assert body["message_count"] == 0
 
+    @pytest.mark.parametrize("key", ["nephilim_nyx", "Gojo", "Eeva", "no-such-persona"])
+    def test_unknown_persona_is_a_404_and_creates_nothing(self, key):
+        """A session for a persona with no card could never be answered, and the
+        deleted personas' keys are exactly what an old client might still send."""
+        repos = _make_repos()
+        session_repo, *_ = repos
+        with patch("src.coordinator.routes.sessions._get_repos", return_value=repos):
+            resp = client.post("/sessions", json={"persona_key": key, "title": "x"})
+        assert resp.status_code == 404
+        session_repo.create_session.assert_not_called()
+
     def test_blank_title_defaults_to_new_chat(self):
         repos = _make_repos()
         session_repo, *_ = repos
         with patch("src.coordinator.routes.sessions._get_repos", return_value=repos):
-            client.post("/sessions", json={"persona_key": "eeva", "title": "   "})
-        session_repo.create_session.assert_called_once_with("eeva", "New Chat")
+            client.post("/sessions", json={"persona_key": "nephilim_eeva", "title": "   "})
+        session_repo.create_session.assert_called_once_with("nephilim_eeva", "New Chat")
 
     def test_missing_persona_key_returns_422(self):
         resp = client.post("/sessions", json={"title": "Chat"})
@@ -347,11 +358,11 @@ class TestExportSession:
         assert body["version"] == "1.0"
         assert body["persona"]["key"] == "eeva"
 
-    def test_persona_not_found_returns_400(self):
+    def test_persona_not_found_returns_404(self):
         with patch("src.coordinator.routes.sessions._get_repos", return_value=_make_repos()), \
              patch("src.coordinator.routes.sessions.get_persona_card", return_value=None):
             resp = client.get("/sessions/sess-1/export")
-        assert resp.status_code == 400
+        assert resp.status_code == 404
 
     def test_session_not_found_returns_404(self):
         with patch("src.coordinator.routes.sessions._get_repos", return_value=_make_repos(session_obj=None)):
@@ -384,11 +395,11 @@ class TestImportSession:
         assert body["ok"] is True
         assert "session_id" in body
 
-    def test_unknown_persona_returns_400(self):
+    def test_unknown_persona_returns_404(self):
         with patch("src.coordinator.routes.sessions._get_repos", return_value=_make_repos()), \
              patch("src.coordinator.routes.sessions.get_persona_card", return_value=None):
             resp = client.post("/sessions/import", json=self._VALID_IMPORT)
-        assert resp.status_code == 400
+        assert resp.status_code == 404
         assert "not found" in resp.json()["detail"].lower()
 
     def test_missing_required_fields_returns_422(self):

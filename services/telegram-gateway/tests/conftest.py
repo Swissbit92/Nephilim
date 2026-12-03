@@ -18,7 +18,7 @@ def cfg() -> TelegramConfig:
         allowed_chat_ids=frozenset({111, 222}),
         nephilim_base_url="http://127.0.0.1:8000",
         default_persona_key="nephilim_eeva",
-        chat_personas={222: "nephilim_nyx"},
+        chat_personas={222: "gwen"},
         request_timeout_seconds=5.0,
         typing_interval_seconds=0.01,
         message_char_limit=4000,

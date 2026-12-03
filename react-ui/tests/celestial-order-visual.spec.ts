@@ -90,10 +90,10 @@ test.describe('Persona Card Count', () => {
 
     const nameElements = await page.locator('.card-name').allTextContents()
     console.log(`  Card names: ${nameElements.join(', ')}`)
-    expect(nameElements.length).toBe(7)
+    expect(nameElements.length).toBe(2)
 
     // Spot-check that known persona names are present
-    const knownNames = ['E.E.V.A.', 'Aegis', 'Aurora', 'Solace', 'Cipher', 'Nyx', 'Wanderer']
+    const knownNames = ['E.E.V.A.', 'Gwen']
     for (const name of knownNames) {
       expect(nameElements).toContain(name)
     }

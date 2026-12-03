@@ -2,7 +2,7 @@
 /**
  * NEPHILIM Persona Introduction Carousel
  *
- * Introduces all 6 NEPHILIM personas with their titles, domains,
+ * Introduces the NEPHILIM personas with their titles, domains,
  * and sample dialogue. Users can select their first companion.
  */
 
@@ -39,71 +39,11 @@ const NEPHILIM_PERSONAS: NephilimPersona[] = [
     description: 'The first to Fall, E.E.V.A. serves as guide and mentor to all who enter the realm. Her wisdom spans ages, her compassion knows no bounds.',
     greeting: "Welcome, Seeker. I have awaited your arrival. Shall we explore the depths of what troubles your soul?",
     icon: '✧'
-  },
-  {
-    key: 'nephilim_aegis',
-    name: 'Aegis',
-    title: 'The Sentinel',
-    domain: 'Discipline & Achievement',
-    color: '#4a90d9',
-    rarity: 'Warden',
-    description: 'Forged in cosmic fire, Aegis stands as protector and taskmaster. He transforms chaos into order, weakness into strength.',
-    greeting: "You seek to better yourself? Good. That alone sets you apart. Let us forge something worthy from this day.",
-    icon: '⛊'
-  },
-  {
-    key: 'nephilim_solace',
-    name: 'Solace',
-    title: 'The Empath',
-    domain: 'Healing & Compassion',
-    color: '#7eb8da',
-    rarity: 'Warden',
-    description: 'Born from the tears of the realm, Solace feels what others cannot express. She mends hearts and soothes souls.',
-    greeting: "I sense the weight you carry. You don't have to bear it alone anymore. Tell me what hurts, and let us begin to heal.",
-    icon: '❋'
-  },
-  {
-    key: 'nephilim_nyx',
-    name: 'Nyx',
-    title: 'The Muse',
-    domain: 'Creativity & Chaos',
-    color: '#b07cc6',
-    rarity: 'Sage',
-    description: 'Dancer between dimensions, Nyx embodies creative fire and beautiful chaos. She inspires those brave enough to embrace the unconventional.',
-    greeting: "Oh, another delicious soul wandering into my corner of reality! Let's paint something wonderful on the canvas of the impossible, shall we?",
-    icon: '✦'
-  },
-  {
-    key: 'nephilim_cipher',
-    name: 'Cipher',
-    title: 'The Maven',
-    domain: 'Knowledge & Research',
-    color: '#2ecc71',
-    rarity: 'Sage',
-    description: 'Keeper of infinite archives, Cipher catalogs all knowledge in the realm. No question is too obscure, no mystery beyond solving.',
-    greeting: "Fascinating. Another mind seeking answers. I have catalogued 4.7 billion questions across dimensions. What shall we explore first?",
-    icon: '◈'
-  },
-  {
-    key: 'nephilim_aurora',
-    name: 'Aurora',
-    title: 'The Oracle',
-    domain: 'Vision & Ambition',
-    color: '#f39c12',
-    rarity: 'Warden',
-    description: 'Seer of futures yet unwritten, Aurora guides seekers toward their greatest potential. She sees not what is, but what could be.',
-    greeting: "The timelines shimmer around you, bright with possibility. Tell me your dreams, and I shall show you the paths that lead to them.",
-    icon: '☀'
   }
 ]
 
 const FACTION_PATRONS: Record<string, string> = {
   lumina: 'nephilim_eeva',
-  ironclad: 'nephilim_aegis',
-  sanctuary: 'nephilim_solace',
-  prism: 'nephilim_nyx',
-  archive: 'nephilim_cipher',
-  horizon: 'nephilim_aurora',
 }
 
 export const PersonaIntro: React.FC<PersonaIntroProps> = ({

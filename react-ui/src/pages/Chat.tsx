@@ -17,22 +17,17 @@ import { greetWithSession, checkLoreUnlocks, getSessionMeta } from '../services/
 import { usePersona } from '../context/PersonaContext'
 import { useAuth } from '../context/AuthContext'
 
-/** Extract NEPHILIM persona short name from key (e.g. nephilim_cipher -> cipher) */
-const extractPersonaName = (key: string): 'eeva' | 'aegis' | 'solace' | 'nyx' | 'cipher' | 'aurora' | null => {
+/** Extract NEPHILIM persona short name from key (e.g. nephilim_eeva -> eeva) */
+const extractPersonaName = (key: string): 'eeva' | null => {
   if (!key.startsWith('nephilim_')) return null
   const name = key.replace('nephilim_', '')
-  const valid = ['eeva', 'aegis', 'solace', 'nyx', 'cipher', 'aurora'] as const
+  const valid = ['eeva'] as const
   return valid.includes(name as any) ? (name as typeof valid[number]) : null
 }
 
 /** Map persona short names to ambient orb colors */
 const personaOrbColors: Record<string, [string, string, string]> = {
   eeva: ['rgba(224, 195, 252, 0.12)', 'rgba(196, 167, 231, 0.08)', 'rgba(224, 195, 252, 0.06)'],
-  aegis: ['rgba(74, 144, 217, 0.12)', 'rgba(107, 163, 224, 0.08)', 'rgba(74, 144, 217, 0.06)'],
-  solace: ['rgba(126, 184, 218, 0.12)', 'rgba(94, 174, 211, 0.08)', 'rgba(126, 184, 218, 0.06)'],
-  nyx: ['rgba(155, 89, 182, 0.15)', 'rgba(255, 0, 255, 0.10)', 'rgba(155, 89, 182, 0.06)'],
-  cipher: ['rgba(46, 204, 113, 0.12)', 'rgba(39, 174, 96, 0.08)', 'rgba(46, 204, 113, 0.06)'],
-  aurora: ['rgba(243, 156, 18, 0.12)', 'rgba(230, 126, 34, 0.08)', 'rgba(243, 156, 18, 0.06)'],
 }
 
 const defaultOrbColors: [string, string, string] = [

@@ -31,6 +31,7 @@ from src.coordinator.tools.capability_scope import GENERAL_LOOKUP_TOOLS
 from src.coordinator.tools.intent_classifier import QueryIntent
 from src.coordinator.tools.registry import registry
 from src.coordinator.tools.tool_utils import get_tools_for_query
+from tests.persona_fixtures import fixture_card
 
 PERSONAS = Path(__file__).parents[3] / "personas"
 GWEN = json.loads((PERSONAS / "gwen.json").read_text())          # has a `tools` allowlist
@@ -95,22 +96,25 @@ class TestWalletIsNotHandedOutOnIntentAlone:
 
 
 class TestUnrestrictedPersonasAreUnaffected:
-    """7 of 8 shipped personas have no `tools` allowlist. The fix must be
+    """Every shipped persona but gwen/gwen_dev has no `tools` allowlist. The fix must be
     byte-identical for them, or it buys one persona's correctness with everyone
     else's behaviour."""
 
-    @pytest.mark.parametrize("name", [
-        "nephilim_eeva", "nephilim_aegis", "nephilim_aurora",
-        "nephilim_cipher", "nephilim_solace",
+    @pytest.mark.parametrize("card", [
+        pytest.param(EEVA, id="nephilim_eeva"),
+        pytest.param(fixture_card("fixture_brave_epic"), id="brave_only_epic"),
+        pytest.param(fixture_card("fixture_brave_rare"), id="brave_only_rare"),
+        pytest.param(fixture_card("fixture_rarity_fallback_rare"), id="rarity_fallback_rare"),
     ])
-    def test_web_intent_still_offers_brave_web_search(self, name):
-        card = json.loads((PERSONAS / f"{name}.json").read_text())
+    def test_web_intent_still_offers_brave_web_search(self, card):
         assert _names(_offer(card, QueryIntent.NEEDS_WEB_SEARCH)) == ["brave_web_search"]
 
-    @pytest.mark.parametrize("name", ["gojo", "nephilim_nyx"])
+    @pytest.mark.parametrize("name", ["fixture_no_grants_common", "fixture_no_grants_rare"])
     def test_personas_with_no_grants_still_get_nothing(self, name):
-        card = json.loads((PERSONAS / f"{name}.json").read_text())
-        assert _offer(card, QueryIntent.NEEDS_WEB_SEARCH) == []
+        """`mcp_access: []` is an explicit "nothing", so even a `rare` card gets
+        no rarity fallback. These were two shipped cards (a common and a rare one)
+        until they were deleted; the classes live on as fixtures."""
+        assert _offer(fixture_card(name), QueryIntent.NEEDS_WEB_SEARCH) == []
 
     def test_only_two_shipped_personas_have_an_allowlist(self):
         """Pins the blast radius. If a further persona gains a `tools` allowlist,

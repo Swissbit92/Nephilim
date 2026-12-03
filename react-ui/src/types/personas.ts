@@ -9,7 +9,7 @@
  * and backend MCP gating; it should NOT drive UI styling.
  */
 export interface Persona {
-  /** Unique persona identifier (e.g. "nephilim_eeva", "gojo") */
+  /** Unique persona identifier (e.g. "nephilim_eeva", "gwen") */
   key: string
   /** Human-readable name shown in the UI */
   display_name: string
@@ -37,7 +37,7 @@ export interface Persona {
   voice?: {
     greeting: string
   }
-  /** Inter-Nephilim relationship descriptions (keyed by short name e.g. "aegis") */
+  /** Inter-Nephilim relationship descriptions (keyed by short name e.g. "eeva") */
   relationships?: Record<string, string>
   /** Realm domain for this Nephilim */
   realm_domain?: { name: string; description: string }

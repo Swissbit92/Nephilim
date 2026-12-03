@@ -174,7 +174,7 @@ def test_kpi4_psychological_context_in_system_prompt():
     # test_lean_prompt.py.)
 
     # Test Eeva (should have psychological profile)
-    card = resolve_persona_to_card("Eeva")
+    card = resolve_persona_to_card("nephilim_eeva")
     assert card is not None, "Eeva persona not found"
 
     psych_block = _build_psychological_block(card)

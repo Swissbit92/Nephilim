@@ -1,0 +1,10 @@
+{
+  "key": "fixture_brave_rare",
+  "display_name": "Fixture Brave Rare",
+  "coordinator_label": "Fixture (brave only, rare)",
+  "style": "plain",
+  "rarity": "rare",
+  "mcp_access": [
+    "brave_search"
+  ]
+}

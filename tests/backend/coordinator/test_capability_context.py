@@ -33,7 +33,7 @@ def _patch_caps(monkeypatch, caps):
 class TestBuildCapabilityContext:
     def test_non_nephilim_empty(self, monkeypatch):
         _patch_caps(monkeypatch, {"c1": _cap("c1")})
-        assert lr.build_capability_context("gojo", "Adept", 0) == ""
+        assert lr.build_capability_context("gwen", "Adept", 0) == ""
 
     def test_below_rank_excluded(self, monkeypatch):
         _patch_caps(monkeypatch, {"c1": _cap("c1", rank="Adept")})

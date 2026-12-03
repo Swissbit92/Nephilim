@@ -148,7 +148,7 @@ class ImpersonateBody(BaseModel):
 
 class SummaryBody(BaseModel):
     """Request body for persona summary endpoint."""
-    persona: Optional[str] = None  # label/key; None resolves to first card
+    persona: Optional[str] = None  # label/key; None or unknown is a 404
 
 
 # ----------------- Session Schemas -----------------

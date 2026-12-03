@@ -27,7 +27,7 @@ describe('CharacterCardV2Showcase localStorage cleanup', () => {
 
   it('cleans up removed personas from localStorage collection', async () => {
     // Mock localStorage with personas that no longer exist
-    localStorageMock.getItem.mockReturnValue(JSON.stringify(['eeva', 'removed_persona', 'gojo', 'another_removed']));
+    localStorageMock.getItem.mockReturnValue(JSON.stringify(['eeva', 'removed_persona', 'gwen', 'another_removed']));
 
     const mockPersonas = [
       {
@@ -56,16 +56,16 @@ describe('CharacterCardV2Showcase localStorage cleanup', () => {
         escalation_policy: {},
       },
       {
-        key: 'gojo',
-        display_name: 'Gojo Satoru',
+        key: 'gwen',
+        display_name: 'Gwen',
         style: 'confident sorcerer',
         rarity: 'legendary',
         celestial_order: 'archon',
         mcp_access: ['brave_search'],
-        image: 'images/personas/gojo/card.png',
-        coordinator_label: 'Gojo',
-        avatar: 'images/personas/gojo/avatar.png',
-        logo: 'images/personas/gojo/logo.png',
+        image: 'images/personas/gwen/card.png',
+        coordinator_label: 'Gwen',
+        avatar: 'images/personas/gwen/avatar.png',
+        logo: 'images/personas/gwen/logo.png',
         emoji: '🧙',
         lore: ['Powerful sorcerer'],
         voice: {},
@@ -101,7 +101,7 @@ describe('CharacterCardV2Showcase localStorage cleanup', () => {
     // Verify that localStorage was updated to remove the non-existent personas
     expect(localStorageMock.setItem).toHaveBeenCalledWith(
       'collectedPersonas',
-      JSON.stringify(['eeva', 'gojo'])
+      JSON.stringify(['eeva', 'gwen'])
     );
 
     // Verify that the original stored data was retrieved
@@ -110,7 +110,7 @@ describe('CharacterCardV2Showcase localStorage cleanup', () => {
 
   it('does not modify localStorage if all personas are valid', async () => {
     // Mock localStorage with only valid personas
-    localStorageMock.getItem.mockReturnValue(JSON.stringify(['eeva', 'gojo']));
+    localStorageMock.getItem.mockReturnValue(JSON.stringify(['eeva', 'gwen']));
 
     const mockPersonas = [
       {
@@ -139,16 +139,16 @@ describe('CharacterCardV2Showcase localStorage cleanup', () => {
         escalation_policy: {},
       },
       {
-        key: 'gojo',
-        display_name: 'Gojo Satoru',
+        key: 'gwen',
+        display_name: 'Gwen',
         style: 'confident sorcerer',
         rarity: 'legendary',
         celestial_order: 'archon',
         mcp_access: ['brave_search'],
-        image: 'images/personas/gojo/card.png',
-        coordinator_label: 'Gojo',
-        avatar: 'images/personas/gojo/avatar.png',
-        logo: 'images/personas/gojo/logo.png',
+        image: 'images/personas/gwen/card.png',
+        coordinator_label: 'Gwen',
+        avatar: 'images/personas/gwen/avatar.png',
+        logo: 'images/personas/gwen/logo.png',
         emoji: '🧙',
         lore: ['Powerful sorcerer'],
         voice: {},

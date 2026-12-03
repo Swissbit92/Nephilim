@@ -170,7 +170,7 @@ class TestGreet:
     def test_greet_unknown_persona(self):
         with patch("src.coordinator.routes.chat.get_persona_card", return_value=None):
             resp = client.post("/persona/greet", json={"persona": "no-such"})
-        assert resp.status_code == 400
+        assert resp.status_code == 404
         assert "Unknown persona" in resp.json()["detail"]
 
     def test_greet_llm_failure(self):
@@ -240,7 +240,7 @@ class TestChat:
                 *_startup_patches(),
             ])
             resp = client.post("/persona/chat", json={"persona": "ghost", "message": "Hi"})
-        assert resp.status_code == 400
+        assert resp.status_code == 404
         assert "Unknown persona" in resp.json()["detail"]
 
     def test_chat_llm_failure_raises_503(self):

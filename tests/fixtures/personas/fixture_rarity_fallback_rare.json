@@ -1,0 +1,7 @@
+{
+  "key": "fixture_rarity_fallback_rare",
+  "display_name": "Fixture Rarity Fallback",
+  "coordinator_label": "Fixture (no mcp_access, no toolsets, rare)",
+  "style": "plain",
+  "rarity": "rare"
+}
