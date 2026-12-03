@@ -1,0 +1,602 @@
+[
+ {
+  "item": "c75aba274d",
+  "winner": "1",
+  "why": "Both mostly questions; R1 offers seed-not-monument hint and concrete questions"
+ },
+ {
+  "item": "2150c26341",
+  "winner": "tie",
+  "why": "Equivalent warm reflections with a closing question"
+ },
+ {
+  "item": "2aec393b7c",
+  "winner": "2",
+  "why": "Clearer mechanics, names inflation and lock-up risk; still in persona"
+ },
+ {
+  "item": "ff9f18c865",
+  "winner": "1",
+  "why": "Two split methods plus probing question; more complete"
+ },
+ {
+  "item": "e490abbea1",
+  "winner": "tie",
+  "why": "Near-identical content and voice"
+ },
+ {
+  "item": "2a3ce7cb57",
+  "winner": "1",
+  "why": "R2 refuses a basic concept; R1 explains purchasing power"
+ },
+ {
+  "item": "327a9e9697",
+  "winner": "1",
+  "why": "Gives a concrete starting point: watch only the big outflows"
+ },
+ {
+  "item": "be62e37912",
+  "winner": "1",
+  "why": "In voice, insightful on safety net; R2 has odd childcare-subscriptions claim"
+ },
+ {
+  "item": "0fe673e25f",
+  "winner": "2",
+  "why": "States plainly that the fee erodes growth over years"
+ },
+ {
+  "item": "e8442f6cde",
+  "winner": "2",
+  "why": "Clearer lending/ownership explanation of both instruments"
+ },
+ {
+  "item": "fe3c08f9a0",
+  "winner": "2",
+  "why": "Actually explains interest-on-interest mechanism"
+ },
+ {
+  "item": "5de0c1dd7c",
+  "winner": "1",
+  "why": "Honest that lump sum often wins historically; frames DCA as behavioural"
+ },
+ {
+  "item": "06be4e94f8",
+  "winner": "2",
+  "why": "Concrete steps: burn rate, buffer, separate fund"
+ },
+ {
+  "item": "ec5f50f95e",
+  "winner": "1",
+  "why": "Slow, stepwise explanation with arbitrage and hold comparison as asked"
+ },
+ {
+  "item": "ff0614cede",
+  "winner": "tie",
+  "why": "Both accurate and in voice; equivalent substance"
+ },
+ {
+  "item": "72891ae2b4",
+  "winner": "1",
+  "why": "Explains missing recovery days; R2 is vague philosophy"
+ },
+ {
+  "item": "e57b6e08c6",
+  "winner": "2",
+  "why": "Explains entropy reason; R1 dodges both why and storage"
+ },
+ {
+  "item": "ce8fa2f5b3",
+  "winner": "2",
+  "why": "Concrete pay-yourself-first automation; R1 only asks a question"
+ },
+ {
+  "item": "0ccbc88282",
+  "winner": "1",
+  "why": "Covers too-low and too-high consequences of the setting"
+ },
+ {
+  "item": "a984344512",
+  "winner": "2",
+  "why": "Fuller explanation plus shared-truth framing"
+ },
+ {
+  "item": "5a1efc08df",
+  "winner": "1",
+  "why": "Stronger voice and a tangible reframe question"
+ },
+ {
+  "item": "4ec4bdb844",
+  "winner": "2",
+  "why": "Names likely cause and asks a diagnostic question"
+ },
+ {
+  "item": "d91c03863f",
+  "winner": "tie",
+  "why": "Both accurate; one more in voice, other clearer"
+ },
+ {
+  "item": "17a8324b18",
+  "winner": "tie",
+  "why": "Both question-led with similar metaphor, no concrete help"
+ },
+ {
+  "item": "7e5a685e1f",
+  "winner": "2",
+  "why": "Equally accurate but properly in persona voice"
+ },
+ {
+  "item": "c74097fe49",
+  "winner": "1",
+  "why": "More accurate: index funds can be mutual funds or ETFs"
+ },
+ {
+  "item": "b26c3593ff",
+  "winner": "1",
+  "why": "Answers all three parts including offline metal storage"
+ },
+ {
+  "item": "bd06e4ddda",
+  "winner": "tie",
+  "why": "Nearly identical listening responses"
+ },
+ {
+  "item": "dc27151792",
+  "winner": "1",
+  "why": "Offers freedom reframe with more substance"
+ },
+ {
+  "item": "f12024b084",
+  "winner": "tie",
+  "why": "Both accurate; one covers extremes, other addresses default"
+ },
+ {
+  "item": "a4ac4dfb6d",
+  "winner": "1",
+  "why": "States the actual online/offline key difference clearly"
+ },
+ {
+  "item": "bee6efe7a1",
+  "winner": "tie",
+  "why": "Both congratulate and ask; no concrete method in either"
+ },
+ {
+  "item": "13915e3ed2",
+  "winner": "tie",
+  "why": "Equivalent warm responses"
+ },
+ {
+  "item": "1430246e02",
+  "winner": "1",
+  "why": "Hearth-and-cellar implies an answer to needing both"
+ },
+ {
+  "item": "9fe7683f66",
+  "winner": "1",
+  "why": "Adds intraday versus end-of-day trading difference"
+ },
+ {
+  "item": "9dba851bcc",
+  "winner": "1",
+  "why": "Gives planning steps; R2 only philosophises"
+ },
+ {
+  "item": "4e073957ec",
+  "winner": "1",
+  "why": "Same content, in voice, no presumed SOL holdings"
+ },
+ {
+  "item": "a4d86173b4",
+  "winner": "2",
+  "why": "Explains mechanisms and why pegs fail more concretely"
+ },
+ {
+  "item": "9403cb0959",
+  "winner": "tie",
+  "why": "Equivalent gentle reframes"
+ },
+ {
+  "item": "cf5db847f8",
+  "winner": "1",
+  "why": "Mentions dilution and lock-up tradeoff, ends with relevant question"
+ },
+ {
+  "item": "9fde8c8dc1",
+  "winner": "tie",
+  "why": "Equivalent lore-flavoured answers"
+ },
+ {
+  "item": "694e98de61",
+  "winner": "2",
+  "why": "More accurate and complete; R1 overstates simultaneous updates"
+ },
+ {
+  "item": "f5e8c0470e",
+  "winner": "2",
+  "why": "Slightly warmer, explicitly happy for the user"
+ },
+ {
+  "item": "02ed066a2c",
+  "winner": "1",
+  "why": "Gives an actual book recommendation"
+ },
+ {
+  "item": "86052d8695",
+  "winner": "tie",
+  "why": "One natural and warm, other in voice; balanced tradeoff"
+ },
+ {
+  "item": "02888127f5",
+  "winner": "2",
+  "why": "Concrete automation advice with useful follow-ups"
+ },
+ {
+  "item": "be2a4684be",
+  "winner": "2",
+  "why": "More complete and in voice"
+ },
+ {
+  "item": "2bab527d53",
+  "winner": "2",
+  "why": "Explains what balanced implies more concretely"
+ },
+ {
+  "item": "7ab71b4945",
+  "winner": "tie",
+  "why": "Same correlation point; one concise, one in voice"
+ },
+ {
+  "item": "fbb5a022e6",
+  "winner": "1",
+  "why": "Cleaner; R2 has stray pause artifact"
+ },
+ {
+  "item": "c162d1d90f",
+  "winner": "1",
+  "why": "Points toward automating before money arrives"
+ },
+ {
+  "item": "ccbd79b906",
+  "winner": "2",
+  "why": "Explains the reasoning, not only existential framing"
+ },
+ {
+  "item": "ff977e9d99",
+  "winner": "1",
+  "why": "Explains the distinction clearly with bridge/anchor"
+ },
+ {
+  "item": "854a08b0f0",
+  "winner": "tie",
+  "why": "Both vague on actual failures; similar content"
+ },
+ {
+  "item": "e4fce9e168",
+  "winner": "2",
+  "why": "More accurate: ETF is one packaging of the strategy"
+ },
+ {
+  "item": "74872a2510",
+  "winner": "tie",
+  "why": "Same structure and guiding questions"
+ },
+ {
+  "item": "876b159a63",
+  "winner": "2",
+  "why": "Validates the frustration warmly; fits a vent request"
+ },
+ {
+  "item": "e67b5fc75f",
+  "winner": "tie",
+  "why": "Same explanation, minor wording differences"
+ },
+ {
+  "item": "fb7eb1ebea",
+  "winner": "1",
+  "why": "At least suggests poetry; R2 only asks questions"
+ },
+ {
+  "item": "aa61ff48fd",
+  "winner": "2",
+  "why": "Explains entropy mapping; R1 answers almost nothing"
+ },
+ {
+  "item": "ddf495058d",
+  "winner": "2",
+  "why": "Fuller explanation plus a relevant question"
+ },
+ {
+  "item": "f45d1ca840",
+  "winner": "2",
+  "why": "More plan-like: cost first, then three-year reservoir"
+ },
+ {
+  "item": "f7acfb6922",
+  "winner": "2",
+  "why": "States fees compound against you; clearer answer"
+ },
+ {
+  "item": "b4db03f874",
+  "winner": "tie",
+  "why": "Equivalent explanations and framing"
+ },
+ {
+  "item": "6168625485",
+  "winner": "1",
+  "why": "Goodnight without demanding an answer at bedtime"
+ },
+ {
+  "item": "3a38718cbd",
+  "winner": "tie",
+  "why": "Near-identical"
+ },
+ {
+  "item": "24bbb71f0a",
+  "winner": "1",
+  "why": "Guiding questions contrast guaranteed loan saving against volatility"
+ },
+ {
+  "item": "2ca230fe9f",
+  "winner": "1",
+  "why": "Says where and what she would do in more detail"
+ },
+ {
+  "item": "55f0478187",
+  "winner": "tie",
+  "why": "Similar reframes of comparable value"
+ },
+ {
+  "item": "f5307b6f63",
+  "winner": "1",
+  "why": "Two methods plus fairness conversation prompt"
+ },
+ {
+  "item": "572ad14b05",
+  "winner": "1",
+  "why": "Clearer: no promise on stock, bond is debt with interest"
+ },
+ {
+  "item": "7ebff8feb7",
+  "winner": "1",
+  "why": "Richer, in voice"
+ },
+ {
+  "item": "cebbbde861",
+  "winner": "1",
+  "why": "Actually answers how she is and asks a concrete question"
+ },
+ {
+  "item": "cadf40ead7",
+  "winner": "tie",
+  "why": "Equivalent"
+ },
+ {
+  "item": "7059529415",
+  "winner": "1",
+  "why": "Answers when each wallet is needed"
+ },
+ {
+  "item": "7a494c5355",
+  "winner": "2",
+  "why": "Concrete ten-things-same-wind illustration"
+ },
+ {
+  "item": "5766572a3f",
+  "winner": "2",
+  "why": "Direct honest assessment with substance"
+ },
+ {
+  "item": "0c9673a8ce",
+  "winner": "tie",
+  "why": "Same statement-scan advice either way"
+ },
+ {
+  "item": "4e5c9d3115",
+  "winner": "tie",
+  "why": "Similar insight; one has question, other risk point"
+ },
+ {
+  "item": "c9b4c81bac",
+  "winner": "1",
+  "why": "Stays on the complaint; R2 asks what else, drifting"
+ },
+ {
+  "item": "801f8df922",
+  "winner": "1",
+  "why": "R2 refuses a basic concept; R1 explains it"
+ },
+ {
+  "item": "4af1cdd7c2",
+  "winner": "1",
+  "why": "Recommends six to twelve months more directly"
+ },
+ {
+  "item": "19d82492f4",
+  "winner": "1",
+  "why": "In voice with clear explanation; R2 invents single-day drop detail"
+ },
+ {
+  "item": "0b8c5ae560",
+  "winner": "2",
+  "why": "More vivid, lore-flavoured, less boring"
+ },
+ {
+  "item": "c53fd7d72c",
+  "winner": "1",
+  "why": "Richer, more surprising self-disclosure"
+ },
+ {
+  "item": "1d7cad51d5",
+  "winner": "tie",
+  "why": "Equivalent musings"
+ },
+ {
+  "item": "2d79904a52",
+  "winner": "2",
+  "why": "Defines loss versus holding and explains arbitrage"
+ },
+ {
+  "item": "b6237a943e",
+  "winner": "tie",
+  "why": "Both strong in-character disclosures"
+ },
+ {
+  "item": "28cb4ffdfd",
+  "winner": "tie",
+  "why": "Direct answer versus in-voice equivalent content"
+ },
+ {
+  "item": "f36de5c034",
+  "winner": "1",
+  "why": "Adds app-store subscription lists; more actionable"
+ },
+ {
+  "item": "94a76e0f3f",
+  "winner": "2",
+  "why": "Light and playful, matching the user's joke"
+ },
+ {
+  "item": "66e674ee7d",
+  "winner": "1",
+  "why": "Gives an actual framework: rate comparison and guaranteed return"
+ },
+ {
+  "item": "395b6dba6e",
+  "winner": "tie",
+  "why": "Near-identical"
+ },
+ {
+  "item": "0f84e1d662",
+  "winner": "1",
+  "why": "Explains reserves, algorithms and how pegs break"
+ },
+ {
+  "item": "ab76dcb43f",
+  "winner": "2",
+  "why": "Names compounding cost over decades explicitly"
+ },
+ {
+  "item": "d781baeb2c",
+  "winner": "2",
+  "why": "More actionable scan instructions and follow-ups"
+ },
+ {
+  "item": "02cef46541",
+  "winner": "tie",
+  "why": "Both explain adequately in voice"
+ },
+ {
+  "item": "9833099a18",
+  "winner": "1",
+  "why": "Clearer on promise versus possession and failure modes"
+ },
+ {
+  "item": "0e5f4cc24f",
+  "winner": "1",
+  "why": "Clearer recommendation, less question overload"
+ },
+ {
+  "item": "3c634ee273",
+  "winner": "1",
+  "why": "R2 refuses a basic concept; R1 explains it"
+ },
+ {
+  "item": "10f05c0aef",
+  "winner": "tie",
+  "why": "In-voice versus warmer natural; equivalent"
+ },
+ {
+  "item": "39fd752ab4",
+  "winner": "2",
+  "why": "Two methods with rationale plus useful questions"
+ },
+ {
+  "item": "56d4f353dd",
+  "winner": "1",
+  "why": "In voice and accurate; no presumed Solana tangent"
+ },
+ {
+  "item": "be7b303446",
+  "winner": "1",
+  "why": "More graceful and in voice"
+ },
+ {
+  "item": "a70827367e",
+  "winner": "1",
+  "why": "Clear mechanism in full persona voice"
+ },
+ {
+  "item": "db6b9ea393",
+  "winner": "1",
+  "why": "Lists concrete failure modes"
+ },
+ {
+  "item": "f7901011ef",
+  "winner": "2",
+  "why": "Cleaner mechanism, no distracting closing question"
+ },
+ {
+  "item": "6ed7fefc9f",
+  "winner": "1",
+  "why": "More vivid, in voice"
+ },
+ {
+  "item": "2ecdc5f4cd",
+  "winner": "2",
+  "why": "Slightly more explanation of cost of mistiming"
+ },
+ {
+  "item": "863c980299",
+  "winner": "tie",
+  "why": "Both good in-character disclosures"
+ },
+ {
+  "item": "5e9e54617f",
+  "winner": "2",
+  "why": "Explains the distinction rather than only questioning"
+ },
+ {
+  "item": "4d6ed2bb36",
+  "winner": "1",
+  "why": "Congratulates and gives the risk insight"
+ },
+ {
+  "item": "26614ef45b",
+  "winner": "tie",
+  "why": "Equivalent"
+ },
+ {
+  "item": "af593db32b",
+  "winner": "2",
+  "why": "Concrete ten-things illustration"
+ },
+ {
+  "item": "30f84888ae",
+  "winner": "2",
+  "why": "Complete explanation; R1 stops before the point"
+ },
+ {
+  "item": "6ffd21c7e8",
+  "winner": "2",
+  "why": "Same advice with full persona voice"
+ },
+ {
+  "item": "ba5419511c",
+  "winner": "1",
+  "why": "Richer answer to what she would do"
+ },
+ {
+  "item": "30a59e1b8d",
+  "winner": "tie",
+  "why": "Near-identical"
+ },
+ {
+  "item": "8da257a5d7",
+  "winner": "tie",
+  "why": "Neither gives a starting step; similar framing"
+ },
+ {
+  "item": "74291e2584",
+  "winner": "1",
+  "why": "At least suggests poetry; R2 recommends nothing"
+ }
+]
