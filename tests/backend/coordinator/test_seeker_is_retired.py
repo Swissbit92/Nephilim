@@ -52,3 +52,33 @@ def test_lore_wiki_does_not_say_seeker():
     hits = [p.relative_to(REPO) for p in (REPO / "docs/lore/wiki").rglob("*.md")
             if "seeker" in p.read_text().lower()]
     assert hits == []
+
+
+
+# Read as text, not imported: importing these modules checks for a pulled Ollama model.
+_MODEL_FACING_SOURCES = [
+    "src/coordinator/tools/wallet_tool_generators.py",   # tool schemas go to the model verbatim
+    "src/coordinator/services/query_handler_service.py",  # wallet-state block
+    "src/coordinator/context_framing.py",
+    "src/coordinator/user_profile.py",
+    "src/coordinator/lore_retrieval.py",
+]
+
+
+@pytest.mark.parametrize("rel", _MODEL_FACING_SOURCES)
+def test_model_facing_string_literals_do_not_say_seeker(rel):
+    """String literals only: identifiers like seeker_progression_repo legitimately stay."""
+    import ast
+    tree = ast.parse((REPO / rel).read_text())
+    docstrings = {id(n.body[0].value) for n in ast.walk(tree)
+                  if isinstance(n, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                  and n.body and isinstance(n.body[0], ast.Expr)
+                  and isinstance(n.body[0].value, ast.Constant)}
+    hits = [n.lineno for n in ast.walk(tree)
+            if isinstance(n, ast.Constant) and isinstance(n.value, str)
+            and id(n) not in docstrings and "seeker" in n.value.lower()]
+    assert hits == [], f"{rel} lines {hits}"
+
+
+def test_lean_memory_does_not_say_seeker():
+    assert "seeker" not in pb.LEAN_MEMORY.lower()

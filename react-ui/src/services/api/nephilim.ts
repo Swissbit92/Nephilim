@@ -83,7 +83,7 @@ export interface RankInfo {
 export const getSeekerProfile = async (userId: string): Promise<SeekerProfile> => {
   const response = await fetch(`${API_BASE_URL}/nephilim/seeker/${userId}`)
   if (!response.ok) {
-    throw new Error(`Failed to fetch seeker profile: ${response.statusText}`)
+    throw new Error(`Failed to fetch profile: ${response.statusText}`)
   }
   return response.json()
 }
@@ -92,7 +92,7 @@ export const getSeekerProfile = async (userId: string): Promise<SeekerProfile> =
 export const getSeekerSummary = async (userId: string): Promise<SeekerSummary> => {
   const response = await fetch(`${API_BASE_URL}/nephilim/seeker/${userId}/summary`)
   if (!response.ok) {
-    throw new Error(`Failed to fetch seeker summary: ${response.statusText}`)
+    throw new Error(`Failed to fetch summary: ${response.statusText}`)
   }
   return response.json()
 }

@@ -44,7 +44,7 @@ interface TabDef {
 }
 
 const TABS: TabDef[] = [
-  { id: 'profile', label: 'Seeker Profile', icon: '\u2726' },
+  { id: 'profile', label: 'Profile', icon: '\u2726' },
   { id: 'bonds', label: 'Bonds Forged', icon: '\u2B21' },
   {
     id: 'codex',
@@ -213,7 +213,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({
             <div className="bg-white/[0.05] backdrop-blur-xl border border-white/[0.1] rounded-xl p-6">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
                 <div>
-                  <h2 className="text-2xl font-bold text-gray-100 mb-1">Seeker&apos;s Progress</h2>
+                  <h2 className="text-2xl font-bold text-gray-100 mb-1">Your Progress</h2>
                   <p className="text-sm text-gray-200/60">Your journey through the Nephilim Realm</p>
                 </div>
                 <SeekerRankBadge
