@@ -191,7 +191,7 @@ class TestGetCurrentUser:
             result = _run(get_current_user(authorization=None))
         assert result["sub"] == "local_user"
         assert result["email"] == "local@nephilim.dev"
-        assert result["name"] == "Local Seeker"
+        assert result["name"] == "Local User"
 
     def test_auth_required_false_ignores_authorization_header(self):
         settings = _make_mock_settings(auth_required=False)

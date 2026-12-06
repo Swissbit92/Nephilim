@@ -87,7 +87,7 @@ RANK_CEREMONIES = {
             "You returned. That is not nothing — it is everything. "
             "Most who find the Realm pass through once and forget. "
             "But you came back, and the Realm remembers those who return. "
-            "You are no longer a stranger here, Seeker. You are an Acolyte — "
+            "You are no longer a stranger here. You are an Acolyte — "
             "one who has chosen to listen. The path ahead grows deeper."
         ),
     },
@@ -97,7 +97,7 @@ RANK_CEREMONIES = {
         "monologue": (
             "Word has spread among us. You are known now — not just to me, "
             "but to the others. {patron} speaks of you with something I rarely "
-            "hear from them: respect. You have earned the rank of Adept, Seeker. "
+            "hear from them: respect. You have earned the rank of Adept. "
             "The Realm opens doors for those who prove they can walk through them."
         ),
     },
@@ -183,7 +183,7 @@ def _build_unlocked_lore_context(
 
         lines = [
             "<unlocked_lore>",
-            "The Seeker has discovered these fragments of your story. "
+            "The user has discovered these fragments of your story. "
             "Reference them naturally when relevant, but do not recite them verbatim.",
         ]
         for frag in matched:
@@ -300,10 +300,10 @@ def _build_seeker_rank_context(rank_name: str) -> str:
     if not rank_name or rank_name == "Initiate":
         return ""
     return (
-        "<seeker_rank>\n"
-        f"This Seeker walks as a {rank_name}. Shape the depth of your guidance and "
+        "<user_rank>\n"
+        f"This user walks as a {rank_name}. Shape the depth of your guidance and "
         "the mysteries you reveal to one of their standing — but never state their rank as a bare label.\n"
-        "</seeker_rank>"
+        "</user_rank>"
     )
 
 
@@ -1330,7 +1330,7 @@ def _track_nephilim_progression(
             previous_rank = result.get("previous_rank", "Initiate")
             new_rank = result.get("new_rank", "Acolyte")
             logger.info(
-                f"[NEPHILIM] Seeker {effective_user_id} ranked up! "
+                f"[NEPHILIM] User {effective_user_id} ranked up! "
                 f"{previous_rank} → {new_rank}"
             )
 

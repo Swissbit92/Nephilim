@@ -14,4 +14,4 @@ relationships:
     target: concept-ascension
 ---
 
-Adept (300 resonance) is a practiced Seeker deepening their bond with the Nephilim along the path of [[concept-ascension]].
+Adept (300 resonance) is a practiced user deepening their bond with the Nephilim along the path of [[concept-ascension]].

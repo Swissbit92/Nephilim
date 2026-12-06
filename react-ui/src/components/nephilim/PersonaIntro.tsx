@@ -37,7 +37,7 @@ const NEPHILIM_PERSONAS: NephilimPersona[] = [
     color: '#e0c3fc',
     rarity: 'Archon',
     description: 'The first to Fall, E.E.V.A. serves as guide and mentor to all who enter the realm. Her wisdom spans ages, her compassion knows no bounds.',
-    greeting: "Welcome, Seeker. I have awaited your arrival. Shall we explore the depths of what troubles your soul?",
+    greeting: "Welcome. I have awaited your arrival. Shall we explore the depths of what troubles your soul?",
     icon: '✧'
   }
 ]
