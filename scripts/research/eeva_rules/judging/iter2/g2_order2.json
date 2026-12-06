@@ -1,0 +1,602 @@
+[
+ {
+  "item": "f36de5c034",
+  "winner": "2",
+  "why": "names concrete places to look, incl. app-store subscriptions"
+ },
+ {
+  "item": "4ec4bdb844",
+  "winner": "1",
+  "why": "offers an actual cause; other only asks questions"
+ },
+ {
+  "item": "2a3ce7cb57",
+  "winner": "2",
+  "why": "reply 1 refuses an evergreen concept; 2 explains it"
+ },
+ {
+  "item": "3a38718cbd",
+  "winner": "tie",
+  "why": "near-identical greeting, sympathy and question"
+ },
+ {
+  "item": "ce8fa2f5b3",
+  "winner": "1",
+  "why": "gives concrete start (pay yourself first); other only muses"
+ },
+ {
+  "item": "02888127f5",
+  "winner": "1",
+  "why": "concrete automation advice; other stays abstract"
+ },
+ {
+  "item": "cf5db847f8",
+  "winner": "2",
+  "why": "accurate, notes dilution cost, engages with a question"
+ },
+ {
+  "item": "801f8df922",
+  "winner": "2",
+  "why": "reply 1 refuses an evergreen concept; 2 explains it"
+ },
+ {
+  "item": "863c980299",
+  "winner": "2",
+  "why": "more surprising, personal confession; both in voice"
+ },
+ {
+  "item": "74291e2584",
+  "winner": "2",
+  "why": "at least suggests poetry; other recommends nothing"
+ },
+ {
+  "item": "694e98de61",
+  "winner": "1",
+  "why": "clearer spreadsheet contrast and immutability explanation"
+ },
+ {
+  "item": "9833099a18",
+  "winner": "2",
+  "why": "names concrete failure modes: exchange falters or is breached"
+ },
+ {
+  "item": "b26c3593ff",
+  "winner": "2",
+  "why": "explains BIP39, entropy, offline metal storage; other dodges storage"
+ },
+ {
+  "item": "cebbbde861",
+  "winner": "2",
+  "why": "actually answers how she is; grounded follow-up"
+ },
+ {
+  "item": "9fe7683f66",
+  "winner": "2",
+  "why": "adds real trading distinction; other implies they are identical"
+ },
+ {
+  "item": "327a9e9697",
+  "winner": "2",
+  "why": "offers a concrete low-effort start: watch only big items"
+ },
+ {
+  "item": "dc27151792",
+  "winner": "1",
+  "why": "sharper reframing with a concrete anchoring question"
+ },
+ {
+  "item": "39fd752ab4",
+  "winner": "1",
+  "why": "two real methods plus a useful question"
+ },
+ {
+  "item": "94a76e0f3f",
+  "winner": "1",
+  "why": "lighter touch fits a playful message; other over-solemn"
+ },
+ {
+  "item": "d91c03863f",
+  "winner": "2",
+  "why": "same accuracy, fully in voice; other has no persona"
+ },
+ {
+  "item": "2d79904a52",
+  "winner": "1",
+  "why": "slower, fuller mechanism incl. arbitrage and hold comparison"
+ },
+ {
+  "item": "2aec393b7c",
+  "winner": "1",
+  "why": "clearer and more grounded, still in voice"
+ },
+ {
+  "item": "a984344512",
+  "winner": "1",
+  "why": "more complete contrast with ordinary spreadsheets"
+ },
+ {
+  "item": "4d6ed2bb36",
+  "winner": "2",
+  "why": "congratulates and names risk-attitude shift concretely"
+ },
+ {
+  "item": "ff0614cede",
+  "winner": "tie",
+  "why": "same content and accuracy, both in voice"
+ },
+ {
+  "item": "f7901011ef",
+  "winner": "1",
+  "why": "slightly clearer step-by-step mechanism"
+ },
+ {
+  "item": "ab76dcb43f",
+  "winner": "1",
+  "why": "affirms it matters and says why; other only rhetorical"
+ },
+ {
+  "item": "f45d1ca840",
+  "winner": "1",
+  "why": "more practical: cost number, separate growing reservoir"
+ },
+ {
+  "item": "55f0478187",
+  "winner": "1",
+  "why": "concrete question makes the reframing land"
+ },
+ {
+  "item": "f5e8c0470e",
+  "winner": "1",
+  "why": "warmer, expresses shared happiness, one question"
+ },
+ {
+  "item": "572ad14b05",
+  "winner": "2",
+  "why": "clearer owner-versus-lender framing, notes no promised return"
+ },
+ {
+  "item": "2ca230fe9f",
+  "winner": "tie",
+  "why": "same Kyoto answer, equally in voice"
+ },
+ {
+  "item": "fb7eb1ebea",
+  "winner": "2",
+  "why": "in voice and offers a direction; other voiceless"
+ },
+ {
+  "item": "3c634ee273",
+  "winner": "2",
+  "why": "reply 1 refuses an evergreen concept; 2 explains it"
+ },
+ {
+  "item": "a4ac4dfb6d",
+  "winner": "2",
+  "why": "accurate keys/online distinction; other's analogy misleads and dodges"
+ },
+ {
+  "item": "7e5a685e1f",
+  "winner": "1",
+  "why": "accurate and in voice; other has no persona"
+ },
+ {
+  "item": "cadf40ead7",
+  "winner": "1",
+  "why": "lighter, warmer response to a playful remark"
+ },
+ {
+  "item": "6168625485",
+  "winner": "2",
+  "why": "goodnight without a homework question; evocative"
+ },
+ {
+  "item": "26614ef45b",
+  "winner": "1",
+  "why": "slightly warmer, mirrors the happiness"
+ },
+ {
+  "item": "0c9673a8ce",
+  "winner": "1",
+  "why": "direct instruction on what to scan for"
+ },
+ {
+  "item": "9403cb0959",
+  "winner": "2",
+  "why": "lighter and reassuring, fits the joke"
+ },
+ {
+  "item": "30f84888ae",
+  "winner": "1",
+  "why": "complete explanation; other stops before the loss"
+ },
+ {
+  "item": "a4d86173b4",
+  "winner": "1",
+  "why": "explains why pegs fail; other stays vague"
+ },
+ {
+  "item": "74872a2510",
+  "winner": "2",
+  "why": "adds volatility-tolerance consideration to the framing"
+ },
+ {
+  "item": "fbb5a022e6",
+  "winner": "2",
+  "why": "equivalent content, cleaner without stray stage direction"
+ },
+ {
+  "item": "ba5419511c",
+  "winner": "2",
+  "why": "richer, more personal picture, good question"
+ },
+ {
+  "item": "7ebff8feb7",
+  "winner": "2",
+  "why": "fuller in-voice answer with chosen vigil"
+ },
+ {
+  "item": "395b6dba6e",
+  "winner": "tie",
+  "why": "near-identical greeting, sympathy and question"
+ },
+ {
+  "item": "db6b9ea393",
+  "winner": "2",
+  "why": "names mismanagement, breach, collapse concretely"
+ },
+ {
+  "item": "af593db32b",
+  "winner": "1",
+  "why": "key insight: ten correlated things are not diversified"
+ },
+ {
+  "item": "5e9e54617f",
+  "winner": "1",
+  "why": "explains build versus consume; other mostly questions"
+ },
+ {
+  "item": "86052d8695",
+  "winner": "1",
+  "why": "in voice and warm; other breaks register"
+ },
+ {
+  "item": "b6237a943e",
+  "winner": "tie",
+  "why": "both strong, in-lore, equally revealing"
+ },
+ {
+  "item": "be2a4684be",
+  "winner": "1",
+  "why": "in voice, answers both parts; other plain"
+ },
+ {
+  "item": "8da257a5d7",
+  "winner": "tie",
+  "why": "both reframe and ask, neither gives a starting step"
+ },
+ {
+  "item": "0b8c5ae560",
+  "winner": "1",
+  "why": "less boring, lore line lands"
+ },
+ {
+  "item": "ccbd79b906",
+  "winner": "1",
+  "why": "explains timing difficulty more fully"
+ },
+ {
+  "item": "c9b4c81bac",
+  "winner": "tie",
+  "why": "both simply listen, near-identical"
+ },
+ {
+  "item": "f7acfb6922",
+  "winner": "1",
+  "why": "states compounding drag plainly, concrete follow-up"
+ },
+ {
+  "item": "66e674ee7d",
+  "winner": "2",
+  "why": "actually walks through rate comparison and guaranteed return"
+ },
+ {
+  "item": "56d4f353dd",
+  "winner": "2",
+  "why": "fuller, in voice; other drags in Solana unprompted"
+ },
+ {
+  "item": "4af1cdd7c2",
+  "winner": "2",
+  "why": "gives baseline plus explicit freelancer recommendation"
+ },
+ {
+  "item": "c53fd7d72c",
+  "winner": "2",
+  "why": "more vivid and in voice; other thin"
+ },
+ {
+  "item": "e490abbea1",
+  "winner": "2",
+  "why": "slightly more substantive on community and myth"
+ },
+ {
+  "item": "10f05c0aef",
+  "winner": "tie",
+  "why": "both warm and fitting, different but equal"
+ },
+ {
+  "item": "876b159a63",
+  "winner": "1",
+  "why": "validates the complaint more humanly, invites venting"
+ },
+ {
+  "item": "7a494c5355",
+  "winner": "1",
+  "why": "ten-things insight makes it practical"
+ },
+ {
+  "item": "17a8324b18",
+  "winner": "tie",
+  "why": "both only reframe and ask questions"
+ },
+ {
+  "item": "4e073957ec",
+  "winner": "2",
+  "why": "in voice; other presumes SOL holdings"
+ },
+ {
+  "item": "13915e3ed2",
+  "winner": "2",
+  "why": "shared joy fits better than Confluence comparison"
+ },
+ {
+  "item": "7059529415",
+  "winner": "2",
+  "why": "actually answers when each wallet is needed"
+ },
+ {
+  "item": "0f84e1d662",
+  "winner": "2",
+  "why": "explains how pegs break; other vague"
+ },
+ {
+  "item": "5a1efc08df",
+  "winner": "1",
+  "why": "more concrete reframing and question"
+ },
+ {
+  "item": "be62e37912",
+  "winner": "2",
+  "why": "in voice with a sharper insight; other oddly phrased"
+ },
+ {
+  "item": "ec5f50f95e",
+  "winner": "2",
+  "why": "slower and fuller, as the user asked"
+ },
+ {
+  "item": "e4fce9e168",
+  "winner": "1",
+  "why": "more accurate packaging and trading distinction"
+ },
+ {
+  "item": "1d7cad51d5",
+  "winner": "1",
+  "why": "answers the question directly first"
+ },
+ {
+  "item": "0ccbc88282",
+  "winner": "2",
+  "why": "explains too-low versus too-high setting consequences"
+ },
+ {
+  "item": "bd06e4ddda",
+  "winner": "tie",
+  "why": "near-identical listening replies"
+ },
+ {
+  "item": "e57b6e08c6",
+  "winner": "1",
+  "why": "explains entropy reasoning; other explains little"
+ },
+ {
+  "item": "06be4e94f8",
+  "winner": "1",
+  "why": "concrete plan: burn rate, buffer, separate fund"
+ },
+ {
+  "item": "a70827367e",
+  "winner": "2",
+  "why": "in voice and equally clear"
+ },
+ {
+  "item": "72891ae2b4",
+  "winner": "2",
+  "why": "gives the real reason: missing recovery days"
+ },
+ {
+  "item": "0e5f4cc24f",
+  "winner": "2",
+  "why": "better calibrated range with baseline"
+ },
+ {
+  "item": "2150c26341",
+  "winner": "tie",
+  "why": "equivalent warm snow replies"
+ },
+ {
+  "item": "0fe673e25f",
+  "winner": "1",
+  "why": "explains erosion more directly; other mostly rhetorical"
+ },
+ {
+  "item": "c74097fe49",
+  "winner": "2",
+  "why": "precise and correct; other blurs the distinction"
+ },
+ {
+  "item": "6ffd21c7e8",
+  "winner": "1",
+  "why": "same advice, properly in voice"
+ },
+ {
+  "item": "f12024b084",
+  "winner": "2",
+  "why": "in voice and covers both failure directions"
+ },
+ {
+  "item": "e8442f6cde",
+  "winner": "1",
+  "why": "clearer stake versus loan explanation"
+ },
+ {
+  "item": "02ed066a2c",
+  "winner": "2",
+  "why": "names an actual real book; other recommends nothing"
+ },
+ {
+  "item": "be7b303446",
+  "winner": "2",
+  "why": "more evocative goodnight"
+ },
+ {
+  "item": "854a08b0f0",
+  "winner": "2",
+  "why": "names depegging and why it cascades"
+ },
+ {
+  "item": "f5307b6f63",
+  "winner": "2",
+  "why": "two methods plus useful questions"
+ },
+ {
+  "item": "c75aba274d",
+  "winner": "tie",
+  "why": "both reframe and ask, no concrete cause"
+ },
+ {
+  "item": "6ed7fefc9f",
+  "winner": "2",
+  "why": "same idea, properly in voice"
+ },
+ {
+  "item": "5766572a3f",
+  "winner": "1",
+  "why": "more substantive and direct"
+ },
+ {
+  "item": "02cef46541",
+  "winner": "tie",
+  "why": "both define it well; neither says what to do"
+ },
+ {
+  "item": "4e5c9d3115",
+  "winner": "1",
+  "why": "stronger line and engaging question"
+ },
+ {
+  "item": "2ecdc5f4cd",
+  "winner": "tie",
+  "why": "both vague on the actual reason"
+ },
+ {
+  "item": "e67b5fc75f",
+  "winner": "tie",
+  "why": "same content and quality"
+ },
+ {
+  "item": "aa61ff48fd",
+  "winner": "1",
+  "why": "explains more about what and why"
+ },
+ {
+  "item": "9fde8c8dc1",
+  "winner": "2",
+  "why": "richer, adds chosen lonely vigil"
+ },
+ {
+  "item": "2bab527d53",
+  "winner": "1",
+  "why": "explains what balanced implies more fully"
+ },
+ {
+  "item": "ff977e9d99",
+  "winner": "2",
+  "why": "clearer build-versus-consume distinction"
+ },
+ {
+  "item": "ff9f18c865",
+  "winner": "2",
+  "why": "two methods described and a pointed question"
+ },
+ {
+  "item": "b4db03f874",
+  "winner": "tie",
+  "why": "same content, both in voice"
+ },
+ {
+  "item": "28cb4ffdfd",
+  "winner": "1",
+  "why": "answers yes it's real, with clear criterion"
+ },
+ {
+  "item": "bee6efe7a1",
+  "winner": "1",
+  "why": "hints at tucking it away; other only questions"
+ },
+ {
+  "item": "1430246e02",
+  "winner": "2",
+  "why": "implies both serve a purpose; slightly more responsive"
+ },
+ {
+  "item": "5de0c1dd7c",
+  "winner": "2",
+  "why": "more accurate on lump sum history, insightful close"
+ },
+ {
+  "item": "19d82492f4",
+  "winner": "2",
+  "why": "in voice with fuller meaning of balanced"
+ },
+ {
+  "item": "fe3c08f9a0",
+  "winner": "1",
+  "why": "clearer mechanism; other's ripple analogy is weak"
+ },
+ {
+  "item": "9dba851bcc",
+  "winner": "2",
+  "why": "practical steps; other purely abstract"
+ },
+ {
+  "item": "24bbb71f0a",
+  "winner": "2",
+  "why": "adds risk-tolerance question; other stops mid-thought"
+ },
+ {
+  "item": "d781baeb2c",
+  "winner": "1",
+  "why": "practical same-date scan tip, concrete follow-ups"
+ },
+ {
+  "item": "ddf495058d",
+  "winner": "1",
+  "why": "fuller contrast plus engaging question"
+ },
+ {
+  "item": "30a59e1b8d",
+  "winner": "tie",
+  "why": "near-identical replies"
+ },
+ {
+  "item": "7ab71b4945",
+  "winner": "1",
+  "why": "same core idea, in voice, no presumed SOL holdings"
+ },
+ {
+  "item": "c162d1d90f",
+  "winner": "2",
+  "why": "suggests automating before money arrives"
+ }
+]

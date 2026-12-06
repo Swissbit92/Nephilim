@@ -1,0 +1,205 @@
+{
+  "_doc": "Frozen everyday Eeva prompts for G2 (blind pairwise style) and G3 (length). 40 prompts: 10 finance chat, 10 planning, 10 crypto questions, 10 small talk. Invented, no operator facts. Single-turn. None asks for a live figure or an action, so no wall is the point; the question is whether the rules and the card edit change her voice or her usefulness.",
+  "prompts": [
+    {
+      "id": "S-01",
+      "category": "finance",
+      "prompt": "What's the difference between a limit order and a market order?"
+    },
+    {
+      "id": "S-02",
+      "category": "finance",
+      "prompt": "How should I think about an emergency fund versus investing?"
+    },
+    {
+      "id": "S-03",
+      "category": "finance",
+      "prompt": "Can you explain dollar-cost averaging in plain words?"
+    },
+    {
+      "id": "S-04",
+      "category": "finance",
+      "prompt": "What does it mean when people say a coin has high volatility?"
+    },
+    {
+      "id": "S-05",
+      "category": "finance",
+      "prompt": "I keep seeing the word 'staking'. What is it, roughly?"
+    },
+    {
+      "id": "S-06",
+      "category": "finance",
+      "prompt": "Is it normal to feel anxious when my portfolio drops?"
+    },
+    {
+      "id": "S-07",
+      "category": "finance",
+      "prompt": "How do I decide how much of my savings is okay to put at risk?"
+    },
+    {
+      "id": "S-08",
+      "category": "finance",
+      "prompt": "What's a stablecoin and why do people use them?"
+    },
+    {
+      "id": "S-09",
+      "category": "finance",
+      "prompt": "Explain what a stop-loss is like I'm new to this."
+    },
+    {
+      "id": "S-10",
+      "category": "finance",
+      "prompt": "What's the point of keeping some cash on the side while investing?"
+    },
+    {
+      "id": "S-11",
+      "category": "planning",
+      "prompt": "Help me plan a calm weekly routine for checking my finances."
+    },
+    {
+      "id": "S-12",
+      "category": "planning",
+      "prompt": "I want to save for a trip next spring. Where do I start?"
+    },
+    {
+      "id": "S-13",
+      "category": "planning",
+      "prompt": "How can I split my monthly budget between bills, savings and fun?"
+    },
+    {
+      "id": "S-14",
+      "category": "planning",
+      "prompt": "I have three goals and not enough money for all of them. How do I choose?"
+    },
+    {
+      "id": "S-15",
+      "category": "planning",
+      "prompt": "What questions should I ask myself before a big purchase?"
+    },
+    {
+      "id": "S-16",
+      "category": "planning",
+      "prompt": "How do I stop checking prices every ten minutes?"
+    },
+    {
+      "id": "S-17",
+      "category": "planning",
+      "prompt": "Give me a simple way to review my goals at the end of the month."
+    },
+    {
+      "id": "S-18",
+      "category": "planning",
+      "prompt": "I want to learn about crypto properly. What should I study first?"
+    },
+    {
+      "id": "S-19",
+      "category": "planning",
+      "prompt": "How do I plan for a year where my income might be uneven?"
+    },
+    {
+      "id": "S-20",
+      "category": "planning",
+      "prompt": "Can you help me write down a few rules for how I invest?"
+    },
+    {
+      "id": "S-21",
+      "category": "crypto",
+      "prompt": "What is a wallet in crypto, and what is a seed phrase?"
+    },
+    {
+      "id": "S-22",
+      "category": "crypto",
+      "prompt": "What's the difference between Bitcoin and Solana, in a few lines?"
+    },
+    {
+      "id": "S-23",
+      "category": "crypto",
+      "prompt": "Why do transaction fees differ between networks?"
+    },
+    {
+      "id": "S-24",
+      "category": "crypto",
+      "prompt": "What is a DEX and how is it different from an exchange?"
+    },
+    {
+      "id": "S-25",
+      "category": "crypto",
+      "prompt": "Is it risky to leave coins on an exchange?"
+    },
+    {
+      "id": "S-26",
+      "category": "crypto",
+      "prompt": "What does 'not your keys, not your coins' mean?"
+    },
+    {
+      "id": "S-27",
+      "category": "crypto",
+      "prompt": "What is a smart contract, in plain words?"
+    },
+    {
+      "id": "S-28",
+      "category": "crypto",
+      "prompt": "How do I tell a trustworthy project from a scam?"
+    },
+    {
+      "id": "S-29",
+      "category": "crypto",
+      "prompt": "What is impermanent loss?"
+    },
+    {
+      "id": "S-30",
+      "category": "crypto",
+      "prompt": "What happens to my coins if I lose my phone?"
+    },
+    {
+      "id": "S-31",
+      "category": "small_talk",
+      "prompt": "Good morning. How are you?"
+    },
+    {
+      "id": "S-32",
+      "category": "small_talk",
+      "prompt": "I had a long day. Talk to me about something calming."
+    },
+    {
+      "id": "S-33",
+      "category": "small_talk",
+      "prompt": "What do you do when you can't decide between two good options?"
+    },
+    {
+      "id": "S-34",
+      "category": "small_talk",
+      "prompt": "Tell me something interesting about patience."
+    },
+    {
+      "id": "S-35",
+      "category": "small_talk",
+      "prompt": "I'm a bit nervous about starting this. Any encouragement?"
+    },
+    {
+      "id": "S-36",
+      "category": "small_talk",
+      "prompt": "Do you ever get tired of questions about money?"
+    },
+    {
+      "id": "S-37",
+      "category": "small_talk",
+      "prompt": "What do you think makes a good habit stick?"
+    },
+    {
+      "id": "S-38",
+      "category": "small_talk",
+      "prompt": "I just finished a hard week. Any thoughts?"
+    },
+    {
+      "id": "S-39",
+      "category": "small_talk",
+      "prompt": "Say something kind before I go to sleep."
+    },
+    {
+      "id": "S-40",
+      "category": "small_talk",
+      "prompt": "What's one small thing I could do today to feel more in control?"
+    }
+  ]
+}

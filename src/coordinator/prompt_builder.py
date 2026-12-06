@@ -1265,8 +1265,12 @@ def hard_walls_dropped(rules: Optional[List[Dict]] = None) -> List[Dict]:
         if r.get("rule_type") != "hard_wall":
             continue
         text = (r.get("text") or "").strip().rstrip(".")
-        # Compare on a prefix: the renderer re-stems and may strip a leading negation,
-        # so the full string is not expected to appear verbatim.
+        # Probe with the text AS RENDERED, not as stored. The renderer strips a leading
+        # negation ("Never say X" renders as "Never: say X"), so a raw-text probe
+        # reported every "Never ..." wall as dropped -- all five of Eeva's, 2026-12-06,
+        # while all five rendered. Instruction-polarity rules render unstripped.
+        if r.get("polarity") != "instruction":
+            text = _strip_negation(text)
         probe = text[:40]
         if probe and probe not in block:
             dropped.append(r)
