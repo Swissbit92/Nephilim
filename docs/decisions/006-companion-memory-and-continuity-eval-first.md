@@ -2,12 +2,64 @@
 title: Companion memory and continuity (eval-first)
 status: Accepted
 created: 2026-06-27
-last_reviewed_on: 2026-10-22
+last_reviewed_on: 2026-11-29
 review_in: 12 months
 applies_to: nephilim
 ---
 
 # ADR-006: Companion memory and continuity (eval-first)
+
+## AMENDMENT 2026-11-29 — AI-initiated outreach and emotional pull are allowed per persona (owner decision, Project Soul Vessel)
+
+The owner allows AI-initiated outreach and emotional pull. **Whether a persona
+speaks first, and how emotionally, is now a per-persona card setting, not an
+architecture rule.** Future agents must not enforce the lifted text below.
+
+**Definition.** *Emotional pull* means a persona expressing that she missed the
+owner, wants his attention or is glad he is back, in order to draw him into
+conversation, including when she speaks first.
+
+**Lifted, exactly.** Three passages are lifted, quoted verbatim:
+
+- **Phase 3**, unresolved-thread bridging: the sentence *"**No
+  unsolicited/proactive outreach** — memory-informed responsiveness only."*
+- **Gate 3**: the clause *"explicit check that no AI-initiated outreach was
+  added."* The rest of Gate 3 stands.
+- **Anti-scope**, engagement-maximizing design: the item *"AI-initiated
+  'thinking of you' outreach"*.
+
+**Standing, unchanged:**
+
+- **Phase 2:** *"Independent affective stance — not pure mirroring"* and Gate 2's
+  *"anti-amplification check"*. She may offer grounding, but never amplify a
+  negative spiral.
+- **Phase 4:** *"Graceful exit — honor 'I need space' / closure without
+  clinging; no departure-triggered retention messaging."*
+- **Anti-scope:** *"pure emotional mirroring"*.
+- **Open owner decision, standing until it is made:** the anti-scope's
+  love-bombing, variable-reward streaks and FOMO nudges, and Gate 4's audit that
+  no engagement dark pattern (including "proactive clinging") was introduced. In
+  the Soul Vessel plan this is decision D8, and it **blocks** Soul Vessel Phase 4
+  (proactivity).
+
+**Starting settings:**
+
+- **Gwen:** on, and emotional pull is wanted.
+- **Eeva:** off, or purposeful-only (reporting back on work the owner started).
+
+**Product guards the owner keeps:**
+
+- one off switch plus quiet hours;
+- Eeva never ties a financial action to the relationship;
+- **crisis routing must be built first.** This ADR's Phase 4 *"Crisis detection
+  → resource routing"* is **unbuilt**: there is no crisis detection or routing in
+  the code today. It becomes a **precondition of enabling any persona's
+  `speaks_first`**. Once built, neither the off switch nor quiet hours
+  suppresses it.
+
+Design and phases: [Project Soul Vessel plan](../architecture/SOUL_VESSEL_PLAN.md).
+
+---
 
 ## AMENDMENT 2026-10-22 — the injection line is OPEN, and the number that closed it is unrecoverable
 
