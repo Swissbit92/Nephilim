@@ -199,7 +199,7 @@ export default function LoginPage() {
               E.E.V.A. — The Primarch
             </span>
             <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.65, fontStyle: 'italic' }}>
-              "Welcome, Seeker. The Nephilim await. Authenticate to begin your ascension into the Celestial Order."
+              "Welcome. The Nephilim await. Authenticate to begin your ascension into the Celestial Order."
             </p>
           </div>
         </div>

@@ -53,7 +53,7 @@ async def get_current_user(
         return {
             "sub": "local_user",
             "email": "local@nephilim.dev",
-            "name": "Local Seeker",
+            "name": "Local User",
             "avatar": "",
         }
 
@@ -81,7 +81,7 @@ async def get_optional_user(
         return {
             "sub": "local_user",
             "email": "local@nephilim.dev",
-            "name": "Local Seeker",
+            "name": "Local User",
             "avatar": "",
         }
 

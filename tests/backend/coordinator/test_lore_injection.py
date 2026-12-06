@@ -85,7 +85,7 @@ class TestEmbeddingTier:
 class TestSeekerRankContext:
     def test_present_for_adept(self):
         out = css._build_seeker_rank_context("Adept")
-        assert "<seeker_rank>" in out and "Adept" in out
+        assert "<user_rank>" in out and "Adept" in out
 
     def test_empty_for_initiate_and_blank(self):
         assert css._build_seeker_rank_context("Initiate") == ""

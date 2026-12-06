@@ -14,4 +14,4 @@ relationships:
     target: concept-ascension
 ---
 
-Initiate is the entry rank (0 resonance) — a Seeker who has just discovered the realm. The first step of [[concept-ascension]].
+Initiate is the entry rank (0 resonance) — a newcomer who has just discovered the realm. The first step of [[concept-ascension]].

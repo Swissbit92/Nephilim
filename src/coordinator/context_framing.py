@@ -56,7 +56,7 @@ def frame_injected_context(
     name = _persona_name(persona_key, card)
     preamble = (
         f"This is what you, {name}, quietly carry from earlier conversations with "
-        "this seeker — background you already know, not a script. Let it shape what "
+        "this person — background you already know, not a script. Let it shape what "
         "you say and never recite it back as a list; keep speaking entirely in your "
         "own voice. Its plain wording is a note to yourself, not a style to copy."
     )
@@ -181,7 +181,7 @@ def frame_numbered_facts(persona_key: str, card: dict | None,
 
     preamble = (
         f"This is what you, {name}, carry from earlier conversations with this "
-        f"seeker. Never recite the list or quote its numbers back to him — it is "
+        f"person. Never recite the list or quote its numbers back to him — it is "
         f"a note to yourself, and you speak entirely in your own voice."
     )
     return ("<remembered>\n" + preamble + "\n\n" + "\n".join(lines)

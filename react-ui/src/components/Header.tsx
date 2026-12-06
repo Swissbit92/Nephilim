@@ -15,7 +15,7 @@ const Header: React.FC = () => {
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   // Get seeker info from auth context
-  const seekerName = user?.name || 'Seeker'
+  const seekerName = user?.name || 'User'
 
   // Fetch current rank from API on mount
   useEffect(() => {
@@ -202,7 +202,7 @@ const Header: React.FC = () => {
                           onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; e.currentTarget.style.color = 'rgba(255,255,255,0.92)' }}
                           onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'rgba(255,255,255,0.55)' }}
                         >
-                          👤 My Seeker Profile
+                          👤 My Profile
                         </Link>
                         <Link
                           to="/dashboard"

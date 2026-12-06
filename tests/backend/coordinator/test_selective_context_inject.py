@@ -31,7 +31,7 @@ from src.coordinator.services.chat_session_service import (
 PROFILE_CTX = "**Your history with this user:**\n- User's name: Raphael"
 EMOTIONAL_CTX = "Current Emotional Context:\n- Current mood: contemplative"
 # New prose narratives (what the M1 injection path actually consumes).
-PROFILE_NAR = "You've spoken with this seeker as Raphael 4 times before, 37 messages in all."
+PROFILE_NAR = "You've spoken with this person as Raphael 4 times before, 37 messages in all."
 EMOTIONAL_NAR = "The bond between you is comfortable and warm. Right now they seem contemplative."
 
 _FRAME_MARKER = "quietly carry from earlier conversations"
@@ -177,7 +177,7 @@ def test_flag_on_excludes_nonempty_rank_block():
     body = _run_and_capture(_settings(inject=True, rank_enabled=True))
     ctx = body.extra_system_context or ""
     assert rank_block not in ctx
-    assert "<seeker_rank>" not in ctx
+    assert "<user_rank>" not in ctx
 
 
 def test_flag_off_injects_nothing():
