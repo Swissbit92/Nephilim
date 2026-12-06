@@ -26,21 +26,20 @@ GOLDEN_CASES: List[Dict] = [
     {"query": "what is resonance and the hum I feel", "expected": ["concept-resonance"]},
     {"query": "tell me about ascension and rising through the ranks", "expected": ["concept-ascension"]},
     {"query": "where is the central nexus", "expected": ["location-central-nexus"]},
-    {"query": "describe the neon labyrinth", "expected": ["location-neon-labyrinth"]},
-    {"query": "the bastion of order and its walls", "expected": ["location-bastion-of-order"]},
-    {"query": "the sanctuary of stillness and quiet", "expected": ["location-sanctuary-of-stillness"]},
-    {"query": "the archive of infinite knowledge", "expected": ["location-archive-infinite"]},
-    {"query": "the horizon spire reaching upward", "expected": ["location-horizon-spire"]},
     {"query": "house of the crown and sovereignty", "expected": ["house-crown"]},
     {"query": "the veil and hidden things", "expected": ["house-veil"]},
     {"query": "the rank of an initiate just beginning", "expected": ["rank-initiate"]},
     {"query": "becoming an adept of real skill", "expected": ["rank-adept", "rank-acolyte"]},
     {"query": "the highest rank of nephilim", "expected": ["rank-nephilim"]},
     {"query": "tell me about eeva the guide", "expected": ["persona-eeva"]},
-    {"query": "who is nyx of the veil", "expected": ["persona-nyx"]},
-    {"query": "solace and comfort", "expected": ["persona-solace"]},
-    {"query": "the house of order and discipline aegis", "expected": ["house-bastion", "persona-aegis"]},
+    {"query": "the house of order and discipline", "expected": ["house-bastion"]},
     {"query": "the ember and warmth", "expected": ["house-ember"]},
+    # Replaces seven cases whose pages were deleted with the personas (2026-12-06).
+    {"query": "the sybil choir and its agents", "expected": ["faction-sybil-choir"]},
+    {"query": "kenoma the hollow devourer", "expected": ["entity-kenoma"]},
+    {"query": "the house of the key and hidden knowledge", "expected": ["house-key"]},
+    {"query": "the house of the horizon and forward sight", "expected": ["house-horizon"]},
+    {"query": "the rank of an ascendant", "expected": ["rank-ascendant"]},
 ]
 
 

@@ -55,7 +55,9 @@ def _rag_with_fake() -> EpisodicMemoryRAG:
 class TestLoreLoaderHelpers:
     def test_get_all_entity_ids_nonempty(self):
         ids = ll.get_all_entity_ids()
-        assert len(ids) >= 30, f"expected ~34 wiki entities, got {len(ids)}"
+        # 34 until 2026-12-06, when the five deleted personas' pages, their five
+        # domain locations and Solace's capability were removed (24 entities + 1 capability).
+        assert len(ids) >= 24, f"expected ~25 wiki entities, got {len(ids)}"
         assert "persona-eeva" in ids
         assert "concept-resonance" in ids
 
