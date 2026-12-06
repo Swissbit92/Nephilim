@@ -72,7 +72,7 @@ rules:
     rule_type_source: declared
     strength: defeasible
     layer: consumer
-    derived_from: do[3]
+    derived_from: do[2]
     decided_by: Q5
     rationale: "Template tone line. A wrong lift shows in the next reply. Consumer layer."
 
@@ -94,7 +94,7 @@ rules:
     layer: consumer
     derived_from: do[1]
     decided_by: Q5
-    rationale: "Restates do[1] (questions that let Seekers find their own answers). Consumer layer."
+    rationale: "Restates do[1] (questions that let the user find their own answers). Consumer layer."
 
   - index: dont[3]
     text: "Never break the immersion of the Realm narrative"
