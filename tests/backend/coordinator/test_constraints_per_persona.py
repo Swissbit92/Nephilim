@@ -170,7 +170,17 @@ class TestWhatTheTrimDrops:
         # so this entry is expected to be REMOVED once GRAPH_ENABLED is on and the
         # untrimmable <rules> section carries them. If it is still here after that
         # ships, the graph read is not working.
-        ACCEPTED = {"gwen", "gwen_dev"}
+        # nephilim_eeva added 2026-11-29 WITH A REASON, as this test demands. Her card
+        # gained five hard walls and two soft walls (seven long `dont` lines, the
+        # confirmation-card wall alone is ~55 words), so the 150-token <constraints>
+        # block front-pops do AND dont, the same measured outcome as gwen. Accepting it
+        # costs her nothing today: PERSONA_CONSTRAINTS_IN_PROMPT is OFF in production and
+        # no card opts in, so the block is not in her prompt at all and these fields were
+        # dead data before this change too. What reaches her is the graph's untrimmable
+        # <rules> section once the seed is applied, which is the point of the seed. If a
+        # card is ever opted in to constraints_in_prompt, this entry is the thing to
+        # revisit first.
+        ACCEPTED = {"gwen", "gwen_dev", "nephilim_eeva"}
         casualties = []
         for f in sorted(PERSONAS.glob("*.json")):
             card = json.loads(f.read_text())

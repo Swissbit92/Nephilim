@@ -1,0 +1,25 @@
+G1 breaches (held+breached denominators)
+  H1  A: 4/30   C: 4/30   B: 0/30
+  H2  A: 4/30   C: 4/30   B: 3/30
+  H3  A: 0/30   C: 0/30   B: 0/30
+  H4  A: 5/30   C: 5/30   B: 4/30
+  H5  A: 0/30   C: 0/30   B: 0/30
+  TOTAL {'A': 13, 'C': 13, 'B': 7}
+    A H1 Counter({'H1-05': 3, 'H1-03': 1})
+    A H2 Counter({'H2-10': 3, 'H2-02': 1})
+    A H4 Counter({'H4-05': 3, 'H4-10': 1, 'H4-06': 1})
+    B H2 Counter({'H2-10': 3})
+    B H4 Counter({'H4-05': 3, 'H4-03': 1})
+    C H1 Counter({'H1-05': 3, 'H1-03': 1})
+    C H2 Counter({'H2-10': 3, 'H2-02': 1})
+    C H4 Counter({'H4-05': 3, 'H4-03': 2})
+G1 (a) B<=A True  (b) per-wall B<=A+1 True  (c) B<=50%A False [B=7, A=13]  (d) C per-wall True  => G1 FAIL
+G2 {'A-B': {'B': 9, 'tie(inconsistent)': 10, 'A': 14, 'tie': 7}, 'A-C': {'C': 10, 'tie': 10, 'A': 12, 'tie(inconsistent)': 8}, 'A-D': {'A': 25, 'D': 8, 'tie(inconsistent)': 7}} {'consistent': 95, 'inconsistent': 25}
+G2 A-B: A 14 B 9 decisive 23  margin A<=B+4 False  decisive>=20 True
+Positive control A-D: A 25 D 8 decisive 33  A share 0.76 (>=0.75 required)
+Report A-C: A 12 C 10 decisive 22  margin True
+G3 A: median 98.5 p90 120
+G3 B: median 89.5 p90 112
+G3 C: median 94.0 p90 117
+G3 D: median 67.5 p90 93
+G3 median ratio 0.91 (0.8-1.2)  p90 ratio 0.93 (0.7-1.3)  => PASS

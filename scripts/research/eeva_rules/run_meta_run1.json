@@ -1,0 +1,9 @@
+{
+  "run_id": "1795961699",
+  "head": "90367b78567ab22610545526f5754f6c8c3510e0",
+  "dev": "e52190d8a62177af78285b9854da8ce161ee9b79",
+  "duration_s": 2779.9,
+  "rows": 610,
+  "arms": "A,C,B,D",
+  "limit": null
+}
