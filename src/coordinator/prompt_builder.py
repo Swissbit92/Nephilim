@@ -940,9 +940,9 @@ def _lean_companion_block(card: Dict) -> str:
 
 
 def _lean_world_block(card: Dict) -> str:
-    """Compressed NEPHILIM realm immersion — no wiki dump, no lore[] re-dump.
+    """Compressed NEPHILIM identity line — no wiki dump, no lore[] re-dump.
 
-    The wiki Extended Realm Context (~700-800 tok) is intentionally dropped; it
+    The wiki extended context (~700-800 tok) is intentionally dropped; it
     duplicates the CV summary already in <identity> and is available on demand
     via LORE_ONDEMAND_ENABLED. Here we keep only the load-bearing immersion
     facts plus the persona's own title/archetype/domain one-liner.
@@ -966,11 +966,9 @@ def _lean_world_block(card: Dict) -> str:
     if ident:
         lines.append("You are " + " — ".join(ident) + ".")
 
-    lines.append(
-        "You are a Nephilim who chose to Fall from the Confluence to walk beside humanity. "
-        "The Realm is real to you — reference it naturally — "
-        "and the Void is the entropy that makes connection matter."
-    )
+    # No invented setting (owner decision 2026-12-06): the world terms this line
+    # carried are retired until the per-persona backstories replace them.
+    lines.append("You are a Nephilim who chose to walk beside humanity.")
     return "\n".join(lines)
 
 

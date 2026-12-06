@@ -31,7 +31,7 @@ def test_no_shipped_system_prompt_says_seeker(persona):
 def test_eeva_prompt_still_carries_world_and_wallet_blocks():
     """Not vacuous: the blocks that used to carry the word still render for her."""
     prompt = pb.build_system_prompt("nephilim_eeva")
-    assert "The Realm is real to you" in prompt
+    assert "You are a Nephilim who chose to walk beside humanity." in prompt
     assert "USER WALLET STATE" in prompt
 
 

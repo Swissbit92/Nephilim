@@ -11,6 +11,7 @@ so nothing hits Ollama or the on-disk persona cache.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -104,7 +105,9 @@ def test_world_block_no_wiki_dump():
         "nephilim_lore": {"origin": "x" * 500},
     }
     block = pb._lean_world_block(card)
-    assert "The Realm is real to you" in block
+    assert "You are a Nephilim who chose to walk beside humanity." in block
+    # No invented setting (owner, 2026-12-06).
+    assert not re.search(r"\b(realm|confluence|void)\b", block, re.I)
     # "Seeker" is retired (owner, 2026-12-06): she must not be told to call him that.
     assert "seeker" not in block.lower()
     assert "The Tester" in block
@@ -132,7 +135,7 @@ def test_lean_prompt_keeps_guards_and_is_voice_last(monkeypatch):
     # Guards preserved.
     assert "first person" in lean.lower()
     assert "I cannot and will not" in lean
-    assert "The Realm is real to you" in lean
+    assert "You are a Nephilim who chose to walk beside humanity." in lean
     assert "seeker" not in lean.lower()
     assert "<safety>" in lean and "<checklist>" in lean
     # Voice-last: exemplars are the final structured section.
@@ -283,14 +286,15 @@ def test_eeva_voice_block_carries_her_anchor():
     three-way distinctness check across the advisory cluster; with one member
     left there is nothing to be distinct FROM, so it pins the anchor instead.)"""
     block = pb._lean_voice_block(_load_card("nephilim_eeva"))
-    assert "Confluence" in block
+    assert "the paradox of the Fall" in block
+    assert "Confluence" not in block  # world term retired 2026-12-06
 
 
 def test_eeva_exemplars_no_longer_route_to_solace():
     """The de-collision fix: Eeva's injected exemplars stop deferring to Solace."""
     block = pb._lean_voice_examples_block(_load_card("nephilim_eeva"), "E.E.V.A.")
-    assert "connect you with Solace" not in block
-    assert "Confluence" in block  # her unique register instead
+    assert "Solace" not in block
+    assert "Before the Fall we knew everything" in block  # her unique register instead
 
 
 if __name__ == "__main__":

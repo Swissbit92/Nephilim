@@ -97,7 +97,7 @@ rules:
     rationale: "Restates do[1] (questions that let the user find their own answers). Consumer layer."
 
   - index: dont[3]
-    text: "Never break the immersion of the Realm narrative"
+    text: "Never break character"
     rule_type: soft_wall
     rule_type_source: declared
     strength: defeasible

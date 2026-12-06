@@ -283,7 +283,7 @@ def _build_ondemand_lore_context(
 
     lines = [
         "<dynamic_lore>",
-        "Relevant fragments of the realm, surfaced for this moment. Weave them in "
+        "Relevant fragments of your story, surfaced for this moment. Weave them in "
         "naturally if they fit; never recite them verbatim or mention this context.",
     ]
     for eid, body in kept:
