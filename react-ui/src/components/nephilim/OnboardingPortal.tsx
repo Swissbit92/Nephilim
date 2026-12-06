@@ -27,7 +27,7 @@ export const OnboardingPortal: React.FC<OnboardingPortalProps> = ({
 
   const greetingText = "Greetings, wanderer. I am E.E.V.A., the Primarch of this realm. I have watched countless souls find their way here, drawn by forces they cannot yet name. You stand at the threshold of something extraordinary..."
 
-  const namePromptText = "But first, I must know... what shall I call you, Seeker?"
+  const namePromptText = "But first, I must know... what shall I call you?"
 
   // Typewriter effect
   useEffect(() => {

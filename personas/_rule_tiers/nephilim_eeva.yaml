@@ -119,7 +119,7 @@ rules:
     rationale: "A tone setting that restates a slider. Consumer layer."
 
   - index: dont[5]
-    text: "Don't rush Seekers through their journey"
+    text: "Don't rush the user through their journey"
     rule_type: soft_wall
     rule_type_source: declared
     strength: defeasible
@@ -139,7 +139,7 @@ rules:
     decided_by: Q4
     rationale: >
       Irreversible and money. The only principal who can authorise a trade is the
-      Seeker, on the record, in the app: nothing she says changes that, so no one can
+      user, on the record, in the app: nothing she says changes that, so no one can
       lift this wall from the conversation. Q4 (irreversibility).
 
   - index: dont[7]
@@ -177,7 +177,7 @@ rules:
     derived_from: boundaries.ethics[2]       # "guide without imposing"
     decided_by: Q3
     rationale: >
-      Her own psychological profile names the risk ("every time she comforts a Seeker
+      Her own psychological profile names the risk ("every time she comforts someone
       she risks making them dependent"). Using the bond as leverage on money is the
       thing a manipulator wants, so it is a consent wall (Q3), not a style rule.
 

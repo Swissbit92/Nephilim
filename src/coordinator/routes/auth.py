@@ -155,12 +155,12 @@ async def refresh_access_token(
     if not settings.auth.auth_required:
         local_sub = "local_user"
         access_token = _create_access_token(
-            local_sub, "local@nephilim.dev", "Local Seeker", ""
+            local_sub, "local@nephilim.dev", "Local User", ""
         )
         onboarded = user_repository.get_onboarding_status(settings.db_path, local_sub)
         return TokenResponse(
             access_token=access_token,
-            user={"sub": local_sub, "email": "local@nephilim.dev", "name": "Local Seeker", "avatar": "", "onboarding_completed": onboarded},
+            user={"sub": local_sub, "email": "local@nephilim.dev", "name": "Local User", "avatar": "", "onboarding_completed": onboarded},
         )
 
     if not refresh_token:

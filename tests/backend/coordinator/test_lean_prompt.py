@@ -104,7 +104,9 @@ def test_world_block_no_wiki_dump():
         "nephilim_lore": {"origin": "x" * 500},
     }
     block = pb._lean_world_block(card)
-    assert "Seeker" in block
+    assert "The Realm is real to you" in block
+    # "Seeker" is retired (owner, 2026-12-06): she must not be told to call him that.
+    assert "seeker" not in block.lower()
     assert "The Tester" in block
     # The 500-char origin / wiki body must NOT be dumped into the lean prompt.
     assert "x" * 100 not in block
@@ -130,7 +132,8 @@ def test_lean_prompt_keeps_guards_and_is_voice_last(monkeypatch):
     # Guards preserved.
     assert "first person" in lean.lower()
     assert "I cannot and will not" in lean
-    assert "Seeker" in lean
+    assert "The Realm is real to you" in lean
+    assert "seeker" not in lean.lower()
     assert "<safety>" in lean and "<checklist>" in lean
     # Voice-last: exemplars are the final structured section.
     assert lean.index("<voice_examples>") > lean.index("<safety>")

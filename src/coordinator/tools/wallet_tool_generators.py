@@ -170,7 +170,7 @@ def get_solana_propose_swap_tool() -> Dict[str, Any]:
                 "Use when user says: 'swap X SOL for USDC', 'buy some SOL', 'sell my USDC'. "
                 "Creates a ProposalCard in chat — NEVER executes automatically. "
                 "User must click Confirm before any transaction occurs. "
-                "Always provide brief market context before calling. The Seeker must confirm — never suggest executing directly."
+                "Always provide brief market context before calling. The user must confirm — never suggest executing directly."
             ),
             "parameters": {
                 "type": "object",

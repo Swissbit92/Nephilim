@@ -143,7 +143,7 @@ def progression_participant(card: dict | None) -> bool:
 
     Deliberately NOT the same question as realm immersion. ``_lean_world_block``
     decides separately whether to tell a persona she is a Fallen Nephilim in the
-    Realm who addresses the user as "Seeker", and it already has its own
+    Realm, and it already has its own
     card-driven override (``nephilim_lore``). Collapsing the two would mean a
     persona could not accrue affinity without also being handed an origin story —
     which for gwen would contradict a rule her own card states.

@@ -116,7 +116,7 @@ def set_seeker_faction(user_id: str, body: SetFactionBody, repo: SeekerProgressi
     )
 
     if not updated:
-        raise HTTPException(status_code=404, detail="Seeker not found")
+        raise HTTPException(status_code=404, detail="User not found")
 
     return {"status": "success", "faction_primary": body.faction_primary.lower()}
 

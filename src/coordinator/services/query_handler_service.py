@@ -129,7 +129,7 @@ class QueryHandlerService:
 
         lines = [
             "",
-            "## SEEKER WALLET STATE (GROUND TRUTH — use ONLY these values)",
+            "## USER WALLET STATE (GROUND TRUTH — use ONLY these values)",
         ]
 
         active_count = len(registry_wallets)
@@ -174,16 +174,16 @@ class QueryHandlerService:
             lines.extend([
                 "",
                 "RULES:",
-                f"- The Seeker can create {remaining} more wallet(s) (max {MAX_ACTIVE_WALLETS}). "
+                f"- The user can create {remaining} more wallet(s) (max {MAX_ACTIVE_WALLETS}). "
                 + ("If at limit, they must delete one first." if remaining == 0 else ""),
                 "- For CURRENT balances, ALWAYS call wallet_get_balances. Above values are cached.",
-                "- If a wallet shows LOCKED, tell the Seeker to unlock it before trading.",
+                "- If a wallet shows LOCKED, tell the user to unlock it before trading.",
                 "- Never invent wallet addresses, names, balances, or trade history.",
                 "- When asked for a wallet address, give the FULL address shown above — never truncate it.",
             ])
         else:
             lines.extend([
-                f"The Seeker has NO active wallet (0 of {MAX_ACTIVE_WALLETS} slots used).",
+                f"The user has NO active wallet (0 of {MAX_ACTIVE_WALLETS} slots used).",
                 "Do NOT invent wallet addresses, names, or balances.",
                 "If asked about their wallet, tell them they need to create one first.",
             ])

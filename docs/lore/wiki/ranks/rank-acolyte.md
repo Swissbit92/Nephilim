@@ -14,4 +14,4 @@ relationships:
     target: concept-ascension
 ---
 
-Acolyte (100 resonance) is a committed Seeker beginning the path of [[concept-ascension]].
+Acolyte (100 resonance) is a committed user beginning the path of [[concept-ascension]].

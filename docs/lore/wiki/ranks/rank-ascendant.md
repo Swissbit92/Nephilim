@@ -14,4 +14,4 @@ relationships:
     target: concept-ascension
 ---
 
-Ascendant (750 resonance) is an advanced Seeker who unlocks cross-Nephilim lore on the path of [[concept-ascension]].
+Ascendant (750 resonance) is an advanced user who unlocks cross-Nephilim lore on the path of [[concept-ascension]].

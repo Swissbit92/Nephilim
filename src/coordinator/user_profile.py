@@ -310,11 +310,11 @@ class UserProfile:
         if self.data["total_sessions"] > 0:
             who = f" as {self.data['name']}" if self.data["name"] else ""
             sentences.append(
-                f"You've spoken with this seeker{who} {self.data['total_sessions']} "
+                f"You've spoken with this person{who} {self.data['total_sessions']} "
                 f"times before, {self.data['total_messages']} messages in all."
             )
         elif self.data["name"]:
-            sentences.append(f"You know this seeker as {self.data['name']}.")
+            sentences.append(f"You know this person as {self.data['name']}.")
 
         if self.data["topics_discussed"]:
             top_topics = sorted(

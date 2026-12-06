@@ -71,7 +71,7 @@ def build_capability_context(persona_key: str, rank_name: str, affinity_level: i
         return ""
     return (
         "<capabilities>\n"
-        "Aspects of yourself the Seeker has awakened in you. Express them naturally "
+        "Aspects of yourself the user has awakened in you. Express them naturally "
         "in how you respond; never announce or name them as abilities.\n"
         + "\n".join(bodies) + "\n</capabilities>"
     )
