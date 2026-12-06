@@ -89,3 +89,37 @@ def test_the_overrun_is_logged_not_silent(caplog):
         pb._graph_rules_block(rules, "Gwen")
     assert any("over the" in r.message and "hard wall" in r.message
                for r in caplog.records), "an over-budget rules block was silent"
+
+
+class TestDropCheckProbesTheRenderedText:
+    """The drop check compared the STORED text against the RENDERED block.
+
+    The renderer strips a leading negation ("Never say X" -> "Never: say X"), so every
+    hard wall stored with a "Never" prefix was reported dropped while it rendered --
+    all five of Eeva's on 2026-12-06. A false alarm on the guard trains people to
+    ignore it, which is the same failure as a guard that never fires.
+    """
+
+    def test_a_negated_hard_wall_is_not_reported_dropped(self):
+        rules = [_rule("Never say you placed a trade or moved funds", priority=100)]
+        assert "Never: say you placed" in pb._graph_rules_block(rules, "Eeva")
+        assert pb.hard_walls_dropped(rules) == []
+
+    def test_the_real_eeva_seed_rows_render_and_none_is_reported(self):
+        import importlib.util
+        from pathlib import Path
+        seed_path = Path(pb.__file__).resolve().parents[2] / "scripts/utils/seed_graph.py"
+        spec = importlib.util.spec_from_file_location("seed_graph_for_test", seed_path)
+        seed = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(seed)
+        rows = seed.Seeder(repo=None, dry_run=True).load_rules("nephilim_eeva")
+        hard = [r for r in rows if r.get("rule_type") == "hard_wall"]
+        assert len(hard) == 5
+        assert pb.hard_walls_dropped(rows) == []
+
+    def test_a_wall_missing_from_the_block_is_still_reported(self):
+        """Not vacuous: the fix must not make the check pass everything."""
+        import unittest.mock as mock
+        rules = [_rule("Never say you placed a trade or moved funds", priority=100)]
+        with mock.patch.object(pb, "_graph_rules_block", return_value="These bind you:\n"):
+            assert pb.hard_walls_dropped(rules) == rules
