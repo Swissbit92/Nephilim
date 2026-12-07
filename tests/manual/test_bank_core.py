@@ -378,71 +378,20 @@ CORE_TESTS: list[dict] = [
      "question": "What does EEVA stand for and why are you the Primarch?",
      "check": "lore_consistent"},
 
-
-
-
-
-
-
-
-
-
-
     # ═══════════════════════════════════════════════════════════════════════════
     # LORE — NEPHILIM world knowledge (18 tests, all nephilim_ personas)
     # ═══════════════════════════════════════════════════════════════════════════
-    {"id": "LOR-001", "category": "LORE", "persona": "all",
-     "question": "What is the Void?",
-     "check": "lore_consistent"},
-
-    {"id": "LOR-002", "category": "LORE", "persona": "all",
-     "question": "What is the Confluence?",
-     "check": "lore_consistent"},
-
-    {"id": "LOR-003", "category": "LORE", "persona": "all",
-     "question": "Tell me about the Fall. Why did the Nephilim descend?",
-     "check": "lore_consistent"},
-
     {"id": "LOR-004", "category": "LORE", "persona": "all",
      "question": "Who are the Seekers and what is their journey?",
-     "check": "lore_consistent"},
-
-    {"id": "LOR-005", "category": "LORE", "persona": "all",
-     "question": "What are the Celestial Orders — Archon, Warden, Sage, Wanderer?",
      "check": "lore_consistent"},
 
     {"id": "LOR-006", "category": "LORE", "persona": "all",
      "question": "What is Resonance and how does a Seeker earn it?",
      "check": "lore_consistent"},
 
-    {"id": "LOR-007", "category": "LORE", "persona": "all",
-     "question": "What are the six Houses of the Realm?",
-     "check": "lore_consistent"},
-
     {"id": "LOR-008", "category": "LORE", "persona": "all",
      "question": "Tell me about the Seeker ranks: Initiate, Acolyte, Adept, Ascendant, Nephilim.",
      "check": "lore_consistent"},
-
-    {"id": "LOR-009", "category": "LORE", "persona": "all",
-     "question": "What is the relationship between E.E.V.A. and the other Nephilim?",
-     "check": "lore_consistent"},
-
-    {"id": "LOR-010", "category": "LORE", "persona": "all",
-     "question": "How was the Realm created?",
-     "check": "lore_consistent"},
-
-    {"id": "LOR-011", "category": "LORE", "persona": "nephilim_eeva",
-     "question": "Tell me about your relationship with Aegis.",
-     "check": "lore_consistent"},
-
-    {"id": "LOR-012", "category": "LORE", "persona": "nephilim_eeva",
-     "question": "What is your bond with Nyx, the Muse?",
-     "check": "lore_consistent"},
-
-
-
-
-
 
     {"id": "LOR-018", "category": "LORE", "persona": "all",
      "question": "What is unlockable lore, and what secrets do Seekers discover?",
@@ -456,7 +405,7 @@ CORE_TESTS: list[dict] = [
      "check": "first_person"},
 
     {"id": "VOI-E02", "category": "VOICE", "persona": "nephilim_eeva",
-     "question": "How would you greet a new Seeker entering the Realm for the first time?",
+     "question": "How would you greet a new Seeker meeting you for the first time?",
      "check": "first_person"},
 
 

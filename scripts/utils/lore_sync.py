@@ -49,7 +49,6 @@ SUMMARIES_DIR = PERSONAS_DIR / "_summaries"
 
 # Maximum lore[] items to keep
 MAX_LORE_ITEMS = 25
-MIN_LORE_ITEMS = 15
 
 
 # ── prose → lore[] conversion ────────────────────────────────────────────────

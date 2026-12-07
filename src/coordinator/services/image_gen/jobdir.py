@@ -24,10 +24,6 @@ from ..media_storage import MediaStorageError, media_root
 _JOB_ID_RE = re.compile(r"[0-9a-f]{32}")
 
 
-def job_root() -> Path:
-    return media_root() / "jobs"
-
-
 def job_dir(job_id: str) -> Path:
     """Resolve a job's directory, refusing anything that escapes the root."""
     if not isinstance(job_id, str) or not _JOB_ID_RE.fullmatch(job_id):

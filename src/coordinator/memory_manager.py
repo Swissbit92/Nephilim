@@ -310,7 +310,6 @@ class MemoryManager:
             return selected
 
         # Select additional messages by importance score
-        remaining_budget = available_tokens - must_include_tokens
         optional_messages = [
             sm for sm in scored_messages
             if sm["index"] not in must_include_indices

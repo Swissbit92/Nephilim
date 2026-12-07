@@ -12,7 +12,6 @@ test.describe('Phase 8 Final Gap Tests', () => {
       localStorage.setItem('nephilim_user_id', 'default_seeker')
       localStorage.setItem('nephilim_user_name', 'TestSeeker')
       localStorage.setItem('nephilim_onboarding_complete', 'true')
-      localStorage.setItem('nephilim_faction', 'house_aegis')
     })
   })
 

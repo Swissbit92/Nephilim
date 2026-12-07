@@ -2,7 +2,7 @@
 title: UI Testing Baseline — Jupiter Wallet Flow
 status: completed
 created: 2026-04-03
-last_reviewed_on: 2026-04-19
+last_reviewed_on: 2026-12-07
 review_in: 24 months
 applies_to: nephilim
 ---

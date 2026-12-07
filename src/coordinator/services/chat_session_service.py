@@ -161,9 +161,6 @@ def _build_unlocked_lore_context(
         if not unlockable_lore:
             return ""
 
-        # Build lookup from fragment_id -> fragment dict
-        frag_lookup = {f["fragment_id"]: f for f in unlockable_lore if f.get("fragment_id")}
-
         # Join DB unlocks with JSON fragment text, sort by messages_required (chronological order)
         matched = []
         unlocked_ids = {row["fragment_id"] for row in unlocked_rows}
@@ -1309,7 +1306,7 @@ def _track_nephilim_progression(
 
         # Phase-2 fix: deepen affinity_level (+1/exchange after the drive-by gate)
         # so affinity-gated lore can actually unlock. Returns milestone if crossed.
-        affinity_result = seeker_progression_repo.increment_affinity(
+        seeker_progression_repo.increment_affinity(
             user_id=effective_user_id,
             persona_key=canonical_key,
             amount=1,

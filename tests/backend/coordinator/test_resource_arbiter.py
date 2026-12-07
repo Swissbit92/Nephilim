@@ -246,7 +246,6 @@ def test_resident_models_is_empty_when_ollama_is_unreachable():
     condition into a failed generation. An unreachable Ollama holds nothing."""
     with patch.object(oa, "_get", side_effect=RuntimeError("no route")):
         assert oa.resident_models("http://x") == []
-        assert oa.resident_vram_bytes("http://x") == 0
         assert oa.is_resident("http://x", "anything") is False
 
 

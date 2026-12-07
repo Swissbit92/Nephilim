@@ -2,7 +2,7 @@
  * Client-side heuristics for predicting when web search will be triggered.
  * Mirrors backend keyword logic from src/coordinator/tool_definitions.py
  *
- * This is used to show SearchIndicator proactively before backend responds.
+ * Used by ChatContext to predict a web search before the backend responds.
  * Accuracy: ~85-90% (matches backend keyword filtering)
  */
 

@@ -384,8 +384,6 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(pytest.mark.e2e)
         elif "evaluation" in str(item.fspath):
             item.add_marker(pytest.mark.evaluation)
-        elif "exploration" in str(item.fspath):
-            item.add_marker(pytest.mark.skip(reason="Exploration test - not for CI"))
         else:
             item.add_marker(pytest.mark.unit)
 

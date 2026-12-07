@@ -293,23 +293,23 @@ class TestPersonaAffinity:
 
     def test_create_affinity_auto_creates_seeker(self, repo):
         """create_affinity should call get_or_create_seeker."""
-        affinity = repo.create_affinity("auto_user", "nyx")
+        affinity = repo.create_affinity("auto_user", "persona_a")
         assert affinity["user_id"] == "auto_user"
         profile = repo.get_seeker_profile("auto_user")
         assert profile is not None
 
     def test_get_or_create_affinity_creates_when_absent(self, repo):
-        affinity = repo.get_or_create_affinity("new_user", "cipher")
-        assert affinity["persona_key"] == "cipher"
+        affinity = repo.get_or_create_affinity("new_user", "persona_b")
+        assert affinity["persona_key"] == "persona_b"
         assert affinity["messages_count"] == 0
 
     def test_get_or_create_affinity_idempotent(self, repo):
-        a1 = repo.get_or_create_affinity("user_b", "solace")
-        a2 = repo.get_or_create_affinity("user_b", "solace")
+        a1 = repo.get_or_create_affinity("user_b", "persona_c")
+        a2 = repo.get_or_create_affinity("user_b", "persona_c")
         assert a1["persona_key"] == a2["persona_key"]
         rows = repo._fetchall_list(
             "SELECT * FROM persona_affinity WHERE user_id = ? AND persona_key = ?",
-            ("user_b", "solace"),
+            ("user_b", "persona_c"),
         )
         assert len(rows) == 1
 
@@ -323,21 +323,21 @@ class TestPersonaAffinity:
 
     def test_get_affinity_returns_existing(self, repo):
         repo.create_seeker_profile("user_c")
-        repo.create_affinity("user_c", "aegis")
-        affinity = repo.get_affinity("user_c", "aegis")
+        repo.create_affinity("user_c", "persona_d")
+        affinity = repo.get_affinity("user_c", "persona_d")
         assert affinity is not None
-        assert affinity["persona_key"] == "aegis"
+        assert affinity["persona_key"] == "persona_d"
 
     def test_increment_messages_increases_count(self, repo):
         repo.create_seeker_profile("msg_user")
-        repo.create_affinity("msg_user", "aurora")
-        result = repo.increment_messages("msg_user", "aurora", count=5)
+        repo.create_affinity("msg_user", "persona_e")
+        result = repo.increment_messages("msg_user", "persona_e", count=5)
         assert result["messages_count"] == 5
 
     def test_increment_messages_accumulates(self, repo):
         repo.create_seeker_profile("msg_acc")
-        repo.increment_messages("msg_acc", "nyx", count=3)
-        result = repo.increment_messages("msg_acc", "nyx", count=7)
+        repo.increment_messages("msg_acc", "persona_a", count=3)
+        result = repo.increment_messages("msg_acc", "persona_a", count=7)
         assert result["messages_count"] == 10
 
     def test_increment_messages_sets_last_conversation(self, repo):
@@ -369,16 +369,16 @@ class TestPersonaAffinity:
     def test_get_all_affinities_returns_all(self, repo):
         repo.create_seeker_profile("aff_multi")
         repo.create_affinity("aff_multi", "eeva")
-        repo.create_affinity("aff_multi", "nyx")
-        repo.create_affinity("aff_multi", "cipher")
+        repo.create_affinity("aff_multi", "persona_a")
+        repo.create_affinity("aff_multi", "persona_b")
         result = repo.get_all_affinities("aff_multi")
         assert len(result) == 3
 
     def test_get_all_affinities_ordered_by_messages_desc(self, repo):
         repo.create_seeker_profile("aff_order")
         repo.increment_messages("aff_order", "eeva", count=10)
-        repo.increment_messages("aff_order", "nyx", count=2)
-        repo.increment_messages("aff_order", "cipher", count=7)
+        repo.increment_messages("aff_order", "persona_a", count=2)
+        repo.increment_messages("aff_order", "persona_b", count=7)
         result = repo.get_all_affinities("aff_order")
         counts = [r["messages_count"] for r in result]
         assert counts == sorted(counts, reverse=True)
@@ -406,7 +406,7 @@ class TestLoreUnlock:
         assert result is False
 
     def test_unlock_lore_auto_creates_seeker(self, repo):
-        repo.unlock_lore("auto_lore_user", "nyx", "frag_x")
+        repo.unlock_lore("auto_lore_user", "persona_a", "frag_x")
         profile = repo.get_seeker_profile("auto_lore_user")
         assert profile is not None
 
@@ -425,7 +425,7 @@ class TestLoreUnlock:
         """fragment_id unlocked for one persona should not appear unlocked for another."""
         repo.create_seeker_profile("lore_persona_check")
         repo.unlock_lore("lore_persona_check", "eeva", "shared_frag")
-        result = repo.is_lore_unlocked("lore_persona_check", "nyx", "shared_frag")
+        result = repo.is_lore_unlocked("lore_persona_check", "persona_a", "shared_frag")
         assert result is False
 
     def test_get_unlocked_lore_empty_initially(self, repo):
@@ -436,7 +436,7 @@ class TestLoreUnlock:
     def test_get_unlocked_lore_all_personas(self, repo):
         repo.create_seeker_profile("lore_all")
         repo.unlock_lore("lore_all", "eeva", "frag_e1")
-        repo.unlock_lore("lore_all", "nyx", "frag_n1")
+        repo.unlock_lore("lore_all", "persona_a", "frag_n1")
         result = repo.get_unlocked_lore("lore_all")
         assert len(result) == 2
 
@@ -444,7 +444,7 @@ class TestLoreUnlock:
         repo.create_seeker_profile("lore_filter")
         repo.unlock_lore("lore_filter", "eeva", "frag_e1")
         repo.unlock_lore("lore_filter", "eeva", "frag_e2")
-        repo.unlock_lore("lore_filter", "nyx", "frag_n1")
+        repo.unlock_lore("lore_filter", "persona_a", "frag_n1")
         result = repo.get_unlocked_lore("lore_filter", persona_key="eeva")
         assert len(result) == 2
         assert all(r["persona_key"] == "eeva" for r in result)
@@ -527,57 +527,57 @@ class TestCheckAndUnlockLore:
 
     def test_rank_required_met(self, repo):
         repo.award_resonance("ck_rank", 500, "test")  # Adept
-        repo.get_or_create_affinity("ck_rank", "cipher")
+        repo.get_or_create_affinity("ck_rank", "persona_b")
         fragments = [{"fragment_id": "rank_frag", "rank_required": "Adept"}]
-        result = repo.check_and_unlock_lore("ck_rank", "cipher", fragments)
+        result = repo.check_and_unlock_lore("ck_rank", "persona_b", fragments)
         assert len(result) == 1
 
     def test_rank_required_not_met(self, repo):
         repo.award_resonance("ck_lowrank", 10, "test")  # still Initiate
-        repo.get_or_create_affinity("ck_lowrank", "cipher")
+        repo.get_or_create_affinity("ck_lowrank", "persona_b")
         fragments = [{"fragment_id": "high_rank_frag", "rank_required": "Adept"}]
-        result = repo.check_and_unlock_lore("ck_lowrank", "cipher", fragments)
+        result = repo.check_and_unlock_lore("ck_lowrank", "persona_b", fragments)
         assert result == []
 
     def test_affinity_required_met(self, repo):
         repo.create_seeker_profile("ck_aff_met")
         # Manually set affinity_level to 5
-        repo.get_or_create_affinity("ck_aff_met", "nyx")
+        repo.get_or_create_affinity("ck_aff_met", "persona_a")
         repo._execute(
             "UPDATE persona_affinity SET affinity_level = 5 WHERE user_id = ? AND persona_key = ?",
-            ("ck_aff_met", "nyx"),
+            ("ck_aff_met", "persona_a"),
         )
         fragments = [{"fragment_id": "aff_frag", "affinity_required": 5}]
-        result = repo.check_and_unlock_lore("ck_aff_met", "nyx", fragments)
+        result = repo.check_and_unlock_lore("ck_aff_met", "persona_a", fragments)
         assert len(result) == 1
 
     def test_affinity_required_not_met(self, repo):
-        repo.get_or_create_affinity("ck_aff_low", "nyx")
+        repo.get_or_create_affinity("ck_aff_low", "persona_a")
         fragments = [{"fragment_id": "high_aff_frag", "affinity_required": 10}]
-        result = repo.check_and_unlock_lore("ck_aff_low", "nyx", fragments)
+        result = repo.check_and_unlock_lore("ck_aff_low", "persona_a", fragments)
         assert result == []
 
     def test_cross_persona_required_string_met(self, repo):
         repo.unlock_lore("ck_cross", "eeva", "prereq_frag")
-        repo.get_or_create_affinity("ck_cross", "nyx")
+        repo.get_or_create_affinity("ck_cross", "persona_a")
         fragments = [{"fragment_id": "cross_frag", "cross_persona_required": "prereq_frag"}]
-        result = repo.check_and_unlock_lore("ck_cross", "nyx", fragments)
+        result = repo.check_and_unlock_lore("ck_cross", "persona_a", fragments)
         assert len(result) == 1
 
     def test_cross_persona_required_list_met(self, repo):
         repo.unlock_lore("ck_cross_list", "eeva", "p1")
-        repo.unlock_lore("ck_cross_list", "cipher", "p2")
-        repo.get_or_create_affinity("ck_cross_list", "nyx")
+        repo.unlock_lore("ck_cross_list", "persona_b", "p2")
+        repo.get_or_create_affinity("ck_cross_list", "persona_a")
         fragments = [{"fragment_id": "cross_list_frag", "cross_persona_required": ["p1", "p2"]}]
-        result = repo.check_and_unlock_lore("ck_cross_list", "nyx", fragments)
+        result = repo.check_and_unlock_lore("ck_cross_list", "persona_a", fragments)
         assert len(result) == 1
 
     def test_cross_persona_required_partial_not_met(self, repo):
         repo.unlock_lore("ck_cross_partial", "eeva", "p1")
         # p2 not unlocked
-        repo.get_or_create_affinity("ck_cross_partial", "nyx")
+        repo.get_or_create_affinity("ck_cross_partial", "persona_a")
         fragments = [{"fragment_id": "cp_frag", "cross_persona_required": ["p1", "p2"]}]
-        result = repo.check_and_unlock_lore("ck_cross_partial", "nyx", fragments)
+        result = repo.check_and_unlock_lore("ck_cross_partial", "persona_a", fragments)
         assert result == []
 
     def test_trigger_logic_any_or_passes(self, repo):
@@ -665,7 +665,7 @@ class TestSeekerSummary:
     def test_summary_persona_affinities_populated(self, repo):
         repo.create_seeker_profile("sum_aff")
         repo.create_affinity("sum_aff", "eeva")
-        repo.create_affinity("sum_aff", "nyx")
+        repo.create_affinity("sum_aff", "persona_a")
         result = repo.get_seeker_summary("sum_aff")
         assert len(result["persona_affinities"]) == 2
 
@@ -730,12 +730,12 @@ class TestResonanceHistory:
 
     def test_history_event_fields(self, repo):
         repo.create_seeker_profile("hist_fields")
-        repo.award_resonance("hist_fields", 15, "daily_return", persona_key="aurora", session_id="s42")
+        repo.award_resonance("hist_fields", 15, "daily_return", persona_key="persona_e", session_id="s42")
         event = repo.get_resonance_history("hist_fields")[0]
         assert event["user_id"] == "hist_fields"
         assert event["amount"] == 15
         assert event["reason"] == "daily_return"
-        assert event["persona_key"] == "aurora"
+        assert event["persona_key"] == "persona_e"
         assert event["session_id"] == "s42"
         assert event["timestamp"]
 

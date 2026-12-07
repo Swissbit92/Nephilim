@@ -2,7 +2,7 @@
 title: Documentation Index
 status: active
 created: 2026-04-03
-last_reviewed_on: 2026-04-19
+last_reviewed_on: 2026-12-07
 review_in: 6 months
 applies_to: nephilim
 ---
@@ -28,7 +28,7 @@ docs/
 **Complete Docker deployment guide** (Recommended setup method)
 
 **Contents:**
-- One-command setup for Windows/Linux/Mac
+- One-command setup for Linux/Mac
 - Manual deployment steps
 - Environment configuration
 - Troubleshooting guide
@@ -39,9 +39,6 @@ docs/
 ```bash
 # macOS/Linux
 ./scripts/docker/setup-docker.sh
-
-# Windows PowerShell
-.\scripts\docker\setup-docker.ps1
 ```
 
 ## Development
@@ -117,7 +114,7 @@ python tests/manual/comprehensive_persona_test.py --persona nephilim_eeva --quic
 - Route files: chat.py, sessions.py, personas.py, nephilim.py
 - Authentication and error handling patterns
 
-### [development/JUPITER_WALLET_IMPLEMENTATION.md](development/JUPITER_WALLET_IMPLEMENTATION.md)
+### [archive/2026-12/JUPITER_WALLET_IMPLEMENTATION.md](archive/2026-12/JUPITER_WALLET_IMPLEMENTATION.md)
 
 **Solana wallet integration and Jupiter DEX implementation**
 
@@ -125,7 +122,7 @@ python tests/manual/comprehensive_persona_test.py --persona nephilim_eeva --quic
 
 **Google OAuth integration design and implementation plan**
 
-### [development/SCORER_PROMPT_IMPROVEMENTS.md](development/SCORER_PROMPT_IMPROVEMENTS.md)
+### [archive/2026-12/SCORER_PROMPT_IMPROVEMENTS.md](archive/2026-12/SCORER_PROMPT_IMPROVEMENTS.md)
 
 **Persona test scorer calibration notes and prompt hardening analysis**
 
@@ -135,9 +132,13 @@ python tests/manual/comprehensive_persona_test.py --persona nephilim_eeva --quic
 |------|-------------|
 | [archive/2026-05/QA_WAVE1_REVIEW.md](archive/2026-05/QA_WAVE1_REVIEW.md) | Wave 1 QA gatekeeper review — Phase 7 component audit |
 | [archive/2026-05/UX_WAVE1_REVIEW.md](archive/2026-05/UX_WAVE1_REVIEW.md) | UX review findings for Phase 7 NEPHILIM UI |
-| [development/E2E_TEST_RUN.md](development/E2E_TEST_RUN.md) | Playwright E2E test results |
-| [development/EDGE_CASE_TEST_RESULTS.md](development/EDGE_CASE_TEST_RESULTS.md) | Edge case and adversarial test findings |
-| [development/UI_TESTING_BASELINE.md](development/UI_TESTING_BASELINE.md) | UI testing baseline snapshots and notes |
+| [archive/2026-12/E2E_TEST_RUN.md](archive/2026-12/E2E_TEST_RUN.md) | Playwright E2E test results |
+| [archive/2026-12/EDGE_CASE_TEST_RESULTS.md](archive/2026-12/EDGE_CASE_TEST_RESULTS.md) | Edge case and adversarial test findings |
+| [archive/2026-12/UI_TESTING_BASELINE.md](archive/2026-12/UI_TESTING_BASELINE.md) | UI testing baseline snapshots and notes |
+| [archive/2026-12/GWEN_RESEARCH_PLAN.md](archive/2026-12/GWEN_RESEARCH_PLAN.md) | Gwen web-research plan (completed; see ADR-025) |
+| [archive/2026-12/MAC_MIGRATION_CLEANUP.md](archive/2026-12/MAC_MIGRATION_CLEANUP.md) | Mac Mini bringup and Windows-to-Mac cleanup punch list (archived) |
+| [archive/2026-12/TELEGRAM_IMAGE_DELIVERY_PLAN.md](archive/2026-12/TELEGRAM_IMAGE_DELIVERY_PLAN.md) | Telegram image delivery implementation plan (archived) |
+| [archive/2026-12/OAUTH_MOCKUP.html](archive/2026-12/OAUTH_MOCKUP.html) | Google OAuth flow mockup (archived; companion to the 2026-05 OAuth plan) |
 
 ## Architecture
 
@@ -188,9 +189,9 @@ NEPHILIM worldbuilding, brand strategy, and persona development reference materi
 |------|------|-------------|
 | [lore/BUSINESS_PLAN.md](lore/BUSINESS_PLAN.md) | Primary source | Brand philosophy, visual identity, persona design, monetization strategy |
 | [lore/THE_CHRONICLE.md](lore/THE_CHRONICLE.md) | AI synthesis | Mythic prose — creation narrative, character profiles, philosophical arc |
-| [lore/LORE_BIBLE_DRAFT.md](lore/LORE_BIBLE_DRAFT.md) | AI synthesis | Structured lore bible — Houses, antagonist, world rules, artifacts |
-| [lore/NEPHILIM_LORE.md](lore/NEPHILIM_LORE.md) | Quick-ref | World bible — creation myth, the Fall, realm geography |
-| [lore/NEPHILIM_FACTIONS.md](lore/NEPHILIM_FACTIONS.md) | Quick-ref | Six Houses aligned with Nephilim patrons |
+| [lore/LORE_BIBLE_DRAFT.md](lore/LORE_BIBLE_DRAFT.md) | AI synthesis | Structured lore bible draft (historical; parts describe the retired setting) |
+| [lore/NEPHILIM_LORE.md](lore/NEPHILIM_LORE.md) | Quick-ref | Earlier world-bible draft (historical; parts describe the retired setting) |
+| [lore/NEPHILIM_FACTIONS.md](lore/NEPHILIM_FACTIONS.md) | Quick-ref | Houses/factions (retired setting; historical only) |
 | [lore/NEPHILIM_RANKS.md](lore/NEPHILIM_RANKS.md) | Quick-ref | Seeker progression system (Initiate → Nephilim) |
 | [lore/_pdf/](lore/_pdf/) | Archive | Original PDF sources (Business Plan, Lore Bible, Chronicle) |
 

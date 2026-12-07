@@ -49,10 +49,6 @@ _SEARCH_QUERY_TOOLS = frozenset({
     "brave_web_search", "web_search", "image_search", "video_search", "news_search",
 })
 
-# MCP service identifiers as they appear in persona `mcp_access`.
-_MCP_BRAVE = "brave_search"
-_MCP_WALLET = "solana_wallet"
-
 # Execution tools that must NEVER be reachable from an autonomous agent source.
 ALWAYS_BLOCKED_FROM_AGENT = {"solana_execute_swap", "execute_swap"}
 

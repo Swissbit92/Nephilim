@@ -90,7 +90,7 @@ Citations go inside the last `<msg>` bubble, because the parser drops text after
 | 0.5 | Fallback diagnosis, trust rule, single decision, memory audit | Done |
 | 1b | Adversarial and persona checks, gate calibration | Done |
 | 2 | Research service and blind A/B | Done, v0.11.0, flag on |
-| 3 | Gwen uses the shared service | Done, see [Gwen plan](GWEN_RESEARCH_PLAN.md) and [ADR-025](../decisions/025-personas-research-under-a-per-persona-policy-and-gwen-stays-off-brave.md) |
+| 3 | Gwen uses the shared service | Done, see [Gwen plan](../archive/2026-12/GWEN_RESEARCH_PLAN.md) and [ADR-025](../decisions/025-personas-research-under-a-per-persona-policy-and-gwen-stays-off-brave.md) |
 | Deferred | Deep research, including Codex | No work committed |
 
 ## Results, 2026-11-01

@@ -118,7 +118,6 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem('nephilim_user_id', 'test_user_jupiter_001')
     localStorage.setItem('nephilim_user_name', 'Seeker')
     localStorage.setItem('nephilim_onboarding_complete', 'true')
-    localStorage.setItem('nephilim_faction', 'house_eeva')
   })
 })
 

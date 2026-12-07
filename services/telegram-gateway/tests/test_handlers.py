@@ -202,7 +202,7 @@ async def test_reset_non_allowlisted_silent(gateway):
     assert gateway.client.cleared == []
 
 
-async def test_persona_override_routes_to_nyx(gateway):
+async def test_persona_override_routes_to_override_persona(gateway):
     # cfg fixture maps chat 222 -> gwen
     bot = FakeBot()
     ctx = make_context(gateway, bot)

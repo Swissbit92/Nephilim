@@ -2,14 +2,14 @@
 title: Celestial Order Architecture
 status: active
 created: 2026-04-03
-last_reviewed_on: 2026-06-22
+last_reviewed_on: 2026-12-07
 review_in: 6 months
 applies_to: nephilim
 ---
 
 # Celestial Order Architecture
 
-How the four-tier Celestial Order system works across backend, frontend, and MCP access control.
+How the four-tier Celestial Order system works across backend, frontend, and MCP access control. Only two tiers (`wanderer`, `archon`) are held by a shipped persona today.
 
 ---
 
@@ -23,7 +23,9 @@ The **Celestial Order** is the progression/tier system for personas. Each person
 
 ---
 
-## The Four Tiers
+## The Tiers
+
+No shipped persona holds `sage` or `warden`, but both tiers are still live vocabulary: the backend `celestial_order` enum (`persona_schema.py`) accepts them, the UI keeps their colours and card effects, and the summoning ritual (`SummoningRitual.tsx`) still draws them by weight (a draw with no matching persona falls back to the whole roster). Removing them changes pull odds, so it is an owner decision, not a cleanup.
 
 | Tier | Display Color | Hex | Narrative Role |
 |------|---------------|-----|----------------|
@@ -39,7 +41,7 @@ The **Celestial Order** is the progression/tier system for personas. Each person
 | E.E.V.A. | `archon` | The Primarch — guides all Seekers, needs full context |
 | Gwen / Gwen-Dev | `wanderer` | Legacy-tier companions; web is limited to image/video search by their own `tools` allowlist |
 
-The Warden and Sage assignments (Aegis, Aurora, Solace, Cipher, Nyx) were removed with those personas in 2026-11. The tiers still exist as a vocabulary; no shipped persona holds `warden` or `sage` today.
+The Warden and Sage assignments belonged to personas deleted in 2026-11. No shipped persona holds `warden` or `sage` today.
 
 ---
 
@@ -129,7 +131,7 @@ Each tier has a unique card animation effect (defined as CSS keyframes in `react
 
 ### Badge Display
 
-The `SeekerRankBadge` component and `CharacterCardV2` use `celestial_order` (not `rarity`) for all display logic. Legacy personas receive a "Wanderer" badge in the frontend — this is a frontend-only label that is never written to persona JSON files.
+The `SeekerRankBadge` component and the character card use `celestial_order` (not `rarity`) for all display logic. Legacy personas receive a "Wanderer" badge in the frontend — this is a frontend-only label that is never written to persona JSON files.
 
 ---
 
@@ -140,7 +142,7 @@ The `SeekerRankBadge` component and `CharacterCardV2` use `celestial_order` (not
 1. Define tier name (lowercase, no spaces)
 2. Add to `CELESTIAL_ORDER_COLORS` in `celestialOrder.ts`
 3. Add CSS keyframe animation in `index.css`
-4. Add card effect mapping in `CharacterCardV2.tsx`
+4. Add card effect mapping in the character card component (`CharacterCard.tsx`)
 5. Add to `celestial_order` enum documentation in `PERSONA_SCHEMA.md`
 
 ### Add a new MCP tool type

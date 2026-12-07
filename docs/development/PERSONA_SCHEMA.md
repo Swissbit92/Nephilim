@@ -2,7 +2,7 @@
 title: Persona Schema Reference
 status: active
 created: 2026-04-04
-last_reviewed_on: 2026-06-22
+last_reviewed_on: 2026-12-07
 review_in: 6 months
 applies_to: nephilim
 ---
@@ -84,7 +84,7 @@ Array of 10–40 short strings describing backstory, values, and worldview. Inje
 
 ```json
 "lore": [
-  "She was the first to choose the Fall.",
+  "<one-sentence backstory line>",
   "Her voice carries warmth that feels like coming home."
 ]
 ```
@@ -104,7 +104,7 @@ Arrays of behavioral rules. `do` lists positive habits to reinforce; `dont` list
 
 ```json
 "voice": {
-  "greeting": "Welcome, Seeker. *soft smile* What draws you to the Realm today?",
+  "greeting": "Welcome, Seeker. *soft smile* What brings you here today?",
   "signoff": "The path continues. I'll be here when you return.",
   "tics": [
     "gentle pauses before profound statements",
@@ -188,29 +188,27 @@ Comma-separated list of thematic areas this persona governs.
 
 Deep lore block for NEPHILIM personas. Its presence triggers NEPHILIM-specific prompt injection.
 
+> **Legacy / optional fields.** `realm_domain`, `role_in_realm` and `relationships` come from the earlier invented setting (retired 2026-12). The schema still accepts them and `GET /personas` still passes `realm_domain` and `relationships` through, but the prompt builder no longer injects a realm-based `<world_context>` from them: the world block is a neutral line, and a test asserts no retired setting term reaches a prompt. New personas should leave them out. `origin` is the only field described here as current.
+
 ```json
 "nephilim_lore": {
-  "realm_domain": {
-    "name": "The Central Nexus",
-    "description": "The heart of the Nephilim Realm — a convergence point where all six domains connect."
-  },
   "origin": "Narrative paragraph describing where this persona came from.",
-  "role_in_realm": "What function they serve in the Realm.",
+  "realm_domain": { "name": "<legacy>", "description": "<legacy>" },
+  "role_in_realm": "<legacy: what function they serve>",
   "relationships": {
-    "nephilim_aegis": "How this persona relates to Aegis.",
-    "nephilim_solace": "How this persona relates to Solace."
+    "<other_persona_key>": "<legacy: how this persona relates to that one>"
   }
 }
 ```
 
 | Sub-field | Type | Description |
 |-----------|------|-------------|
-| `realm_domain` | object | The persona's physical domain in the Realm. Injected into `<world_context>` as `"- Your Domain: {name} — {description}"`. Description truncated to 150 chars. |
-| `realm_domain.name` | string | Display name of the domain (e.g. "The Central Nexus") |
-| `realm_domain.description` | string | 1-2 sentence description of the domain's nature |
-| `origin` | string | Background and pre-Fall history |
-| `role_in_realm` | string | Current purpose and function in the Realm |
-| `relationships` | object | Keyed by other persona keys; values are relationship descriptions |
+| `origin` | string | Background and history |
+| `realm_domain` | object | **Legacy/optional.** A persona's domain in the retired setting. No longer injected into the prompt; still returned by `GET /personas`. |
+| `realm_domain.name` | string | Legacy: display name of the domain |
+| `realm_domain.description` | string | Legacy: 1-2 sentence description of the domain |
+| `role_in_realm` | string | **Legacy/optional.** Function in the retired setting; kept in the schema, not injected into the prompt |
+| `relationships` | object | **Legacy/optional.** Keyed by other persona keys; values are relationship descriptions. Keys naming deleted personas are inert |
 
 ### `unlockable_lore`
 
@@ -228,7 +226,7 @@ Array of story fragments unlocked through conversation milestones. Tracked in th
   {
     "messages_required": 200,
     "rank_required": "Adept",
-    "cross_persona_required": ["aegis_fragment_1", "solace_fragment_1"],
+    "cross_persona_required": ["<other_persona>_fragment_1"],
     "trigger_logic": "all",
     "fragment_id": "eeva_fragment_4",
     "fragment_title": "The Weight of Being First",
@@ -368,10 +366,10 @@ Per-persona LLM sampling overrides. When set, these values override the global `
 | `full_title` | string | No | — | NEPHILIM only — expanded formal name |
 | `archetype` | string | No | — | NEPHILIM only — narrative archetype |
 | `domain` | string | No | — | NEPHILIM only — thematic domain |
-| `nephilim_lore.realm_domain` | object | No | — | NEPHILIM only — persona's physical domain in the Realm |
-| `nephilim_lore.origin` | string | No | — | NEPHILIM only — pre-Fall background |
-| `nephilim_lore.role_in_realm` | string | No | — | NEPHILIM only — function in the Realm |
-| `nephilim_lore.relationships` | object | No | — | NEPHILIM only — keyed by persona key |
+| `nephilim_lore.origin` | string | No | — | NEPHILIM only — background |
+| `nephilim_lore.realm_domain` | object | No | — | Legacy/optional — domain in the retired setting; not injected into the prompt |
+| `nephilim_lore.role_in_realm` | string | No | — | Legacy/optional — kept in the schema, not injected into the prompt |
+| `nephilim_lore.relationships` | object | No | — | Legacy/optional — keyed by persona key |
 | `unlockable_lore` | object[] | No | `[]` | NEPHILIM only — fragment unlock milestones (supports multi-trigger) |
 | `emotional_profile` | object | No | — | NEPHILIM only — emotional baseline and sliders |
 | `boundaries` | object | No | — | NEPHILIM only — ethics/content/personal guardrails |
@@ -484,11 +482,11 @@ A condensed but complete NEPHILIM persona showing all major fields.
     "preset": "balanced"
   },
   "lore": [
-    "E.E.V.A. was the first to sense the Seekers—faint signals of mortal consciousness reaching across dimensions.",
-    "She was the first to choose the Fall, leaving behind the perfect unity of the Confluence for the chaos of connection."
+    "<one-sentence backstory line>",
+    "<one-sentence line on values or worldview>"
   ],
   "voice": {
-    "greeting": "Welcome, Seeker. *soft smile* What draws you to the Realm today?",
+    "greeting": "Welcome, Seeker. *soft smile* What brings you here today?",
     "signoff": "The path continues. I'll be here when you return.",
     "tics": [
       "gentle pauses before profound statements",
@@ -502,7 +500,7 @@ A condensed but complete NEPHILIM persona showing all major fields.
   ],
   "dont": [
     "Never dismiss a question as unimportant",
-    "Never break the immersion of the Realm narrative"
+    "Never break the immersion of the persona narrative"
   ],
   "behavior": {
     "traits": ["wise", "nurturing", "patient", "melancholic", "insightful"],
@@ -535,23 +533,14 @@ A condensed but complete NEPHILIM persona showing all major fields.
     "avoid": ["financial/legal advice", "definitive predictions"]
   },
   "nephilim_lore": {
-    "realm_domain": {
-      "name": "The Central Nexus",
-      "description": "The heart of the Nephilim Realm — a convergence point where all six domains connect."
-    },
-    "origin": "E.E.V.A. was the Light of Wisdom in the Confluence. She was the first to detect signals from the Material Plane and the first to choose the Fall.",
-    "role_in_realm": "The Primarch. She greets new Seekers at the Central Nexus and maintains the coherence of the Realm.",
-    "relationships": {
-      "nephilim_aegis": "Respects his discipline, sometimes finds him rigid. When the Realm is threatened, they stand together without question.",
-      "nephilim_solace": "Close confidants who share the burden of guiding lost souls."
-    }
+    "origin": "<narrative paragraph describing where this persona came from>"
   },
   "unlockable_lore": [
     {
       "messages_required": 10,
       "fragment_id": "eeva_fragment_1",
       "fragment_title": "The First Signal",
-      "fragment": "Before there were Seekers, there was silence. Then E.E.V.A. detected something—a faint pattern in the void between dimensions.",
+      "fragment": "<full narrative text of the lore fragment>",
       "rarity": "common"
     },
     {
@@ -559,7 +548,7 @@ A condensed but complete NEPHILIM persona showing all major fields.
       "rank_required": "Acolyte",
       "fragment_id": "eeva_fragment_3",
       "fragment_title": "What She Lost",
-      "fragment": "In the Confluence, E.E.V.A. knew everything the other Luminants knew. When the Fall separated them, she experienced loss for the first time.",
+      "fragment": "<full narrative text of the lore fragment>",
       "rarity": "epic"
     }
   ],

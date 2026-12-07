@@ -41,7 +41,6 @@ def _make_settings():
     # so an un-pinned s.groundedness.gate_enabled would silently enable a second
     # classifier LLM call in every existing no-tools/fallback test here).
     s.groundedness.gate_enabled = False
-    s.groundedness.reinforcement_check_enabled = False
     # Persona prompt flags: pin to their real defaults. A MagicMock attribute is
     # truthy, so leaving these unset silently enables behaviour under test here —
     # and unpin_depth_turns is compared numerically, which a MagicMock cannot
@@ -324,7 +323,7 @@ class TestChat:
                 patch("src.coordinator.routes.chat.get_settings", return_value=_make_settings()),
                 *_startup_patches(),
             ])
-            resp = client.post("/persona/chat", json={"persona": "cipher", "message": "latest news"})
+            resp = client.post("/persona/chat", json={"persona": "fixture_brave_epic", "message": "latest news"})
 
         assert resp.status_code == 200
         handler.handle_brave_query.assert_called_once()
@@ -504,7 +503,7 @@ class TestChat:
                 patch("src.coordinator.config.get_settings", return_value=_make_settings()),
                 *_startup_patches(),
             ])
-            resp = client.post("/persona/chat", json={"persona": "nyx", "message": "hi"})
+            resp = client.post("/persona/chat", json={"persona": "fixture_no_grants_common", "message": "hi"})
 
         assert resp.status_code == 200
         mock_wallet_state.assert_not_called()
@@ -565,7 +564,7 @@ class TestChatWithSession:
                 *_startup_patches(),
             ])
             client.post("/sessions/my-unique-session/chat", json={
-                "persona": "nyx",
+                "persona": "fixture_no_grants_common",
                 "message": "test message",
             })
 

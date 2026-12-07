@@ -23,7 +23,6 @@ test.describe('Phase 8 Implementation Review', () => {
       localStorage.setItem('nephilim_user_id', 'test_seeker')
       localStorage.setItem('nephilim_user_name', 'Test Seeker')
       localStorage.setItem('nephilim_onboarding_complete', 'true')
-      localStorage.setItem('nephilim_faction', 'house_aegis')
     })
   })
 

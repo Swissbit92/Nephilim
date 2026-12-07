@@ -10,7 +10,7 @@ applies_to: nephilim
 # Google OAuth Implementation Plan
 **Status:** 🟡 Planning — awaiting mockup approval
 **Last Updated:** 2026-02-18
-**Mockup:** [`OAUTH_MOCKUP.html`](./OAUTH_MOCKUP.html)
+**Mockup:** [`OAUTH_MOCKUP.html`](../2026-12/OAUTH_MOCKUP.html)
 
 ---
 

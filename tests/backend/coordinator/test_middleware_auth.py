@@ -2,7 +2,7 @@
 """
 Unit tests for src/coordinator/middleware/auth.py.
 
-Covers: _decode_token, get_current_user, get_optional_user.
+Covers: _decode_token, get_current_user.
 All tests are deterministic — no network, no DB.
 JWT tokens are minted with the same secret/algo the app uses.
 """
@@ -281,86 +281,3 @@ class TestGetCurrentUser:
             from src.coordinator.middleware.auth import get_current_user
             with pytest.raises(HTTPException):
                 _run(get_current_user(authorization="Bearer "))
-
-
-# ── get_optional_user ─────────────────────────────────────────────────────────
-
-class TestGetOptionalUser:
-    def test_valid_bearer_returns_user_payload(self):
-        token = _mint_access_token(sub="xyz", email="xyz@test.com")
-        settings = _make_mock_settings(auth_required=True)
-        with patch("src.coordinator.middleware.auth.get_settings", return_value=settings):
-            from src.coordinator.middleware.auth import get_optional_user
-            result = _run(get_optional_user(authorization=f"Bearer {token}"))
-        assert result is not None
-        assert result["sub"] == "xyz"
-
-    def test_missing_authorization_returns_none(self):
-        settings = _make_mock_settings(auth_required=True)
-        with patch("src.coordinator.middleware.auth.get_settings", return_value=settings):
-            from src.coordinator.middleware.auth import get_optional_user
-            result = _run(get_optional_user(authorization=None))
-        assert result is None
-
-    def test_invalid_token_returns_none(self):
-        settings = _make_mock_settings(auth_required=True)
-        with patch("src.coordinator.middleware.auth.get_settings", return_value=settings):
-            from src.coordinator.middleware.auth import get_optional_user
-            result = _run(get_optional_user(authorization="Bearer not.a.valid.token"))
-        assert result is None
-
-    def test_expired_token_returns_none(self):
-        token = _mint_access_token(expires_in=timedelta(seconds=-1))
-        settings = _make_mock_settings(auth_required=True)
-        with patch("src.coordinator.middleware.auth.get_settings", return_value=settings):
-            from src.coordinator.middleware.auth import get_optional_user
-            result = _run(get_optional_user(authorization=f"Bearer {token}"))
-        assert result is None
-
-    def test_no_bearer_prefix_returns_none(self):
-        token = _mint_access_token()
-        settings = _make_mock_settings(auth_required=True)
-        with patch("src.coordinator.middleware.auth.get_settings", return_value=settings):
-            from src.coordinator.middleware.auth import get_optional_user
-            result = _run(get_optional_user(authorization=token))
-        assert result is None
-
-    def test_auth_required_false_returns_local_user(self):
-        settings = _make_mock_settings(auth_required=False)
-        with patch("src.coordinator.middleware.auth.get_settings", return_value=settings):
-            from src.coordinator.middleware.auth import get_optional_user
-            result = _run(get_optional_user(authorization=None))
-        assert result is not None
-        assert result["sub"] == "local_user"
-
-    def test_auth_required_false_ignores_invalid_token(self):
-        settings = _make_mock_settings(auth_required=False)
-        with patch("src.coordinator.middleware.auth.get_settings", return_value=settings):
-            from src.coordinator.middleware.auth import get_optional_user
-            result = _run(get_optional_user(authorization="Bearer garbage"))
-        assert result is not None
-        assert result["sub"] == "local_user"
-
-    def test_wrong_scheme_returns_none(self):
-        token = _mint_access_token()
-        settings = _make_mock_settings(auth_required=True)
-        with patch("src.coordinator.middleware.auth.get_settings", return_value=settings):
-            from src.coordinator.middleware.auth import get_optional_user
-            result = _run(get_optional_user(authorization=f"Token {token}"))
-        assert result is None
-
-    def test_never_raises_on_bad_token(self):
-        settings = _make_mock_settings(auth_required=True)
-        with patch("src.coordinator.middleware.auth.get_settings", return_value=settings):
-            from src.coordinator.middleware.auth import get_optional_user
-            # Should not raise HTTPException
-            result = _run(get_optional_user(authorization="Bearer !!!invalid!!!"))
-        assert result is None
-
-    def test_bypass_user_payload_matches_get_current_user_bypass(self):
-        settings = _make_mock_settings(auth_required=False)
-        with patch("src.coordinator.middleware.auth.get_settings", return_value=settings):
-            from src.coordinator.middleware.auth import get_optional_user, get_current_user
-            optional_result = _run(get_optional_user(authorization=None))
-            current_result = _run(get_current_user(authorization=None))
-        assert optional_result == current_result

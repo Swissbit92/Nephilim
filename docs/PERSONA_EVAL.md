@@ -433,7 +433,7 @@ evidence; it does not confirm existing evidence, and should be written up that w
 Do not reuse, and do not compare against:
 
 - Everything in [NEPHILIM_REFERENCE.md](NEPHILIM_REFERENCE.md) per-persona Pass%/Avg Score,
-  and all of `docs/development/SCORER_PROMPT_IMPROVEMENTS.md` — the keyword `persona_voice`
+  and all of `docs/archive/2026-12/SCORER_PROMPT_IMPROVEMENTS.md` — the keyword `persona_voice`
   scorer, repudiated by [ADR-005](decisions/005-persona-architecture-simplification-eval-first.md)
   ("Every voice number to date … is suspect"). That document records *tuning the broken
   scorer*, which is Goodharting on the record.

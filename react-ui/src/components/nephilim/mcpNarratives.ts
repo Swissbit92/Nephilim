@@ -71,64 +71,6 @@ export const NEPHILIM_SOURCE_NARRATIVES: Record<string, NephilimSourceNarrative>
   },
 }
 
-// Tool-specific narrative mappings
-export interface NephilimToolNarrative {
-  narrativeName: string
-  action: string
-}
-
-export const NEPHILIM_TOOL_NARRATIVES: Record<string, NephilimToolNarrative> = {
-  brave_web_search: {
-    narrativeName: 'Archive Query',
-    action: 'searching the Archives',
-  },
-  bitcoin_current_price: {
-    narrativeName: 'Price Vision',
-    action: 'reading current price flows',
-  },
-  bitcoin_historical_prices: {
-    narrativeName: 'Temporal Price Trace',
-    action: 'tracing historical patterns',
-  },
-  bitcoin_market_analysis: {
-    narrativeName: 'Market Divination',
-    action: 'divining market sentiment',
-  },
-  bitcoin_portfolio_analysis: {
-    narrativeName: 'Portfolio Scrying',
-    action: 'scrying portfolio health',
-  },
-  // Jupiter Wallet tools
-  wallet_get_balances: {
-    narrativeName: 'Vault Scan',
-    action: 'scanning your vault holdings',
-  },
-  wallet_create_guided: {
-    narrativeName: 'Vault Ritual',
-    action: 'initiating wallet creation ritual',
-  },
-  solana_get_quote: {
-    narrativeName: 'Exchange Vision',
-    action: 'reading Jupiter exchange rates',
-  },
-  solana_rsi_check: {
-    narrativeName: 'Signal Reading',
-    action: 'reading momentum signals',
-  },
-  solana_propose_swap: {
-    narrativeName: 'Trade Proposal',
-    action: 'preparing a trade proposal',
-  },
-  solana_propose_strategy: {
-    narrativeName: 'Strategy Ritual',
-    action: 'designing an autonomous strategy',
-  },
-  solana_trade_history: {
-    narrativeName: 'Trade Chronicle',
-    action: 'consulting the trade chronicle',
-  },
-}
-
 // Loading state messages for different operations
 export const NEPHILIM_LOADING_MESSAGES = {
   search: [

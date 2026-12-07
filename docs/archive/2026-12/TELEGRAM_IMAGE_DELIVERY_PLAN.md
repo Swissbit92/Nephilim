@@ -1,8 +1,8 @@
 ---
 title: Telegram image delivery — implementation plan
-status: active
+status: completed
 created: 2026-10-01
-last_reviewed_on: 2026-10-01
+last_reviewed_on: 2026-12-07
 review_in: 3 months
 applies_to: nephilim
 ai_summary: Implementation plan for delivering locally-generated images to the user through the Telegram gateway, and for what /reset does to them. Open before writing any image-delivery, job-queue, media-storage or /reset code — several non-obvious constraints are already settled here with evidence (sendPhoto destroys the PNG by re-encoding to JPEG; a bot cannot delete its own messages after 48h and cannot delete the file from Telegram at all; python-telegram-bot retries nothing and its read_timeout stays 5s even for media; a live path-traversal vector in POST /sessions/import). Model selection and the generation backend are NOT in scope — see research/persona_image_generation_2026-08-19.md.
@@ -13,7 +13,7 @@ ai_summary: Implementation plan for delivering locally-generated images to the u
 Scope: getting a locally-generated image from the coordinator into the Telegram chat,
 and defining what `/reset` does to it. **Out of scope:** which diffusion model, which
 runtime, and whether the output is good enough — those live in
-[persona_image_generation_2026-08-19.md](../research/persona_image_generation_2026-08-19.md)
+[persona_image_generation_2026-08-19.md](../../research/persona_image_generation_2026-08-19.md)
 and are gated on a bake-off that has not run.
 
 Research pass 2026-10-01: three agents (Telegram mechanics, job/storage architecture,
@@ -32,7 +32,7 @@ can open the file by path.
 
 The media contract still goes on the **coordinator's response**, not in the gateway, so
 the React UI later becomes a second consumer rather than a rewrite. This follows
-[ADR-011](../decisions/011-conversation-control-commands-as-shared-session-api-endpoints.md):
+[ADR-011](../../decisions/011-conversation-control-commands-as-shared-session-api-endpoints.md):
 logic in the coordinator, thin clients.
 
 ⚠️ **This touches a stated invariant and the change must be argued, not assumed.**
@@ -122,7 +122,7 @@ is `_with_session_recreate` — a 404 session-recreate around *coordinator* call
 Underneath, PTB's request layer retries nothing at all. `AIORateLimiter` is opt-in, retries
 `RetryAfter` **only**, and defaults `max_retries=0`. Not retried by anything: `TimedOut`,
 `NetworkError`, 502, connection resets, DNS failures — precisely the class that cost
-eeva-dca a notification for thirteen months ([INV-1](../../../eeva-dca/docs/INVARIANTS.md)).
+eeva-dca a notification for thirteen months ([INV-1](../../../../eeva-dca/docs/INVARIANTS.md)).
 
 ⚠️ **PTB's `read_timeout` stays at 5.0 s even for media.** It swaps only the *write*
 timeout for uploads (`media_write_timeout`, 20 s). After the bytes are up Telegram still

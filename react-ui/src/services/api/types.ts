@@ -27,15 +27,7 @@ export interface PersonaJson {
   escalation_policy: Record<string, unknown>;
   nephilim_lore?: {
     relationships?: Record<string, string>;
-    realm_domain?: { name: string; description: string };
   };
-}
-
-export interface CharacterBio {
-  key: string;
-  summary: string; // 120-220 words CV-style bio from LLM
-  hash: string;
-  updated: string;
 }
 
 export interface ChatSession {
