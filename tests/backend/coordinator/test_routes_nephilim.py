@@ -441,14 +441,10 @@ class TestRanksAndFactions:
         assert len(body["ranks"]) > 0
         assert all("name" in r and "resonance_required" in r for r in body["ranks"])
 
-    def test_get_factions_returns_six_factions(self):
+    def test_factions_route_is_hidden_but_still_answers(self):
+        """The Houses are retired (2026-12-07). The route must still return 200 with
+        an empty list: the live UI bundle loads it in a Promise.all with the seeker
+        summary, so a 404 here would fail the whole dashboard."""
         resp = client.get("/nephilim/factions")
         assert resp.status_code == 200
-        body = resp.json()
-        assert "factions" in body
-        assert len(body["factions"]) == 6
-
-    def test_faction_keys_are_correct(self):
-        resp = client.get("/nephilim/factions")
-        keys = {f["key"] for f in resp.json()["factions"]}
-        assert keys == {"lumina", "ironclad", "sanctuary", "prism", "archive", "horizon"}
+        assert resp.json() == {"factions": []}

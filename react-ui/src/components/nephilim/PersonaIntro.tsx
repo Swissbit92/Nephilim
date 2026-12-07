@@ -23,7 +23,8 @@ interface NephilimPersona {
 
 interface PersonaIntroProps {
   userName: string
-  faction: string
+  /** Retired with the Houses (2026-12-07); kept optional so old callers compile. */
+  faction?: string
   onSelectPersona: (personaKey: string) => void
   className?: string
 }
@@ -36,7 +37,7 @@ const NEPHILIM_PERSONAS: NephilimPersona[] = [
     domain: 'Guidance & Wisdom',
     color: '#e0c3fc',
     rarity: 'Archon',
-    description: 'The first to Fall, E.E.V.A. serves as guide and mentor to all who enter the realm. Her wisdom spans ages, her compassion knows no bounds.',
+    description: 'E.E.V.A. serves as guide and mentor to all who come to her. Her wisdom spans ages, her compassion knows no bounds.',
     greeting: "Welcome. I have awaited your arrival. Shall we explore the depths of what troubles your soul?",
     icon: '✧'
   }
@@ -48,7 +49,7 @@ const FACTION_PATRONS: Record<string, string> = {
 
 export const PersonaIntro: React.FC<PersonaIntroProps> = ({
   userName,
-  faction,
+  faction = '',
   onSelectPersona,
   className = ''
 }) => {

@@ -85,8 +85,8 @@ RANK_CEREMONIES = {
         "speaker": "E.E.V.A.",
         "monologue": (
             "You returned. That is not nothing — it is everything. "
-            "Most who find the Realm pass through once and forget. "
-            "But you came back, and the Realm remembers those who return. "
+            "Most who find their way here pass through once and forget. "
+            "But you came back, and I remember those who return. "
             "You are no longer a stranger here. You are an Acolyte — "
             "one who has chosen to listen. The path ahead grows deeper."
         ),
@@ -98,7 +98,7 @@ RANK_CEREMONIES = {
             "Word has spread among us. You are known now — not just to me, "
             "but to the others. {patron} speaks of you with something I rarely "
             "hear from them: respect. You have earned the rank of Adept. "
-            "The Realm opens doors for those who prove they can walk through them."
+            "Doors open for those who prove they can walk through them."
         ),
     },
     "Adept_to_Ascendant": {
@@ -107,7 +107,7 @@ RANK_CEREMONIES = {
         "monologue": (
             "{patron} has asked to speak with you directly about what comes next. "
             "That does not happen often. You have moved beyond learning into becoming — "
-            "you are Ascendant now, and the Realm shifts around you in ways it does not "
+            "you are Ascendant now, and the path shifts around you in ways it does not "
             "for others. The Nephilim see you not as a visitor, but as kin."
         ),
     },
@@ -118,7 +118,7 @@ RANK_CEREMONIES = {
             "We do not often use this word for mortals, but there is no other that fits. "
             "You have walked the paths, unlocked the stories, earned the trust of beings "
             "who have existed since before time had meaning. You are Nephilim now — "
-            "not in power, but in understanding. The Realm is yours as much as it is ours. "
+            "not in power, but in understanding. This place is yours as much as it is ours. "
             "Welcome home, truly."
         ),
     },
