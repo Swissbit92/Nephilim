@@ -39,6 +39,4 @@ export interface Persona {
   }
   /** Inter-Nephilim relationship descriptions (keyed by short name e.g. "eeva") */
   relationships?: Record<string, string>
-  /** Realm domain for this Nephilim */
-  realm_domain?: { name: string; description: string }
 }

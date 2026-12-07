@@ -15,6 +15,3 @@ export { SeekerDashboard } from './SeekerDashboard'
 // Onboarding Components
 export { OnboardingPortal } from './OnboardingPortal'
 export { PersonaIntro } from './PersonaIntro'
-
-// MCP Narrative Configuration
-export * from './mcpNarratives'

@@ -23,11 +23,6 @@ export const ORDER_TEXT_CLASSES: Record<string, string> = {
   archon: 'text-yellow-400',
 }
 
-/** Per-Nephilim-persona hex colors */
-export const PERSONA_THEME_COLORS: Record<string, string> = {
-  eeva: '#e0c3fc',
-}
-
 /** Get display order name for a persona, defaulting to wanderer */
 export function getDisplayOrder(persona: { celestial_order?: string }): string {
   return persona.celestial_order?.toLowerCase() || 'wanderer'

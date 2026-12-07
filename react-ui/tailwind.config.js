@@ -30,32 +30,6 @@ module.exports = {
           secondary: '#c4a7e7',
           DEFAULT: '#e0c3fc',
         },
-        aegis: {
-          primary: '#4a90d9',
-          secondary: '#6ba3e0',
-          DEFAULT: '#4a90d9',
-        },
-        solace: {
-          primary: '#7eb8da',
-          secondary: '#5eaed3',
-          DEFAULT: '#7eb8da',
-        },
-        nyx: {
-          primary: '#9b59b6',
-          secondary: '#8e44ad',
-          neon: '#ff00ff',
-          DEFAULT: '#9b59b6',
-        },
-        cipher: {
-          primary: '#2ecc71',
-          secondary: '#27ae60',
-          DEFAULT: '#2ecc71',
-        },
-        aurora: {
-          primary: '#f39c12',
-          secondary: '#e67e22',
-          DEFAULT: '#f39c12',
-        },
       },
       backgroundImage: {
         // NEPHILIM Gradients
@@ -65,11 +39,6 @@ module.exports = {
         'nephilim-glow': 'radial-gradient(ellipse at 50% 50%, rgba(0, 255, 255, 0.15), transparent 70%)',
         // Persona Gradients
         'eeva-gradient': 'linear-gradient(135deg, #e0c3fc, #c4a7e7)',
-        'aegis-gradient': 'linear-gradient(135deg, #4a90d9, #6ba3e0)',
-        'solace-gradient': 'linear-gradient(135deg, #7eb8da, #5eaed3)',
-        'nyx-gradient': 'linear-gradient(135deg, #9b59b6, #ff00ff)',
-        'cipher-gradient': 'linear-gradient(135deg, #2ecc71, #27ae60)',
-        'aurora-gradient': 'linear-gradient(135deg, #f39c12, #e67e22)',
       },
       boxShadow: {
         'nephilim-cyan': '0 0 20px rgba(0, 255, 255, 0.4)',
@@ -77,11 +46,6 @@ module.exports = {
         'nephilim-gold': '0 0 20px rgba(255, 215, 0, 0.4)',
         'nephilim-glow': '0 0 40px rgba(0, 255, 255, 0.2), 0 0 80px rgba(255, 0, 255, 0.1)',
         'eeva': '0 0 20px rgba(224, 195, 252, 0.5)',
-        'aegis': '0 0 20px rgba(74, 144, 217, 0.5)',
-        'solace': '0 0 20px rgba(126, 184, 218, 0.5)',
-        'nyx': '0 0 20px rgba(155, 89, 182, 0.5)',
-        'cipher': '0 0 20px rgba(46, 204, 113, 0.5)',
-        'aurora': '0 0 20px rgba(243, 156, 18, 0.5)',
       },
       animation: {
         'nephilim-pulse': 'nephilim-pulse 3s ease-in-out infinite',
