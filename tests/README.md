@@ -10,8 +10,7 @@ This directory contains all Python tests for the NEPHILIM project. React/TypeScr
 tests/
 ├── backend/              # Unit tests for Python backend
 │   └── coordinator/      # FastAPI, MCP clients, tool calling
-├── integration/          # End-to-end integration tests
-└── exploration/          # Archived exploratory/one-time scripts
+└── integration/          # End-to-end integration tests
 ```
 
 ### Backend Unit Tests (`backend/`)
@@ -48,18 +47,6 @@ pytest tests/integration/ -v
 - Brave API key (for Brave MCP tests)
 - Docker (for MCP servers)
 
-### Exploration Scripts (`exploration/`)
-
-Non-test utility scripts for development inspection. Test scripts have been archived to `archive/exploration/`:
-
-- **check_db.py** - Inspect SQLite database contents
-- **check_import.py** - Verify module imports
-- **simulate_ui_flow.py** - Simulate frontend API call sequences
-- **validate_model_switch.py** - Validate model switching behavior
-
-Archived test scripts (moved to `archive/exploration/`):
-- `model_comparison_test.py`, `test_function_calling.py`, `test_model_persona_capability.py`
-
 **Note:** `@pytest.mark.requires_ollama` is applied to integration tests that need a locally running Ollama instance (`ollama serve`). Skip them in CI with `pytest -m "not requires_ollama"`.
 
 ## Running Tests
@@ -72,8 +59,8 @@ pytest tests/backend/ -v
 # Integration tests only
 pytest tests/integration/ -v
 
-# All tests (excluding exploration)
-pytest tests/ -v --ignore=tests/exploration
+# All tests
+pytest tests/ -v
 
 # With coverage
 pytest tests/ --cov=src/coordinator --cov-report=html

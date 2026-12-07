@@ -2,7 +2,7 @@
 title: "Gwen web research on the graph architecture: plan"
 status: completed
 created: 2026-11-01
-last_reviewed_on: 2026-11-01
+last_reviewed_on: 2026-12-07
 review_in: 3 months
 applies_to: nephilim
 ai_summary: "Open before giving Gwen general web research or storing anything researched in the graph. Holds the design, its blockers, phases and gates. Proposal, no code yet."
@@ -11,11 +11,11 @@ ai_summary: "Open before giving Gwen general web research or storing anything re
 # Gwen web research on the graph architecture: plan
 
 **Status: built, v0.12.0.** The design record below is kept as written. What shipped differs where
-[ADR-025](../decisions/025-personas-research-under-a-per-persona-policy-and-gwen-stays-off-brave.md)
+[ADR-025](../../decisions/025-personas-research-under-a-per-persona-policy-and-gwen-stays-off-brave.md)
 says so: no word filter on rewrites, no earlier turns in synthesis, no draft-then-rewrite. Facts are
 tagged [measured], [inspected] or [unverified]. It builds on the
-[research plan](RESEARCH_PLAN.md) and
-[ADR-024](../decisions/024-research-is-a-deterministic-service-not-a-model-tool.md).
+[research plan](../../architecture/RESEARCH_PLAN.md) and
+[ADR-024](../../decisions/024-research-is-a-deterministic-service-not-a-model-tool.md).
 
 ## Results, 2026-11-01
 

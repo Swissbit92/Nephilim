@@ -2,7 +2,7 @@
 title: Jupiter Wallet MCP Integration — Implementation Plan & Progress Tracker
 status: completed
 created: 2026-04-03
-last_reviewed_on: 2026-04-19
+last_reviewed_on: 2026-12-07
 review_in: 24 months
 applies_to: nephilim
 ---
@@ -382,7 +382,7 @@ The wallet system now includes a **Wallet Metadata & AI Context Layer** that giv
 - SQLite dual-write for trades (never lost, even without MongoDB)
 - Multi-companion access (any persona with `"solana_wallet"` in `mcp_access` gets the same context)
 
-**Full reference:** [docs/architecture/WALLET_METADATA.md](../architecture/WALLET_METADATA.md)
+**Full reference:** [docs/architecture/WALLET_METADATA.md](../../architecture/WALLET_METADATA.md)
 
 ---
 

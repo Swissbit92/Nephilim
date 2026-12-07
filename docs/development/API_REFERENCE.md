@@ -2,7 +2,7 @@
 title: API Reference
 status: active
 created: 2026-04-03
-last_reviewed_on: 2026-06-22
+last_reviewed_on: 2026-12-07
 review_in: 6 months
 applies_to: nephilim
 ---
@@ -408,8 +408,8 @@ Get a seeker's profile. Creates a new profile automatically if one does not exis
 | `user_id` | string | Seeker identifier |
 | `rank_name` | string | Current rank (e.g. `"Initiate"`) |
 | `total_resonance` | integer | Lifetime resonance earned |
-| `faction_primary` | string or null | Primary house affiliation |
-| `faction_secondary` | string or null | Secondary house affiliation |
+| `faction_primary` | string or null | **Deprecated, legacy.** Unused; the houses setting was retired 2026-12 |
+| `faction_secondary` | string or null | **Deprecated, legacy.** Unused |
 | `rank_achieved_at` | string or null | ISO timestamp when current rank was reached |
 | `created_at` | string | ISO timestamp of profile creation |
 | `updated_at` | string | ISO timestamp of last update |
@@ -433,8 +433,8 @@ Get a comprehensive overview of the seeker including rank, resonance, all affini
 | `user_id` | string | Seeker identifier |
 | `rank` | string or null | Current rank name |
 | `total_resonance` | integer or null | Lifetime resonance |
-| `faction_primary` | string or null | Primary faction |
-| `faction_secondary` | string or null | Secondary faction |
+| `faction_primary` | string or null | **Deprecated, legacy.** Unused |
+| `faction_secondary` | string or null | **Deprecated, legacy.** Unused |
 | `rank_progress` | object or null | `RankProgressResponse` (see below) |
 | `persona_affinities` | array | List of `PersonaAffinityResponse` objects |
 | `unlocked_lore_count` | integer | Total lore fragments unlocked |
@@ -444,6 +444,8 @@ Get a comprehensive overview of the seeker including rank, resonance, all affini
 ---
 
 ### `POST /nephilim/seeker/{user_id}/faction`
+
+> **Deprecated — scheduled for removal.** The factions (houses) were retired setting (2026-12). The endpoint still exists only because the deployed UI bundle (built 2026-07-17) predates the retirement; it is removed once the UI is rebuilt. Do not call it from new code.
 
 Set or update a seeker's faction affiliation.
 
@@ -656,26 +658,13 @@ Get all rank tiers and their resonance thresholds. Read-only reference data.
 
 ### `GET /nephilim/factions`
 
-Get all faction/house definitions. Read-only reference data.
+> **Deprecated — hidden, scheduled for removal.** The route is kept, empty, only because the deployed UI bundle (built 2026-07-17) still loads it alongside the seeker summary. It is removed once the UI is rebuilt. Do not call it from new code.
 
-**Response:**
+**Response (always):**
 
 ```json
-{
-  "factions": [
-    {
-      "key": "lumina",
-      "name": "House Lumina",
-      "patron": "E.E.V.A.",
-      "values": "Wisdom, mentorship, philosophical inquiry",
-      "color": "#e0c3fc"
-    },
-    ...
-  ]
-}
+{ "factions": [] }
 ```
-
-Available factions: `lumina`, `ironclad`, `sanctuary`, `prism`, `archive`, `horizon`.
 
 ---
 

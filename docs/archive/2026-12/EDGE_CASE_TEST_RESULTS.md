@@ -2,7 +2,7 @@
 title: Jupiter Wallet — Edge Case & Security Test Results
 status: completed
 created: 2026-04-03
-last_reviewed_on: 2026-04-19
+last_reviewed_on: 2026-12-07
 review_in: 24 months
 applies_to: nephilim
 ---
@@ -285,7 +285,7 @@ A separate 50-question automated quality test suite was created to verify E.E.V.
 
 **Files:**
 - `tests/manual/eeva_chat_test.py` — Test runner (50 questions, 11 categories)
-- `tests/manual/eeva_test_results.json` — Latest results
+- the E.E.V.A. suite's results JSON (untracked, regenerated each run) — latest results
 
 **Key improvements validated:**
 - Session_id now passed through ChatBody (fixes wallet flow continuity — addresses Scenario 1 and 2 root causes)

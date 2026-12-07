@@ -6,24 +6,12 @@ Automated setup and troubleshooting scripts for Docker deployment.
 
 ### One-Command Setup (Recommended)
 
-> The production host is macOS (Apple Silicon), so the `.sh` scripts are the
-> primary path. The `.ps1`/`.bat` variants are Windows-only reference, kept for
-> the original Windows environment.
+> The production host is macOS (Apple Silicon); the `.sh` scripts are the
+> supported path. The Windows `.ps1`/`.bat` variants were removed (2026-12).
 
-**macOS/Linux:**
 ```bash
 chmod +x setup-docker.sh
 ./setup-docker.sh
-```
-
-**Windows PowerShell (reference):**
-```powershell
-.\setup-docker.ps1
-```
-
-**Windows Command Prompt (reference):**
-```cmd
-setup-docker.bat
 ```
 
 **What it does:**
@@ -61,15 +49,9 @@ python scripts/docker/verify_startup.py --timeout 120
 
 Basic Docker infrastructure tests (containers, ports, files). For MCP-level verification, use `verify_startup.py` instead.
 
-**macOS/Linux:**
 ```bash
 chmod +x test_docker_setup.sh
 ./test_docker_setup.sh
-```
-
-**Windows (reference):**
-```powershell
-.\test_docker_setup.ps1
 ```
 
 **Checks:**
@@ -87,8 +69,7 @@ chmod +x test_docker_setup.sh
 - Containers fail to start
 - Cannot connect to services
 
-**Fix (macOS/Linux):** there is no shell port of this helper — run the
-equivalent steps manually:
+**Fix:** there is no script for this — run the steps manually:
 ```bash
 # Quick fix: recreate the compose stack (rebuilds the network)
 docker-compose --env-file .env.docker down && docker-compose --env-file .env.docker up -d
@@ -102,34 +83,16 @@ docker-compose --env-file .env.docker up -d
 docker-compose --env-file .env.docker ps
 ```
 
-**Fix (Windows PowerShell, reference):**
-```powershell
-# Quick fix (recommended)
-.\fix-docker-network.ps1
-
-# Full rebuild (nuclear option)
-.\fix-docker-network.ps1 -Nuclear
-
-# Check status only
-.\fix-docker-network.ps1 -Verify
-```
-
-**Fix (Windows Command Prompt, reference):**
-```cmd
-.\fix-docker-network.bat
-```
-
-**What it does:**
-- Stops all containers gracefully
-- Removes orphaned networks
-- Recreates Docker Compose stack
-- Validates connectivity
+**What the steps do:**
+- Stop all containers gracefully
+- Remove orphaned networks
+- Recreate the Docker Compose stack
+- Validate connectivity
 
 ## Common Issues
 
 **Permission Denied:**
-- Windows: Run as Administrator
-- Linux/Mac: Use `sudo` or add user to docker group
+- Use `sudo` or add your user to the docker group
 
 **Port Already in Use:**
 - Check for conflicting services on ports 3000, 8000, 11434
