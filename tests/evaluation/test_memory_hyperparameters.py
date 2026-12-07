@@ -1,7 +1,7 @@
 """Hyperparameter tuning for Phase 3 memory system.
 
 This script performs grid search over Phase 3 RAG memory parameters to find
-optimal configuration based on RAGAS metrics.
+optimal configuration based on retrieval metrics.
 
 Inspired by venv_Projektarbeit/SA2_zehnder_ramon.ipynb hyperparameter tuning methodology.
 
@@ -162,7 +162,7 @@ class MemoryHyperparameterTuner:
         # Placeholder: In real implementation, would:
         # 1. Index each test conversation with current config
         # 2. Run queries and retrieve context
-        # 3. Measure recall, precision using RAGAS
+        # 3. Measure recall and precision
 
         # For now, simulate with heuristics
         metrics = self._simulate_evaluation(config, test_scenarios)

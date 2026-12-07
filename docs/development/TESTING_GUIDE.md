@@ -97,6 +97,7 @@ Tests are automatically categorized based on their location:
 | `@pytest.mark.unit` | `tests/backend/` | Fast, isolated unit tests |
 | `@pytest.mark.integration` | `tests/integration/` | Tests with external dependencies |
 | `@pytest.mark.e2e` | `tests/e2e/` | Full workflow tests |
+| `@pytest.mark.evaluation` | `tests/evaluation/` | Eval harnesses and their headless guards |
 | `@pytest.mark.slow` | Manual | Tests that take >5 seconds |
 | `@pytest.mark.requires_api_key` | Manual | Needs BRAVE_API_KEY or similar |
 | `@pytest.mark.requires_docker` | Manual | Needs Docker running |
