@@ -62,7 +62,7 @@ class TestSafesearchClampOnBoundExecutor:
         return captured
 
     def test_non_nsfw_persona_clamped_to_moderate(self):
-        cap = self._run("web_search", {"key": "aegis", "nsfw": False}, requested_safesearch="off")
+        cap = self._run("web_search", {"key": "fixture_brave_epic", "nsfw": False}, requested_safesearch="off")
         assert cap["args"]["safesearch"] == "moderate"  # floor enforced
 
     def test_nsfw_persona_allows_off(self):

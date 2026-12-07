@@ -19,9 +19,9 @@ _WIKI_DIR: Path = Path(__file__).parent.parent.parent / "docs" / "lore" / "wiki"
 # Module-level in-memory cache keyed by entity_id
 _cache: dict[str, str] = {}
 
-# Mapping of persona key → the wiki entities that are her static core. Was
-# (persona, house, location); the House and the Central Nexus pages were retired
-# with the rest of the invented setting on 2026-12-07.
+# Mapping of persona key → the wiki entities that are her static core, which the
+# per-turn <dynamic_lore> retrieval dedups against. Was (persona, house, location);
+# the House and location pages were retired with the invented setting on 2026-12-07.
 _PERSONA_ENTITIES: dict[str, tuple[str, ...]] = {
     "nephilim_eeva":   ("persona-eeva",),
 }
@@ -30,9 +30,6 @@ _PERSONA_ENTITIES: dict[str, tuple[str, ...]] = {
 _FRONTMATTER_RE = re.compile(r"^\s*---\s*\n.*?\n---\s*\n", re.DOTALL)
 # Capturing variant: grabs the YAML body between the --- fences.
 _FRONTMATTER_CAPTURE_RE = re.compile(r"^\s*---\s*\n(.*?)\n---\s*\n", re.DOTALL)
-
-# Approximate word limit for the combined wiki context (~600 words)
-_MAX_WORDS = 600
 
 # Phase-2 caches (on-demand lore retrieval)
 _meta_cache: dict[str, Optional[dict]] = {}   # entity_id -> {body, entity_type, aliases, ...}
@@ -97,45 +94,6 @@ def load_entity_body(entity_id: str) -> Optional[str]:
     body = _strip_frontmatter(raw)
     _cache[entity_id] = body
     return body
-
-
-def _truncate_to_word_limit(text: str, max_words: int) -> str:
-    """Truncate text to at most max_words words, appending '...' if cut."""
-    words = text.split()
-    if len(words) <= max_words:
-        return text
-    return " ".join(words[:max_words]) + "..."
-
-
-def get_persona_lore_context(persona_key: str) -> str:
-    """Build a formatted wiki context string for a given persona.
-
-    Loads the body of each static-core entity for the persona (today only the
-    persona page), concatenates them into a single block suitable for injection into
-    ``<world_context>``, and truncates to ~600 words.
-
-    Args:
-        persona_key: The persona key, e.g. ``"nephilim_eeva"``.
-
-    Returns:
-        Formatted wiki context string, or empty string if persona_key is not
-        in the mapping (personas without a lore wiki entry, e.g. gwen).
-    """
-    entities = _PERSONA_ENTITIES.get(persona_key)
-    if entities is None:
-        return ""
-
-    sections: list[str] = []
-    for entity_id in entities:
-        body = load_entity_body(entity_id)
-        if body:
-            sections.append(f"### {entity_id}\n{body}")
-
-    if not sections:
-        return ""
-
-    combined = "\n\n".join(sections)
-    return _truncate_to_word_limit(combined, _MAX_WORDS)
 
 
 # ---------------------------------------------------------------------------
@@ -241,6 +199,6 @@ def get_alias_index() -> dict[str, str]:
 
 
 def get_static_core_ids(persona_key: str) -> set[str]:
-    """Return the 3 static-core entity_ids for a persona (to dedup against dynamic lore)."""
+    """Return the static-core entity_ids for a persona (to dedup against dynamic lore)."""
     entities = _PERSONA_ENTITIES.get(persona_key)
     return set(entities) if entities else set()

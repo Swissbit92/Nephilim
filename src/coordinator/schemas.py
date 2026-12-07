@@ -219,12 +219,6 @@ class ImportBody(BaseModel):
     create_new_session: bool = True
 
 
-class ImportChatBody(BaseModel):
-    """Legacy: Import a chat."""
-    persona: str
-    chat: Dict[str, Any] = Field(..., description="JSON with {title, messages: [{role,content,ts?}]}")
-
-
 # ----------------- Response Metadata -----------------
 
 class MediaKind(StrEnum):

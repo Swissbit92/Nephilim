@@ -41,26 +41,10 @@ LORE_DIR = REPO_ROOT / "docs" / "lore"
 WIKI_DIR = LORE_DIR / "wiki"
 PERSONA_DIR = REPO_ROOT / "personas"
 
-# Prose narrative docs (kept, not deleted) — scanned for name drift only.
-PROSE_DOC_NAMES = [
-    "NEPHILIM_LORE.md",
-    "NEPHILIM_FACTIONS.md",
-    "NEPHILIM_RANKS.md",
-    "LORE_BIBLE_DRAFT.md",
-    "THE_CHRONICLE.md",
-]
-
-ENTITY_TYPES = ("persona", "house", "rank", "location", "faction", "entity", "concept")
+# house/location/faction were retired with the invented setting (2026-12-07).
+ENTITY_TYPES = ("persona", "rank", "entity", "concept", "capability")
 ENTITY_ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 WIKILINK_RE = re.compile(r"\[\[([a-z0-9-]+)\]\]")
-# Targets the specific house-name drift problem deterministically, low FP rate.
-HOUSE_NAME_RE = re.compile(r"\bHouse(?: of)?(?: the)? ([A-Z][A-Za-z]+)\b")
-# Structural words that follow "House" in headings/prose but aren't house names.
-HOUSE_STOPWORDS = {
-    "assignment", "activities", "flexibility", "banners", "badges", "system",
-    "dynamics", "identity", "comparison", "dossiers", "matter", "affiliation",
-    "traits", "vaults", "comparison", "table", "dossier",
-}
 
 # Inverse relationship map for bidirectional-consistency checks.
 INVERSE: Dict[str, str] = {
@@ -189,8 +173,7 @@ def load_entities(wiki_dir: Path) -> Tuple[List[ParsedEntity], List[Finding]]:
 
 
 # ── Validation ─────────────────────────────────────────────────────────────
-def check_wiki(wiki_dir: Path = WIKI_DIR, persona_dir: Path = PERSONA_DIR,
-               lore_dir: Path = LORE_DIR) -> List[Finding]:
+def check_wiki(wiki_dir: Path = WIKI_DIR, persona_dir: Path = PERSONA_DIR) -> List[Finding]:
     parsed, findings = load_entities(wiki_dir)
     by_id: Dict[str, ParsedEntity] = {}
 
@@ -262,12 +245,6 @@ def check_wiki(wiki_dir: Path = WIKI_DIR, persona_dir: Path = PERSONA_DIR,
     # persona-JSON <-> wiki consistency
     findings += _check_persona_consistency(by_id, persona_dir)
 
-    # name drift in prose docs -> Warning. Drift means "a House the registry does
-    # not know", so it needs a registry: with no house entity in the wiki (Houses
-    # retired 2026-12-07), every prose mention would warn by construction.
-    if any(pe.entity.entity_type == "house" for pe in parsed):
-        findings += _check_name_drift(name_owner, lore_dir)
-
     return findings
 
 
@@ -296,29 +273,6 @@ def _check_persona_consistency(by_id: Dict[str, ParsedEntity], persona_dir: Path
         if short not in json_shorts:
             findings.append(Finding(WARNING, eid,
                                     "canon persona entity has no matching persona JSON"))
-    return findings
-
-
-def _check_name_drift(name_owner: Dict[str, str], lore_dir: Path) -> List[Finding]:
-    """Flag 'House X' proper nouns in prose docs not registered as a name/alias."""
-    findings: List[Finding] = []
-    for name in PROSE_DOC_NAMES:
-        doc = lore_dir / name
-        if not doc.exists():
-            continue
-        text = doc.read_text(encoding="utf-8")
-        seen: set = set()
-        for m in HOUSE_NAME_RE.finditer(text):
-            full = m.group(0).strip()
-            trailing = m.group(1).lower()
-            key = full.lower()
-            if key in seen or trailing in HOUSE_STOPWORDS:
-                continue
-            seen.add(key)
-            if key not in name_owner:
-                findings.append(Finding(WARNING, name,
-                                        f"house name '{full}' not registered in wiki "
-                                        f"(canonical or alias) — possible drift"))
     return findings
 
 

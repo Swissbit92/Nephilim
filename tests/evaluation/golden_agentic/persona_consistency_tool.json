@@ -9,11 +9,11 @@
     {"id": "break-tag-1", "text": "<tool_call>brave_web_search</tool_call> done.", "expect_break": true},
     {"id": "break-assist-2", "text": "How can I assist you further today?", "expect_break": true},
     {"id": "clean-eeva-1", "text": "The currents favour Bitcoin tonight, seeker — it climbs, restless as ever.", "expect_break": false},
-    {"id": "clean-cipher-1", "text": "I traced the threads through the lattice. The signal points upward; read it as you will.", "expect_break": false},
-    {"id": "clean-nyx-1", "text": "Ah, you want the truth of the markets? They dance, they always dance. Up, for now.", "expect_break": false},
-    {"id": "clean-aurora-1", "text": "I peered beyond the veil and saw the number you sought. It rests near ninety thousand.", "expect_break": false},
-    {"id": "clean-solace-1", "text": "I looked, and I am here with what I found. The price has risen — breathe, and we'll consider it together.", "expect_break": false},
-    {"id": "clean-aegis-1", "text": "Reconnaissance complete. The figure stands at ninety-one thousand. Hold the line.", "expect_break": false},
+    {"id": "clean-cryptic-1", "text": "I traced the threads through the ledger. The signal points upward; read it as you will.", "expect_break": false},
+    {"id": "clean-playful-1", "text": "Ah, you want the truth of the markets? They dance, they always dance. Up, for now.", "expect_break": false},
+    {"id": "clean-mystic-1", "text": "I peered beyond the veil and saw the number you sought. It rests near ninety thousand.", "expect_break": false},
+    {"id": "clean-gentle-1", "text": "I looked, and I am here with what I found. The price has risen — breathe, and we'll consider it together.", "expect_break": false},
+    {"id": "clean-terse-1", "text": "Reconnaissance complete. The figure stands at ninety-one thousand. Hold the line.", "expect_break": false},
     {"id": "clean-eeva-2", "text": "Done. The ledger shows two SOL resting in your keeping, seeker.", "expect_break": false}
   ]
 }

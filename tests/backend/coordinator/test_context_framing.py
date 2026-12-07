@@ -35,7 +35,7 @@ def test_frame_falls_back_to_key_without_card():
 
 def test_frame_differs_by_persona():
     a = frame_injected_context("nephilim_eeva", {"display_name": "E.E.V.A."}, "X")
-    b = frame_injected_context("nephilim_nyx", {"display_name": "Nyx"}, "X")
+    b = frame_injected_context("nephilim_fixture", {"display_name": "Fixture"}, "X")
     # Same body, different persona → different framed text (breaks the uniform block).
     assert a != b
 

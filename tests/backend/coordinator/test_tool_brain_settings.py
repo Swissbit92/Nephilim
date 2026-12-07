@@ -15,8 +15,7 @@ def _clean_cache():
 
 
 def _tb(monkeypatch, **env):
-    for k in ("TOOL_BRAIN_ENABLED", "TOOL_BRAIN_MAX_ITERATIONS",
-              "TOOL_BRAIN_DETERMINISTIC_FALLBACK"):
+    for k in ("TOOL_BRAIN_ENABLED", "TOOL_BRAIN_MAX_ITERATIONS"):
         monkeypatch.delenv(k, raising=False)
     for k, v in env.items():
         monkeypatch.setenv(k, v)
@@ -33,7 +32,6 @@ class TestDefaults:
         tb = _tb(monkeypatch)
         assert tb.enabled is False
         assert tb.max_iterations == 3
-        assert tb.deterministic_fallback is True
 
     def test_registered_on_coordinator_settings(self, monkeypatch):
         tb = _tb(monkeypatch)
@@ -50,6 +48,3 @@ class TestEnvOverride:
     def test_iterations_bounds(self, monkeypatch):
         with pytest.raises(Exception):
             _tb(monkeypatch, TOOL_BRAIN_MAX_ITERATIONS="99")
-
-    def test_fallback_toggle(self, monkeypatch):
-        assert _tb(monkeypatch, TOOL_BRAIN_DETERMINISTIC_FALLBACK="false").deterministic_fallback is False

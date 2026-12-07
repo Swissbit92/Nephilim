@@ -203,17 +203,6 @@ class ToolBrainSettings(BaseSettings):
         ),
         alias="TOOL_BRAIN_MAX_ITERATIONS",
     )
-    deterministic_fallback: bool = Field(
-        default=True,
-        description=(
-            "When the model emits NO native tool call, fall back to the "
-            "deterministic intent router / force-search (the reliability floor "
-            "for colloquial phrasings the model misses). Default ON. OFF = pure "
-            "native (research/debug only — will silently skip tools on ~40% of "
-            "colloquial queries per the TB0 spike)."
-        ),
-        alias="TOOL_BRAIN_DETERMINISTIC_FALLBACK",
-    )
     ungated_web: bool = Field(
         default=False,
         description=(

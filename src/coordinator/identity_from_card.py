@@ -29,7 +29,7 @@ reason. A key in neither is the defect `identity_completeness` exists to catch.
 from __future__ import annotations
 
 import hashlib
-from typing import Any, Dict, Iterator, List, Tuple
+from typing import Any, Dict, List
 
 from .identity_shapes import BOUNDARY, EXPERTISE, LORE_ENTRY, TRAIT, Shape
 

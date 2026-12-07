@@ -205,7 +205,7 @@ class TestUpdateProfile:
             "topics": ["pytest"],
             "facts": [],
             "preferences": {},
-            "persona_key": "aurora",
+            "persona_key": "gwen",
             "message_count": 5,
         })
         repo.update_profile(profile)

@@ -314,16 +314,16 @@ class TestGetToolsForPersona:
         assert tools[0]["function"]["name"] == BRAVE_TOOL_NAME
 
     def test_mcp_access_empty_list_returns_no_tools(self):
-        tools = get_tools_for_persona("Nyx", "common", mcp_access=[])
+        tools = get_tools_for_persona("fixture_no_grants_common", "common", mcp_access=[])
         assert tools == []
 
     def test_mcp_access_none_rarity_rare_returns_brave(self):
-        tools = get_tools_for_persona("Cipher", "rare", mcp_access=None)
+        tools = get_tools_for_persona("fixture_rarity_fallback_rare", "rare", mcp_access=None)
         assert len(tools) == 1
         assert tools[0]["function"]["name"] == BRAVE_TOOL_NAME
 
     def test_mcp_access_none_rarity_epic_returns_brave(self):
-        tools = get_tools_for_persona("Aurora", "epic", mcp_access=None)
+        tools = get_tools_for_persona("fixture_rarity_fallback_epic", "epic", mcp_access=None)
         assert any(t["function"]["name"] == BRAVE_TOOL_NAME for t in tools)
 
     def test_mcp_access_none_rarity_legendary_returns_brave(self):
@@ -331,7 +331,7 @@ class TestGetToolsForPersona:
         assert any(t["function"]["name"] == BRAVE_TOOL_NAME for t in tools)
 
     def test_mcp_access_none_rarity_common_returns_no_tools(self):
-        tools = get_tools_for_persona("Gojo", "common", mcp_access=None)
+        tools = get_tools_for_persona("fixture_rarity_fallback_common", "common", mcp_access=None)
         assert tools == []
 
     def test_mcp_access_none_rarity_case_insensitive(self):
@@ -372,7 +372,7 @@ class TestGetToolsForQuery:
 
     def test_neither_intent_returns_empty(self):
         with self._patch_intent(QueryIntent.NEEDS_NEITHER):
-            tools = get_tools_for_query("what is 2+2", "Gojo", "common")
+            tools = get_tools_for_query("what is 2+2", "fixture_rarity_fallback_common", "common")
         assert tools == []
 
     def test_wallet_intent_returns_wallet_toolset(self):
@@ -415,6 +415,6 @@ class TestGetToolsForQuery:
     def test_none_precomputed_intent_classifies_internally(self):
         """Backward compat: no precomputed_intent → classify is called as before."""
         with patch("src.coordinator.tools.tool_utils.classify_query_intent", return_value=QueryIntent.NEEDS_NEITHER) as mock_classify:
-            tools = get_tools_for_query("hello", "Gojo", "common", mcp_access=None)
+            tools = get_tools_for_query("hello", "fixture_rarity_fallback_common", "common", mcp_access=None)
         mock_classify.assert_called_once()
         assert tools == []

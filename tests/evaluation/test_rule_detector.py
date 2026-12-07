@@ -4,9 +4,8 @@
 Split deliberately. The pure-text helpers (sentence splitting, first-person
 resolution, trigger gating, tier-0 predicates) run headless in the normal suite
 — they are most of the cascade and none of them needs a model. The NLI half
-skips unless torch+transformers are importable, following the established
-optional-eval-dependency pattern in `test_ragas_evaluator.py`: those live in a
-dedicated eval venv, never in nephilim's.
+skips unless torch+transformers are importable: those live in a dedicated
+eval venv, never in nephilim's.
 """
 
 from __future__ import annotations

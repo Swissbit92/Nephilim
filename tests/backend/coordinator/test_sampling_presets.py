@@ -4,12 +4,11 @@ Unit tests for src/coordinator/models/sampling_presets.py.
 
 Covers: SamplingConfig dataclass, to_ollama_params, __str__,
 all named presets, get_preset, get_preset_or_default,
-build_sampling_config, get_sampling_for_persona, list_presets.
+build_sampling_config, and the preset descriptions.
 """
 import sys
 import logging
 from pathlib import Path
-from typing import Optional
 
 import pytest
 
@@ -21,8 +20,6 @@ from src.coordinator.models.sampling_presets import (
     get_preset,
     get_preset_or_default,
     build_sampling_config,
-    get_sampling_for_persona,
-    list_presets,
 )
 
 
@@ -327,102 +324,13 @@ class TestBuildSamplingConfig:
         assert isinstance(build_sampling_config(), SamplingConfig)
 
 
-# ── get_sampling_for_persona ──────────────────────────────────────────────────
+# ── preset descriptions ───────────────────────────────────────────────────────
 
-class TestGetSamplingForPersona:
-    def test_empty_card_returns_balanced(self):
-        result = get_sampling_for_persona({})
-        assert result.name == "balanced"
-
-    def test_no_model_preferences_returns_balanced(self):
-        result = get_sampling_for_persona({"key": "eeva", "name": "E.E.V.A."})
-        assert result.name == "balanced"
-
-    def test_temperature_from_prefs(self):
-        card = {"model_preferences": {"temperature": 0.6}}
-        result = get_sampling_for_persona(card)
-        assert result.temperature == 0.6
-
-    def test_top_k_from_prefs(self):
-        card = {"model_preferences": {"top_k": 35}}
-        result = get_sampling_for_persona(card)
-        assert result.top_k == 35
-
-    def test_top_p_from_prefs(self):
-        card = {"model_preferences": {"top_p": 0.88}}
-        result = get_sampling_for_persona(card)
-        assert result.top_p == 0.88
-
-    def test_repeat_penalty_mapped_from_repetition_penalty(self):
-        # persona JSON uses "repetition_penalty", not "repeat_penalty"
-        card = {"model_preferences": {"repetition_penalty": 1.06}}
-        result = get_sampling_for_persona(card)
-        assert result.repeat_penalty == 1.06
-
-    def test_min_p_from_prefs(self):
-        card = {"model_preferences": {"min_p": 0.07}}
-        result = get_sampling_for_persona(card)
-        assert result.min_p == 0.07
-
-    def test_preset_from_prefs(self):
-        card = {"model_preferences": {"preset": "creative"}}
-        result = get_sampling_for_persona(card)
-        assert result.temperature == PRESETS["creative"].temperature
-
-    def test_preset_with_temperature_override(self):
-        card = {"model_preferences": {"preset": "precise", "temperature": 0.2}}
-        result = get_sampling_for_persona(card)
-        assert result.temperature == 0.2
-        # Other precise values inherited
-        assert result.top_k == PRESETS["precise"].top_k
-
-    def test_empty_model_preferences_dict_returns_balanced(self):
-        result = get_sampling_for_persona({"model_preferences": {}})
-        assert result.name == "balanced"
-
-    def test_returns_sampling_config_instance(self):
-        assert isinstance(get_sampling_for_persona({}), SamplingConfig)
-
-    def test_all_individual_params_in_prefs(self):
-        card = {
-            "model_preferences": {
-                "temperature": 0.75,
-                "top_k": 45,
-                "top_p": 0.92,
-                "repetition_penalty": 1.04,
-                "min_p": 0.06,
-            }
-        }
-        result = get_sampling_for_persona(card)
-        assert result.temperature == 0.75
-        assert result.top_k == 45
-        assert result.top_p == 0.92
-        assert result.repeat_penalty == 1.04
-        assert result.min_p == 0.06
-
-
-# ── list_presets ──────────────────────────────────────────────────────────────
-
-class TestListPresets:
-    def test_returns_dict(self):
-        assert isinstance(list_presets(), dict)
-
-    def test_all_preset_names_present(self):
-        result = list_presets()
-        assert set(result.keys()) == set(PRESETS.keys())
-
-    def test_values_are_descriptions(self):
-        result = list_presets()
-        for name, description in result.items():
-            assert description == PRESETS[name].description
-
-    def test_all_descriptions_are_strings(self):
-        for name, desc in list_presets().items():
-            assert isinstance(desc, str), f"{name} description is not a string"
-
-    def test_all_descriptions_non_empty(self):
-        for name, desc in list_presets().items():
-            assert desc, f"{name} has empty description"
+class TestPresetDescriptions:
+    def test_all_descriptions_are_non_empty_strings(self):
+        for name, preset in PRESETS.items():
+            assert isinstance(preset.description, str), f"{name} description is not a string"
+            assert preset.description, f"{name} has empty description"
 
 
 # ── to_ollama_params round-trip for each preset ───────────────────────────────

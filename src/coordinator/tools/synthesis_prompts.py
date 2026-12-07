@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import json
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 
 
 def build_tool_system_prompt(persona_system: str, tools: List[Dict[str, Any]]) -> str:

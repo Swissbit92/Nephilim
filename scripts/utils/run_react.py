@@ -58,7 +58,7 @@ def check_ollama(base: str, model: str):
     """Verify Ollama is reachable and the requested model is pulled."""
     try:
         assert_model_available(base, model)
-    except OllamaModelNotFound as e:
+    except OllamaModelNotFound:
         print("ERROR: Ollama is reachable, but the requested model is not available.")
         print(f"   Requested model: {model}")
         try:

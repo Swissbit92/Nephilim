@@ -94,6 +94,11 @@ def resident_models(base_url: str) -> list[Resident]:
     Deliberately forgiving: this feeds a guard, and a guard that raises when
     the server is merely unreachable converts a harmless condition into a
     failed generation. An unreachable Ollama is holding nothing.
+
+    `/api/ps` is the ONLY honest instrument for what is loaded. The runner
+    process reported **8 MiB RSS while holding 16.40 GiB** — `ps`/`psutil`
+    cannot see Metal buffers, so any check built on process memory reads
+    "nothing loaded" on a full machine.
     """
     try:
         payload = _get(base_url, "/api/ps")
@@ -116,16 +121,6 @@ def resident_models(base_url: str) -> list[Resident]:
 
 def is_resident(base_url: str, model: str) -> bool:
     return any(r.model == model for r in resident_models(base_url))
-
-
-def resident_vram_bytes(base_url: str) -> int:
-    """Total VRAM Ollama reports holding, across every model.
-
-    The ONLY honest instrument for this. The runner process reported **8 MiB
-    RSS while holding 16.40 GiB** — `ps`/`psutil` cannot see Metal buffers, so
-    any check built on process memory reads "nothing loaded" on a full machine.
-    """
-    return sum(r.size_vram for r in resident_models(base_url))
 
 
 def unload(base_url: str, model: str, *, timeout_seconds: float = 120.0) -> UnloadResult:

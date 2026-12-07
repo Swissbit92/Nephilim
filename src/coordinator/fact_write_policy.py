@@ -53,7 +53,7 @@ def apply_triples(
             )
             if predicate in SINGLE_VALUED_PREDICATES:
                 before = repo.find_active_fact(user_id, subject_id, predicate)
-                new_id = repo.supersede_and_add(user_id, subject_id, predicate, obj, **kwargs)
+                repo.supersede_and_add(user_id, subject_id, predicate, obj, **kwargs)
                 # supersede_and_add returns the existing id on an exact duplicate.
                 if not (before and before["object"] == obj):
                     written += 1

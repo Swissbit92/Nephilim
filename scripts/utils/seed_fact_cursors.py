@@ -24,7 +24,6 @@ Dry run by default. Nothing is written without `--apply`.
 from __future__ import annotations
 
 import argparse
-import os
 import pathlib
 import sqlite3
 import sys

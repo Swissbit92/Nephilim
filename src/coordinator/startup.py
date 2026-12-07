@@ -79,7 +79,6 @@ from .di.services import (  # noqa: F401 - re-exported for startup.get_X()/init_
     get_episodic_memory_rag,
     get_fact_extraction_worker,
     get_operator_fact_worker,
-    init_operator_fact_worker,
     get_fact_extractor,
     get_generation_throttle,
     get_memory_fact_repo,

@@ -602,7 +602,6 @@ def ensure_all_summaries() -> Tuple[int, int]:
     built = 0
     skipped = 0
     for card in _load_all_cards_cached():
-        selector = card.get("key")
         key = (card.get("key") or "Persona").split()[0].capitalize()
         want_hash = _fingerprint(card)
         cached, restamp = reusable_cached_summary(key, card)
