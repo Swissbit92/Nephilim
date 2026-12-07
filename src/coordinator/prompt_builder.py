@@ -18,7 +18,6 @@ from ollama._types import ResponseError
 
 from .config import get_settings
 from .cv_summarizer import get_or_build_cv_summary
-from .lore_loader import get_persona_lore_context
 from .ollama_utils import assert_model_available, require_model_configured
 from .identity_source import overlay_from_graph as _overlay_identity_from_graph
 from .persona_loader import resolve_persona_to_card

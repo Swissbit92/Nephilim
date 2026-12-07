@@ -56,7 +56,7 @@
 - **Jupiter Wallet Integration** — Solana DEX trading, autonomous strategies, trade proposals (Phase 8)
 - **Google OAuth Authentication** — secure login with JWT access/refresh tokens
 - **Summoning Ritual System** — five-phase animated card pulls with audio feedback
-- **Seeker Progression** — ranks, resonance, faction affinity, unlockable lore fragments
+- **Seeker Progression** — ranks, resonance, companion affinity, unlockable lore fragments
 - **100% Local & Private** — all conversations stay on your device (no data transmission)
 - **One-Command Docker Setup** — Nginx reverse proxy, full NEPHILIM UI out of the box
 
@@ -125,10 +125,10 @@
 | Feature | Description |
 |---------|-------------|
 | **Summoning Ritual System** | Five-phase animated card pulls with 1x/5x/10x multi-pull |
-| **Seeker Progression** | Ranks (Initiate → Nephilim), resonance, faction affiliation, unlockable lore |
+| **Seeker Progression** | Ranks (Initiate → Nephilim), resonance, companion affinity, unlockable lore |
 | **Persistent Chat History** | SQLite-backed sessions with automatic orphan cleanup |
 | **Session Switching** | Sidebar navigation between persona chats |
-| **Glassmorphic UI** | Dark void theme (`#0B0B0D`), `backdrop-blur-xl`, cyan/magenta accents |
+| **Glassmorphic UI** | Dark theme (`#0B0B0D`), `backdrop-blur-xl`, cyan/magenta accents |
 | **Mobile Optimization** | Responsive layout, touch gestures, bottom tab navigation |
 | **WCAG AA Compliance** | 4.5:1 contrast ratios, keyboard navigation, `aria-label` on interactive elements |
 
@@ -213,12 +213,9 @@ git clone https://github.com/Swissbit92/nephilim.git
 cd nephilim
 
 # 2. Run the setup script
-# macOS/Linux (primary):
+# macOS/Linux:
 chmod +x scripts/docker/setup-docker.sh
 ./scripts/docker/setup-docker.sh
-
-# Windows (PowerShell, reference):
-.\scripts\docker\setup-docker.ps1
 ```
 
 The script will start all containers, download the 9GB AI model, and open your browser.
@@ -503,7 +500,7 @@ See [docs/development/ADDING_MCP_SERVERS.md](docs/development/ADDING_MCP_SERVERS
 
 **Current Roster (November 2026) — 2 active companions, 1 hidden build target**
 
-Aegis, Solace, Nyx, Cipher, Aurora and Gojo were deleted in November 2026 (see the [CHANGELOG](CHANGELOG.md)). `gwen_dev` is `active: false`: hidden from the roster, still resolvable by key.
+Six other personas were deleted in November 2026 (see the [CHANGELOG](CHANGELOG.md)). `gwen_dev` is `active: false`: hidden from the roster, still resolvable by key.
 
 ### NEPHILIM Companions
 
@@ -537,13 +534,13 @@ Aegis, Solace, Nyx, Cipher, Aurora and Gojo were deleted in November 2026 (see t
 
 ## NEPHILIM Worldbuilding System
 
-Six interconnected AI companions exist within a shared lore — a realm of fallen celestial beings, six Houses, and a Seeker progression system.
+The companions share a lore and a Seeker progression system. The earlier invented setting (houses, factions, a faction quiz) was retired in December 2026; the progression system and rank names remain.
 
-### Entering the Realm
+### First Steps in the App
 
-- **Portal** (`/`): Cinematic landing page with particle and aurora effects
+- **Portal** (`/`): Cinematic landing page with particle effects
 - **Login** (`/login`): Google OAuth or local bypass authentication
-- **Onboarding**: Name entry, faction quiz, persona introductions, first companion selection
+- **Onboarding**: Name entry, persona introductions, first companion selection
 - **Progression**: Earn 5 resonance per conversation; unlock lore fragments as affinity grows
 
 ### Rank System
@@ -558,17 +555,15 @@ Six interconnected AI companions exist within a shared lore — a realm of falle
 
 ### Narrative MCP Integration
 
-External data sources are framed as Nephilim powers:
+External data sources are framed as Nephilim powers. The wallet is E.E.V.A.'s (the one remaining Nephilim); web research is a deterministic service the companions use in their own voice.
 
 | MCP Source | NEPHILIM Name | Patron |
 |------------|---------------|--------|
-| Brave Search | Cipher's Archives | Cipher |
 | Solana Wallet | The Ledger of Becoming | E.E.V.A. |
 
 ### Lore Documents
 
-- [`docs/lore/NEPHILIM_LORE.md`](docs/lore/NEPHILIM_LORE.md) — World bible: creation myth, the Fall, realm geography
-- [`docs/lore/NEPHILIM_FACTIONS.md`](docs/lore/NEPHILIM_FACTIONS.md) — Six Houses aligned with Nephilim patrons
+- [`docs/lore/NEPHILIM_LORE.md`](docs/lore/NEPHILIM_LORE.md) — Lore document (see [`docs/lore/README.md`](docs/lore/README.md) for what is current and what is retired)
 - [`docs/lore/NEPHILIM_RANKS.md`](docs/lore/NEPHILIM_RANKS.md) — Seeker progression and rank thresholds
 
 ---
@@ -579,7 +574,7 @@ External data sources are framed as Nephilim powers:
 
 1. Navigate to `http://localhost:3000` (Docker) or `http://localhost:3001` (local dev)
 2. **Login**: Sign in with Google OAuth, or use local bypass if `AUTH_REQUIRED=false`
-3. **Onboarding**: Complete the faction quiz and select your first companion
+3. **Onboarding**: Meet the personas and select your first companion
 4. **Chat**: Start conversations from the companion selection page
 
 ### Key Pages
@@ -590,7 +585,7 @@ External data sources are framed as Nephilim powers:
 | **Login** (`/login`) | Google OAuth or local bypass authentication |
 | **Companion Selection** (`/select`) | Browse cards, run Summoning Ritual pulls, manage collection |
 | **Chat** (`/chat`) | Converse with AI companions, switch sessions via sidebar |
-| **Dashboard** (`/dashboard`) | Track rank, resonance, faction, affinities, unlocked lore |
+| **Dashboard** (`/dashboard`) | Track rank, resonance, affinities, unlocked lore |
 
 ### API Documentation
 
@@ -601,7 +596,7 @@ Key endpoint groups:
 - `/chat`, `/greet` — Conversation endpoints
 - `/sessions/*` — Chat session management
 - `/personas/*` — Persona listing and details
-- `/nephilim/*` — Seeker progression, ranks, factions, lore
+- `/nephilim/*` — Seeker progression, ranks, lore (the faction endpoints are deprecated and hidden; see [API_REFERENCE](docs/development/API_REFERENCE.md))
 - `/wallet/*` — Jupiter wallet management, trade proposals, strategies
 
 ---
@@ -633,7 +628,7 @@ cd react-ui && npx playwright test --headed    # With browser visible
 - **Backend**: ~2,050 tests; **63%** line coverage, enforced by `--cov-fail-under=60` in `pytest.ini` (headless, live tests excluded).
 - **Evals** (`tests/evaluation/`): persona voice/distinctiveness (ADR-005), lore retrieval, tool-call red team, and tool-firing (`eval_tool_firing.py` — does a tool actually fire when a turn needs one). Files named `eval_*.py` are **not** auto-collected by pytest; they cost real LLM turns and are run deliberately.
 - **Frontend**: 40+ Jest tests with React Testing Library
-- **Playwright E2E**: OAuth flow, chat interactions, Jupiter wallet, visual regression
+- **Playwright E2E**: OAuth flow, chat interactions, Jupiter wallet (`cd react-ui && npx playwright test`)
 - **Live-LLM tests** (`requires_ollama`): run only when Ollama is reachable; the comprehensive persona suite (`tests/manual/`) remains the primary quality gate.
 - **Type Safety**: TypeScript strict mode + Pydantic validation throughout
 
@@ -664,7 +659,7 @@ cd react-ui && npx playwright test --headed    # With browser visible
 | [docs/development/ADDING_MCP_SERVERS.md](docs/development/ADDING_MCP_SERVERS.md) | MCP integration guide |
 | [docs/development/TESTING_GUIDE.md](docs/development/TESTING_GUIDE.md) | Testing setup and best practices |
 | [docs/archive/2026-05/OAUTH_IMPLEMENTATION_PLAN.md](docs/archive/2026-05/OAUTH_IMPLEMENTATION_PLAN.md) | OAuth architecture and flow |
-| [docs/development/JUPITER_WALLET_IMPLEMENTATION.md](docs/development/JUPITER_WALLET_IMPLEMENTATION.md) | Wallet integration details |
+| [docs/archive/2026-12/JUPITER_WALLET_IMPLEMENTATION.md](docs/archive/2026-12/JUPITER_WALLET_IMPLEMENTATION.md) | Wallet integration details (archived) |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 
 ---

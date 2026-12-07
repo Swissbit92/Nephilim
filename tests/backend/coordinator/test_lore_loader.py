@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from unittest.mock import patch, mock_open, call
+from unittest.mock import patch
 
 import pytest
 
@@ -127,71 +127,16 @@ class TestLoadEntityBody:
 
 
 # ---------------------------------------------------------------------------
-# Tests: get_persona_lore_context
+# Tests: the static-core mapping
 # ---------------------------------------------------------------------------
 
-class TestGetPersonaLoreContext:
-    def test_known_persona_loads_its_static_core(self, tmp_path):
-        """eeva → her persona page only. House and location pages were retired with
-        the invented setting (2026-12-07), so a stray house page is NOT pulled in."""
-        wiki = _make_wiki(tmp_path)
-        _write_entity(wiki, "personas", "persona-eeva", "Persona body.\n")
-        _write_entity(wiki, "houses",   "house-crown",  "House body.\n")
-
-        import coordinator.lore_loader as ll
-        with patch.object(ll, "_WIKI_DIR", wiki):
-            result = ll.get_persona_lore_context("nephilim_eeva")
-
-        assert "Persona body." in result
-        assert "persona-eeva" in result
-        assert "House body." not in result
-
-    def test_unknown_persona_returns_empty_string(self, tmp_path):
-        """A persona with no lore wiki entry (e.g. 'gwen') → returns empty string."""
-        import coordinator.lore_loader as ll
-        result = ll.get_persona_lore_context("gwen")
-        assert result == ""
-
-    def test_none_persona_key_returns_empty_string(self):
-        """Passing an empty string persona_key returns empty string."""
-        import coordinator.lore_loader as ll
-        result = ll.get_persona_lore_context("")
-        assert result == ""
-
-    def test_missing_entity_files_handled_gracefully(self, tmp_path):
-        """If wiki files are missing, returns empty string (no exception)."""
-        # Empty wiki — no files
-        wiki = _make_wiki(tmp_path)
-
-        import coordinator.lore_loader as ll
-        with patch.object(ll, "_WIKI_DIR", wiki):
-            result = ll.get_persona_lore_context("nephilim_eeva")
-
-        # Should return empty string (all three entities missing)
-        assert result == ""
-
-    def test_word_limit_truncation(self, tmp_path):
-        """Very long entity bodies are truncated to ≤ _MAX_WORDS words."""
-        wiki = _make_wiki(tmp_path)
-        long_body = ("word " * 900).strip() + "\n"  # one entity, 900 words
-        _write_entity(wiki, "personas", "persona-eeva", long_body)
-
-        import coordinator.lore_loader as ll
-        with patch.object(ll, "_WIKI_DIR", wiki):
-            result = ll.get_persona_lore_context("nephilim_eeva")
-
-        word_count = len(result.split())
-        # _MAX_WORDS is 600; allow a small margin for section headers
-        assert word_count <= ll._MAX_WORDS + 20  # headers add a few words
-        assert result.endswith("...")
-
-    def test_only_live_nephilim_keys_are_mapped(self, tmp_path):
+class TestStaticCoreMapping:
+    def test_only_live_nephilim_keys_are_mapped(self):
         """The mapping holds exactly the shipped progression personas. Five keys
-        were removed with their cards (Plan A); their wiki entities still exist
-        under docs/lore but nothing resolves to them any more."""
+        were removed with their cards (Plan A) and nothing resolves to them."""
         import coordinator.lore_loader as ll
 
         assert set(ll._PERSONA_ENTITIES) == {"nephilim_eeva"}
         for gone in ("nephilim_aegis", "nephilim_aurora", "nephilim_cipher",
                      "nephilim_nyx", "nephilim_solace"):
-            assert ll.get_persona_lore_context(gone) == ""
+            assert ll.get_static_core_ids(gone) == set()

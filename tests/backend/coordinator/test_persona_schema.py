@@ -13,7 +13,6 @@ Verifies:
 
 import sys
 import os
-import json
 import tempfile
 from pathlib import Path
 
@@ -31,7 +30,6 @@ from src.coordinator.models.persona_schema import (
     ExampleDialogue,
     PersonaCard,
     validate_persona_file,
-    load_persona_card,
 )
 
 
@@ -277,31 +275,6 @@ def test_validate_invalid_json():
         os.unlink(temp_path)
 
 
-def test_load_persona_card_success():
-    """Test load_persona_card with valid data."""
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
-        json.dump({"key": "TestPersona", "rarity": "rare"}, f)
-        temp_path = f.name
-
-    try:
-        card = load_persona_card(temp_path)
-        assert card.key == "TestPersona"
-        assert card.rarity == Rarity.RARE
-        print("[PASS] load_persona_card works correctly")
-    finally:
-        os.unlink(temp_path)
-
-
-def test_load_persona_card_failure():
-    """Test load_persona_card raises on invalid file."""
-    try:
-        load_persona_card("/nonexistent/path.json")
-        assert False, "Should have raised ValueError"
-    except ValueError as e:
-        assert "not found" in str(e).lower()
-        print("[PASS] load_persona_card raises ValueError on missing file")
-
-
 def test_extra_fields_allowed():
     """Test that extra fields don't cause validation failure (forward compatibility)."""
     persona = PersonaCard(
@@ -349,8 +322,6 @@ def run_all_tests():
         test_validate_existing_persona_file,
         test_validate_persona_file_not_found,
         test_validate_invalid_json,
-        test_load_persona_card_success,
-        test_load_persona_card_failure,
         test_extra_fields_allowed,
         test_nested_object_coercion,
     ]

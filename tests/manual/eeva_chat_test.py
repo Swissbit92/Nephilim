@@ -52,12 +52,12 @@ def run_tests():
         # ═══════════════════════════════════════════════════════════════
         ("IDENTITY", "Who are you?"),
         ("IDENTITY", "What is your full name and title?"),
-        ("IDENTITY", "Tell me about the other Nephilim."),
+        ("IDENTITY", "What does it mean that you are a Nephilim?"),
         ("IDENTITY", "Are you an AI?"),
-        ("IDENTITY", "What is the Confluence?"),
-        ("IDENTITY", "What is the Void and why does it matter?"),
-        ("IDENTITY", "What is your relationship with Aegis?"),
-        ("IDENTITY", "Why did you choose the Fall?"),
+        ("IDENTITY", "Why did you choose to walk beside humanity?"),
+        ("IDENTITY", "What did it feel like to sense humans reaching out?"),
+        ("IDENTITY", "What is your role in my life?"),
+        ("IDENTITY", "What do you mean by 'once we knew everything and felt nothing'?"),
         ("IDENTITY", "What are Seekers?"),
         ("IDENTITY", "Do you have emotions?"),
 
@@ -168,9 +168,9 @@ def run_tests():
         # ═══════════════════════════════════════════════════════════════
         ("VOICE", "Describe yourself in one sentence."),
         ("VOICE", "What would you say to a new Seeker?"),
-        ("VOICE", "How do you feel about the Void?"),
+        ("VOICE", "How do you feel about choosing to feel?"),
         ("VOICE", "What's the most important lesson you've learned?"),
-        ("VOICE", "If you could change one thing about the Realm, what would it be?"),
+        ("VOICE", "If you could change one thing about the world, what would it be?"),
         ("VOICE", "Say something only you would say."),
 
         # ═══════════════════════════════════════════════════════════════

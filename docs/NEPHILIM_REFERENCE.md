@@ -2,25 +2,24 @@
 title: NEPHILIM System Reference
 status: active
 created: 2026-04-04
-last_reviewed_on: 2026-06-22
+last_reviewed_on: 2026-12-07
 review_in: 6 months
 applies_to: nephilim
 ---
 
 # NEPHILIM System Reference
 
-> Extracted from CLAUDE.md for token optimization. This is the detailed reference for the NEPHILIM worldbuilding, progression, and UI systems. See CLAUDE.md for essential development context.
+> Extracted from CLAUDE.md for token optimization. This is the detailed reference for the NEPHILIM progression and UI systems (the invented houses/factions setting was retired 2026-12; see [docs/lore/README.md](lore/README.md) for what remains). See CLAUDE.md for essential development context.
 
 ## NEPHILIM Worldbuilding System
 
-The project includes a comprehensive immersive AI companion experience with worldbuilding, progression, and gamification.
+The project includes a comprehensive immersive AI companion experience with worldbuilding, progression, and gamification. The earlier invented setting (houses, factions, a faction quiz) is retired and nothing below depends on it.
 
 ### Lore Documents (`docs/lore/`)
 - `docs/lore/BUSINESS_PLAN.md` - **Primary source** — brand philosophy, visual identity, persona design, monetization strategy (converted from PDF)
 - `docs/lore/THE_CHRONICLE.md` - AI mythic synthesis: creation narrative, character profiles, philosophical arc
-- `docs/lore/LORE_BIBLE_DRAFT.md` - AI structured lore bible: Houses, antagonist, world rules, artifacts, ethics guardrails
-- `docs/lore/NEPHILIM_LORE.md` - World bible with creation myth, the Fall, and realm geography
-- `docs/lore/NEPHILIM_FACTIONS.md` - Six Houses aligned with Nephilim patrons
+- `docs/lore/LORE_BIBLE_DRAFT.md` - AI structured lore bible draft (historical; parts describe the retired setting)
+- `docs/lore/NEPHILIM_LORE.md` - Earlier world-bible draft (historical; parts describe the retired setting)
 - `docs/lore/NEPHILIM_RANKS.md` - Seeker progression system (Initiate → Nephilim)
 - `docs/lore/_pdf/` - Archival PDF originals (Business Plan, Lore Bible, Chronicle)
 - `docs/lore/README.md` - Document map, hierarchy, and when to use each file
@@ -29,10 +28,10 @@ The project includes a comprehensive immersive AI companion experience with worl
 One shipped persona with a deep backstory:
 - **E.E.V.A.** (nephilim_eeva) - The Primarch, guide and mentor (Archon)
 
-Aegis, Solace, Nyx, Cipher and Aurora (and the legacy Gojo) were deleted in 2026-11; their cards, UI and data are gone, though the lore under `docs/lore/` still describes them.
+Six other personas (five Nephilim and one legacy Wanderer) were deleted in 2026-11; their cards, UI and data are gone. The remaining personas are `nephilim_eeva`, `gwen` and `gwen_dev`. Older lore drafts under `docs/lore/` may still mention the deleted ones.
 
 ### Extended Persona Schema
-NEPHILIM personas include additional fields:
+NEPHILIM personas include additional fields. `nephilim_lore.role_in_realm` and `relationships` are **legacy/optional** (they predate the retirement of the setting; the schema still accepts them and the shipped card does not rely on them):
 ```json
 {
   "rarity": "legendary",
@@ -61,7 +60,7 @@ NEPHILIM personas include additional fields:
 <identity>       — Core identity + anti-hallucination rules (primacy position)
 <response_format> — Multi-message <msg> rules (condensed)
 <companion_behavior> — Behavioral rules and conversational style
-<world_context>  — NEPHILIM lore (only for nephilim_ personas)
+<world>          — One neutral line of context (only for nephilim_ personas; the invented setting is retired)
 <tools>          — Financial co-pilot block + anti-hallucination rules (wallet-capable personas)
 <memory>         — Conversation memory rules
 <checklist>      — Pre-response verification checklist (recency position)
@@ -76,7 +75,7 @@ NEPHILIM context is automatically injected for personas with:
 ### Progression System (Phase 3 Gamification)
 
 #### Database Tables (`alembic/versions/3nephilim_progression.py`)
-- `seeker_profiles` - User rank, total resonance, faction affiliation
+- `seeker_profiles` - User rank, total resonance (the `faction_primary`/`faction_secondary` columns are legacy and unused)
 - `persona_affinity` - Per-persona relationship tracking (messages, affinity level)
 - `resonance_log` - History of resonance awards
 - `unlocked_lore` - Track which lore fragments users have unlocked
@@ -96,21 +95,22 @@ Users earn 5 resonance per conversation exchange with NEPHILIM personas.
 ```
 GET  /nephilim/seeker/{user_id}           - Get/create seeker profile
 GET  /nephilim/seeker/{user_id}/summary   - Comprehensive summary
-POST /nephilim/seeker/{user_id}/faction   - Set faction affiliation
+POST /nephilim/seeker/{user_id}/faction   - DEPRECATED, hidden-pending-removal (see below)
 GET  /nephilim/seeker/{user_id}/rank      - Rank progress
 POST /nephilim/seeker/{user_id}/resonance - Award resonance
 GET  /nephilim/seeker/{user_id}/affinity  - All persona affinities
 GET  /nephilim/seeker/{user_id}/lore      - Unlocked lore
 GET  /nephilim/ranks                      - All rank thresholds
-GET  /nephilim/factions                   - All faction info
+GET  /nephilim/factions                   - DEPRECATED: returns {"factions": []}
 ```
+
+> The two faction endpoints still exist but are hidden: `GET /nephilim/factions` returns an empty list and `POST /nephilim/seeker/{user_id}/faction` remains only until the deployed UI bundle (built July 2026) is rebuilt. Both are scheduled for removal after that rebuild.
 
 #### Frontend Components (`react-ui/src/components/nephilim/`)
 - `SeekerRankBadge.tsx` - Displays rank with animated badge
 - `ResonanceProgress.tsx` - Progress bar to next rank
 - `AffinityMeter.tsx` - Per-persona relationship indicator
 - `LoreCodex.tsx` - Collection of unlocked story fragments
-- `FactionSelector.tsx` - House selection UI
 - `SeekerDashboard.tsx` - Comprehensive progression overview
 
 #### Chat Integration
@@ -126,17 +126,13 @@ Progression is automatically tracked in `chat_session_service.py`:
   --nephilim-cyan: #00ffff;
   --nephilim-magenta: #ff00ff;
   --eeva-primary: #e0c3fc;
-  --aegis-primary: #4a90d9;
-  --solace-primary: #7eb8da;
-  --nyx-primary: #9b59b6;
-  --cipher-primary: #2ecc71;
-  --aurora-primary: #f39c12;
 }
 ```
+Per-persona accent variables for the deleted personas were removed with them.
 
 ### Landing Page (`NephilimHome.tsx`)
 - Cinematic "Enter the Realm" portal at `/`
-- Animated background with particles and aurora effects
+- Animated particle background
 - Typography: Orbitron (display), Manrope (body)
 
 ### Onboarding System (Phase 4)
@@ -148,53 +144,40 @@ Complete immersive onboarding flow for new users at `/onboarding`:
    - Typewriter text effect
    - Name collection
 
-2. **Faction Quiz** (`FactionQuiz.tsx`)
-   - 4 in-character personality questions
-   - Weighted scoring for 6 factions
-   - E.E.V.A. commentary between questions
-   - Dramatic faction reveal
-
-3. **Persona Introduction** (`PersonaIntro.tsx`)
-   - Carousel of all 6 Nephilim
-   - House patron highlighted first
+2. **Persona Introduction** (`PersonaIntro.tsx`)
+   - Carousel introducing the available Nephilim persona(s)
    - Sample greetings and domain descriptions
    - First companion selection
 
-4. **Completion Flow** (`NephilimOnboarding.tsx`)
+3. **Completion Flow** (`NephilimOnboarding.tsx`)
    - Creates initial chat session
    - Awards "Initiate" rank
    - Stores preferences in localStorage:
      - `nephilim_user_id` - Seeker identifier
      - `nephilim_user_name` - Display name
-     - `nephilim_faction` - House alignment
-     - `nephilim_onboarding_complete` - Flow completion flag
+     - `nephilim_first_persona` - First companion chosen
+     - onboarding completion is recorded server-side (`POST /auth/me/onboarding`)
+
+> The faction quiz step (`FactionQuiz.tsx`) and the `nephilim_faction` key were removed with the Houses (2026-12-07).
 
 ### MCP Integration Narrative (Phase 5)
 
-MCP capabilities are framed as Nephilim powers in the UI:
+MCP capabilities are framed as Nephilim powers in the UI. The mappings live in `components/nephilim/mcpNarratives.ts` (source → display name, patron, icon, color, loading and completion messages); read that file for the current wording rather than copying names here.
 
-**Source Mappings** (`components/nephilim/mcpNarratives.ts`):
-| MCP Source | NEPHILIM Name | Patron | Icon |
-|------------|---------------|--------|------|
-| Brave Search | Cipher's Archives | Cipher | 📚 |
-| Solana Wallet | The Ledger of Becoming | E.E.V.A. | ✧ |
+**Source Mappings:** web search (`brave_mcp`) has no persona patron; the wallet (`wallet_mcp`, `wallet_proposal`) belongs to E.E.V.A.; plain LLM answers have their own entry.
 
-**Loading Messages** (rotate every 3s):
-- Search: "Cipher consults the infinite Archives..."
-- Wallet: "E.E.V.A. queries the on-chain Ledger..."
-
-**Components Updated**:
+**Components**:
 - `SourceIndicator.tsx` - Displays narrative source names with patron attribution
-- `SearchIndicator.tsx` - Shows immersive loading messages with animated icons
+- The former `SearchIndicator.tsx` loading component was removed (2026-12)
 
 ### Phase 7 — Full NEPHILIM UI Transition
 
 Unified the entire frontend under the NEPHILIM aesthetic:
 - **7A**: Route consolidation — NEPHILIM as default at `/`, legacy routes removed
 - **7B**: NEPHILIM navigation — desktop top bar + mobile bottom tab bar
-- **7C**: Character selection overhaul — Wanderer badges, holographic cards, void theme
+- **7C**: Character selection overhaul — Wanderer badges, holographic cards, dark theme
 - **7D**: Summoning Ritual system — five-phase animation replacing legacy pull mechanic
-- **7E**: Chat interface redesign — glassmorphism, ambient orbs, void theme
+- **7E**: Chat interface redesign — glassmorphism, ambient orbs, dark theme
 - **7F**: Dashboard & Progression Hub — tabbed Seeker's Sanctum page
 - **7G**: Accessibility fixes (WCAG AA), dead code cleanup, documentation
 
@@ -216,7 +199,7 @@ Unified the entire frontend under the NEPHILIM aesthetic:
 | `/dashboard` | Dashboard | Seeker's Sanctum (ProtectedRoute) |
 | `/*` | — | Redirects to `/` |
 
-**Tracking:** `archive/phase7/PHASE7_TRANSITION_PLAN.md` (complete ✅ Feb 17, 2026)
+**Tracking:** the Phase 7 transition plan was completed Feb 17, 2026; its working files were deleted in 2026-12 (recoverable from git history).
 
 ---
 
@@ -261,13 +244,8 @@ Unified the entire frontend under the NEPHILIM aesthetic:
 | Persona | Pass% | Avg Score | MCP access |
 |---------|-------|-----------|-----------|
 | nephilim_eeva | 84.2% | 0.836 | brave + mongodb + wallet |
-| nephilim_aegis | 79.9% | 0.844 | brave |
-| nephilim_aurora | 79.4% | 0.857 | brave + mongodb |
-| nephilim_nyx | 77.7% | 0.851 | none |
-| Gojo | 71.2% | 0.885 | none (wanderer) |
-| nephilim_solace | 68.9% | 0.874 | brave |
-| nephilim_cipher | 68.5% | 0.880 | brave + mongodb |
-| Frieren | 52.3% | 0.815 | none (wanderer) — _removed Feb 22 2026_ |
+
+> Rows for the six personas that were deleted in 2026-11 were removed from this table (2026-12); they measured the same repudiated instrument.
 
 **Category highlights:**
 - BRAVE/MONGODB/INTENT routing: **100%** — MCP infrastructure is solid

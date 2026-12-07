@@ -82,18 +82,6 @@ class GroundednessSettings(BaseSettings):
         ),
         alias="GROUNDEDNESS_LIVE_STATE_CLAIMS",
     )
-    reinforcement_check_enabled: bool = Field(
-        default=False,
-        description=(
-            "When a recent turn was tagged 'unverified' by the gate, re-run the "
-            "gate on a later turn that appears to 'confirm' that claim, instead "
-            "of treating the user's paraphrase-back as corroborating evidence. "
-            "Independent of gate_enabled's own on/off state so it can be tuned "
-            "separately once the base gate is validated. Set "
-            "GROUNDEDNESS_REINFORCEMENT_CHECK_ENABLED=true to enable."
-        ),
-        alias="GROUNDEDNESS_REINFORCEMENT_CHECK_ENABLED",
-    )
 
     model_config = {
         "env_file": ".env",

@@ -67,29 +67,3 @@ async def get_current_user(
     token = authorization[len("Bearer "):]
     return _decode_token(token)
 
-
-async def get_optional_user(
-    authorization: Optional[str] = Header(default=None),
-) -> Optional[dict]:
-    """
-    Like get_current_user but returns None instead of raising 401.
-    Useful for endpoints that work with or without auth.
-    """
-    settings = get_settings()
-
-    if not settings.auth.auth_required:
-        return {
-            "sub": "local_user",
-            "email": "local@nephilim.dev",
-            "name": "Local User",
-            "avatar": "",
-        }
-
-    if not authorization or not authorization.startswith("Bearer "):
-        return None
-
-    try:
-        token = authorization[len("Bearer "):]
-        return _decode_token(token)
-    except HTTPException:
-        return None

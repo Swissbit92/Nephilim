@@ -375,4 +375,4 @@ On server startup (`init_repositories()`):
 ## Related Documentation
 
 - [SQLITE_ARCHITECTURE.md](SQLITE_ARCHITECTURE.md) — Thread safety, base repository, migrations
-- [../development/JUPITER_WALLET_IMPLEMENTATION.md](../development/JUPITER_WALLET_IMPLEMENTATION.md) — Jupiter MCP integration, tools, strategies
+- [../archive/2026-12/JUPITER_WALLET_IMPLEMENTATION.md](../archive/2026-12/JUPITER_WALLET_IMPLEMENTATION.md) — Jupiter MCP integration, tools, strategies

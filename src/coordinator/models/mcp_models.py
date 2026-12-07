@@ -50,8 +50,3 @@ class MCPConnectionError(MCPError):
 class MCPTimeoutError(MCPError):
     """Raised when MCP operation times out."""
     pass
-
-
-class MCPResponseError(MCPError):
-    """Raised when MCP server returns an error response."""
-    pass

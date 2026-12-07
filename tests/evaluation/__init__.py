@@ -1,1 +1,1 @@
-"""RAGAS evaluation tests."""
+"""Eval harnesses (run by hand) and their headless guards."""

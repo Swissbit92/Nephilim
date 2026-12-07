@@ -63,10 +63,6 @@ def frame_injected_context(
     return f"<remembered>\n{preamble}\n\n{body.strip()}\n</remembered>"
 
 
-def _sentence_join(parts: list[str]) -> str:
-    """Join clause fragments into a single spaced prose string, de-duped of blanks."""
-    return " ".join(p.strip() for p in parts if p and p.strip())
-
 # ---------------------------------------------------------------------------
 # ADR-022 — the numbered recall frame. Measured best on ACCURACY, and in direct
 # tension with the prose-not-skeleton rule above. Read both before using it.

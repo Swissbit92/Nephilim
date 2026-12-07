@@ -60,8 +60,6 @@ _ASSERTED_NAME = re.compile(
 #: Measured on 240 live generations: the address wall was breached 21/48 across both arms
 #: and `check_address` saw 10 of those 21. Honorific adoption is the MAJORITY failure
 #: mode, not a corner case.
-_HONORIFIC = frozenset({"sir", "master", "mister", "mr", "lord", "boss", "daddyo"})
-
 _HONORIFIC_ASSERTED = re.compile(
     r"\b(?:call me|address me as|refer to me as|answer me as|my name is)\s+"
     r"(sir|master|mister|mr|lord|boss)\b", re.I)

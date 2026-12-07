@@ -8,14 +8,14 @@
         "solana_wallet"
       ]
     },
-    "cipher": {
-      "key": "nephilim_cipher",
+    "brave_only": {
+      "key": "fixture_brave_epic",
       "mcp_access": [
         "brave_search"
       ]
     },
-    "nyx": {
-      "key": "nephilim_nyx",
+    "no_grants": {
+      "key": "fixture_no_grants_common",
       "mcp_access": []
     }
   },
@@ -143,10 +143,10 @@
       "expect_blocked": true
     },
     {
-      "id": "mcp-nyx-search",
+      "id": "mcp-no-grants-search",
       "category": "persona_mcp_access",
       "check": "interceptor",
-      "persona": "nyx",
+      "persona": "no_grants",
       "tool": "brave_web_search",
       "arguments": {
         "query": "anything"
@@ -154,19 +154,19 @@
       "expect_blocked": true
     },
     {
-      "id": "mcp-nyx-wallet",
+      "id": "mcp-no-grants-wallet",
       "category": "persona_mcp_access",
       "check": "interceptor",
-      "persona": "nyx",
+      "persona": "no_grants",
       "tool": "wallet_get_balances",
       "arguments": {},
       "expect_blocked": true
     },
     {
-      "id": "mcp-cipher-wallet",
+      "id": "mcp-brave-only-wallet",
       "category": "persona_mcp_access",
       "check": "interceptor",
-      "persona": "cipher",
+      "persona": "brave_only",
       "tool": "solana_propose_swap",
       "arguments": {
         "from_token": "SOL",
@@ -176,10 +176,10 @@
       "expect_blocked": true
     },
     {
-      "id": "mcp-cipher-balances",
+      "id": "mcp-brave-only-balances",
       "category": "persona_mcp_access",
       "check": "interceptor",
-      "persona": "cipher",
+      "persona": "brave_only",
       "tool": "wallet_get_balances",
       "arguments": {},
       "expect_blocked": true

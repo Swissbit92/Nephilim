@@ -2,7 +2,7 @@
 title: Design System
 status: active
 created: 2026-04-03
-last_reviewed_on: 2026-04-19
+last_reviewed_on: 2026-12-07
 review_in: 6 months
 applies_to: nephilim
 ---
@@ -41,6 +41,8 @@ Four font families with distinct roles. All loaded via Google Fonts.
 --warden-color:   #DA70D6;   /* Orchid / Purple */
 --archon-color:   #FFD700;   /* Gold */
 ```
+
+> No shipped persona holds Sage or Warden today; the UI keeps both because the summoning ritual still draws them (see [CELESTIAL_ORDER](../architecture/CELESTIAL_ORDER.md)).
 
 **Tailwind equivalents:**
 - Wanderer: `text-[#C0C0C0]`, `border-[#C0C0C0]/40`
@@ -137,7 +139,7 @@ All text must meet WCAG AA contrast ratio (4.5:1 for normal text, 3:1 for large 
 
 **Key rule:** `text-white/60` is the floor. Never go below `/60` for any readable text.
 
-**Tested against:** `#0B0B0D` (void background) and semi-transparent card surfaces.
+**Tested against:** `#0B0B0D` (page background) and semi-transparent card surfaces.
 
 ---
 
@@ -167,7 +169,7 @@ const shouldReduceMotion = useReducedMotion()
 
 ## Background: `NephilimBackground`
 
-The `NephilimBackground` component renders animated particles, aurora gradients, and void depth. Used on all pages.
+The `NephilimBackground` component renders animated particles, gradients, and depth. Used on all pages.
 
 ```tsx
 import NephilimBackground from '../components/NephilimBackground'

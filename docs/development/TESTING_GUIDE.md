@@ -2,7 +2,7 @@
 title: Testing Guide
 status: active
 created: 2026-04-03
-last_reviewed_on: 2026-06-22
+last_reviewed_on: 2026-12-07
 review_in: 6 months
 applies_to: nephilim
 ---
@@ -75,16 +75,13 @@ tests/
 │   ├── test_phase1_conversational_behavior.py
 │   ├── test_phase2_multi_message_behavior.py
 │   └── ...
-├── evaluation/              # RAGAS evaluation tests
-│   ├── test_persona_quality.py
-│   └── test_metrics.py
+├── evaluation/              # Eval harnesses (eval_*.py, run by hand) + their cheap test_* guards
+│   ├── eval_tool_firing.py
+│   └── persona_eval/        # ADR-005 persona voice/distinctiveness harness
 ├── manual/                 # Manual quality tests (require running backend)
-│   ├── eeva_chat_test.py           # 50-question E.E.V.A. quality suite
-│   ├── eeva_test_results.json      # Latest test results
-│   ├── test_all_personas_intent.py # 20-query offline intent test, 6 personas
-│   └── test_live_all_personas.py   # 20-query live API test, 6 personas
-└── exploration/             # Utility scripts (archived; skipped in CI)
-    └── check_db.py
+│   ├── eeva_chat_test.py           # 50-question E.E.V.A. quality suite (writes its results JSON on each run; not tracked)
+│   ├── test_all_personas_intent.py # 20-query offline intent test, 4 capability classes
+│   └── test_live_all_personas.py   # 20-query live API test, 4 capability classes
 ```
 
 > **Note:** Temporary test scripts (100-query intent classification, 50-query live API validation) were used during MCP routing development and removed after passing. See [MCP Intent Classification](#mcp-intent-classification-testing) for how to re-run these tests.
@@ -100,7 +97,7 @@ Tests are automatically categorized based on their location:
 | `@pytest.mark.unit` | `tests/backend/` | Fast, isolated unit tests |
 | `@pytest.mark.integration` | `tests/integration/` | Tests with external dependencies |
 | `@pytest.mark.e2e` | `tests/e2e/` | Full workflow tests |
-| `@pytest.mark.evaluation` | `tests/evaluation/` | RAGAS quality evaluation |
+| `@pytest.mark.evaluation` | `tests/evaluation/` | Eval harnesses and their headless guards |
 | `@pytest.mark.slow` | Manual | Tests that take >5 seconds |
 | `@pytest.mark.requires_api_key` | Manual | Needs BRAVE_API_KEY or similar |
 | `@pytest.mark.requires_docker` | Manual | Needs Docker running |
@@ -511,7 +508,7 @@ python scripts/docker/verify_startup.py --timeout 120
 ### E.E.V.A. Chat Quality Suite
 
 **File:** `tests/manual/eeva_chat_test.py`
-**Results:** `tests/manual/eeva_test_results.json`
+**Results:** the script writes a results JSON on each run (untracked output, regenerated every time)
 
 A 50-question automated test suite that exercises E.E.V.A.'s chat capabilities across 11 categories via the session-based chat API. Requires a running backend on port 8000.
 
@@ -561,8 +558,8 @@ The suite produces:
 
 The MCP query routing pipeline (`tools/intent_classifier.py` + `tools/keywords.py`) determines which MCP service handles each user query. Access is controlled **per-persona** via the `mcp_access` field in persona JSONs — not by rarity. After fixing Brave MCP force-search, intent classification bugs, and backend initialization bugs (Feb 2026), the system was validated with:
 
-- **Offline intent test** (`test_all_personas_intent.py`): Tests `classify_query_intent()` directly, 20 queries × 6 personas (Aegis, Aurora, Cipher, Solace, Nyx, Gojo). **Result: 120/120 PASS.** (MongoDB MCP removed 2026-06-22 — the 10 crypto price/TA queries were dropped; comprehensive MCP routing lives in `test_bank_mcp.py`.)
-- **Live API test** (`test_live_all_personas.py`): End-to-end HTTP tests against running backend, same 20 queries × 6 personas.
+- **Offline intent test** (`test_all_personas_intent.py`): Tests `classify_query_intent()` directly, 20 queries × each of 4 capability classes (`brave_epic`, `brave_rare`, `no_grants_rare`, `no_grants_common`; the old per-persona matrix was replaced when the extra personas were deleted). **Historical result (6-persona matrix, Feb 2026): 120/120 PASS.** (MongoDB MCP removed 2026-06-22 — the 10 crypto price/TA queries were dropped; comprehensive MCP routing lives in `test_bank_mcp.py`.)
+- **Live API test** (`test_live_all_personas.py`): End-to-end HTTP tests against running backend, same 20 queries × the same capability classes.
 
 ### Quick Intent Classification Test
 

@@ -7,7 +7,6 @@
 target-version = "py312"
 line-length = 100
 extend-exclude = [
-    "archive",
     "alembic/versions",
     "react-ui",
     ".venv",

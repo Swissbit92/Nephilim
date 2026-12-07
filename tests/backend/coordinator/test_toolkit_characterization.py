@@ -89,11 +89,11 @@ class TestGetToolsForPersona:
         assert _names(tools) == {"brave_web_search"} | WALLET_TOOL_NAMES
 
     def test_explicit_mcp_access_brave_only(self):
-        tools = get_tools_for_persona("aegis", "epic", mcp_access=["brave_search"])
+        tools = get_tools_for_persona("fixture_brave_epic", "epic", mcp_access=["brave_search"])
         assert _names(tools) == {"brave_web_search"}
 
     def test_explicit_empty_mcp_access_gets_nothing(self):
-        assert get_tools_for_persona("nyx", "rare", mcp_access=[]) == []
+        assert get_tools_for_persona("fixture_no_grants_rare", "rare", mcp_access=[]) == []
 
     def test_rarity_fallback_without_mcp_access(self):
         # Personas with NO mcp_access field: rare+ get brave, common gets nothing.
@@ -144,7 +144,7 @@ class TestInterceptorCharacterization:
 
     def test_mcp_access_reenforced(self, interceptor):
         r = interceptor.validate(
-            "wallet_get_balances", {"user_id": "u"}, "aegis", ["brave_search"]
+            "wallet_get_balances", {"user_id": "u"}, "fixture_brave_epic", ["brave_search"]
         )
         assert not r.allowed and r.blocked_category == CAT_MCP
 

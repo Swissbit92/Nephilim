@@ -14,9 +14,9 @@ scripts/
 ## Quick Reference
 
 ### Docker Scripts (`docker/`)
-- **Setup**: `setup-docker.sh` (macOS/Linux, primary) — `setup-docker.ps1` / `.bat` (Windows reference)
-- **Networking**: `fix-docker-network.ps1` (Windows-only reference; macOS/Linux use the manual `docker-compose` steps in [docker/README.md](docker/README.md))
-- **Validation**: `test_docker_setup.sh` (macOS/Linux, primary) — `test_docker_setup.ps1` (Windows reference)
+- **Setup**: `setup-docker.sh` (macOS/Linux)
+- **Networking**: no script; use the manual `docker-compose` steps in [docker/README.md](docker/README.md)
+- **Validation**: `test_docker_setup.sh` (macOS/Linux), `verify_startup.py` (post-startup checks)
 
 See [docker/README.md](docker/README.md) for usage examples.
 
@@ -27,9 +27,7 @@ See [setup/README.md](setup/README.md) for prerequisites.
 
 ### Python Utilities (`utils/`)
 - **Unified Launcher**: `run_react.py` - Start backend + frontend together
-- **QA Validation**: `validate_golden_qa.py` - Validate persona responses
 - **Docker Cleanup**: `cleanup_orphan_containers.py` - Remove orphaned containers
-- **Security**: `test_security_hardening.py` - Validate security configurations
 
 See [utils/README.md](utils/README.md) for import examples.
 

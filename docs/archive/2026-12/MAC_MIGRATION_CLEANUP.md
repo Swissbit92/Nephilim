@@ -1,8 +1,8 @@
 ---
 title: Mac Mini Bringup — Remaining Setup & Windows→Mac Cleanup
-status: active
+status: completed
 created: 2026-06-21
-last_reviewed_on: 2026-06-22
+last_reviewed_on: 2026-12-07
 review_in: 3 months
 applies_to: nephilim
 ---

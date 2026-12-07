@@ -25,7 +25,7 @@ from ..persona_memory import (
     get_persona_card,
 )
 from ..tool_definitions import (
-    classify_query_intent,
+    classify_query_intent,  # noqa: F401 - tests patch routes.chat.classify_query_intent
     classify_query_intent_ex,
     get_tools_for_query,
 )
@@ -1213,7 +1213,7 @@ def _chat_inner(body: ChatBody):
     user_compiled = "\n\n".join(lines)
 
     # Token budget monitoring
-    token_stats = log_context_stats(
+    log_context_stats(
         system_prompt=system,
         history=history,
         query=body.message,

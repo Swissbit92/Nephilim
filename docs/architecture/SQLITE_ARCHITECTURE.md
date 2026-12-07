@@ -2,7 +2,7 @@
 title: SQLite Architecture
 status: active
 created: 2026-04-03
-last_reviewed_on: 2026-06-23
+last_reviewed_on: 2026-12-07
 review_in: 6 months
 applies_to: nephilim
 ---
@@ -100,7 +100,7 @@ CREATE TABLE conversation_summaries (
 
 ### NEPHILIM Progression Tables
 
-**`seeker_profiles`** — User rank and faction affiliation
+**`seeker_profiles`** — User rank and resonance (the faction columns are legacy and unused)
 **`persona_affinity`** — Per-persona relationship tracking (message counts, affinity level)
 **`resonance_log`** — History of all resonance point awards
 **`unlocked_lore`** — Which lore fragments each user has unlocked

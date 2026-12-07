@@ -63,7 +63,7 @@ class TestNameMapping:
         assert wiki_name_to_persona_name("persona-eeva") == "eeva"
 
     def test_various_names(self):
-        for slug in ("persona-aegis", "persona-cipher", "persona-nyx", "persona-aurora", "persona-solace"):
+        for slug in ("persona-eeva", "persona-gwen", "persona-gwen-dev"):
             name = wiki_name_to_persona_name(slug)
             assert not name.startswith("persona-")
             assert "-" not in name or slug.count("-") > 1  # compound names allowed

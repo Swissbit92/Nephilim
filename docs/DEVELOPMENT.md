@@ -2,7 +2,7 @@
 title: Development Commands (nephilim)
 status: active
 created: 2026-04-19
-last_reviewed_on: 2026-04-19
+last_reviewed_on: 2026-12-07
 review_in: 6 months
 applies_to: nephilim
 ---
@@ -18,7 +18,6 @@ applies_to: nephilim
 ```bash
 # One-command setup
 ./scripts/docker/setup-docker.sh     # macOS/Linux
-.\scripts\docker\setup-docker.ps1    # Windows PowerShell
 
 # Manual start
 docker-compose --env-file .env.docker up -d
@@ -133,7 +132,7 @@ cd react-ui && npx playwright test --headed           # Run with browser visible
 # Python tests (run from project root)
 pytest tests/backend/                    # Backend unit tests
 pytest tests/integration/                # Integration tests
-pytest tests/evaluation/ -v              # RAGAS persona quality
+pytest tests/evaluation/ -v              # headless eval guards (eval_*.py harnesses are run by hand, see TESTING_GUIDE)
 ```
 
 ## Comprehensive Persona Test Suite (binary checks only — NOT a quality gate)

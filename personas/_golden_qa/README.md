@@ -1,10 +1,10 @@
-# Golden Q&A Examples for RAGAS Evaluation
+# Golden Q&A Examples
 
-This directory contains golden question-answer pairs for evaluating persona response quality using the RAGAS (RAG Assessment) framework.
+This directory holds golden question-answer pairs for persona response quality. The RAGAS evaluator, the `GoldenExamplesManager` loader and the `validate_golden_qa.py` script that once consumed them were removed in 2026-12; the data stays as a reference set for any future evaluation. Nothing in the repo reads these files automatically today.
 
 ## Purpose
 
-Golden Q&A examples serve as ground truth for measuring:
+Golden Q&A examples serve as ground truth for measuring (metrics named for the original RAGAS design):
 - **Faithfulness**: Is the persona's answer grounded in their context/lore?
 - **Answer Relevancy**: Does the answer address the question?
 - **Context Precision**: Is retrieved context relevant?
@@ -45,7 +45,7 @@ Each persona has a `{persona_key}_golden_qa.json` file with the following struct
 - **id**: Unique identifier (format: `{persona}_q{number}`)
 - **category**: Question type (see categories below)
 - **question**: The question text (what user would ask)
-- **ground_truth**: Expected answer (reference for RAGAS evaluation)
+- **ground_truth**: Expected answer (reference answer)
 - **expected_topics**: Keywords/topics that should appear in answer (list of strings)
 - **difficulty**: Complexity level (`easy`, `medium`, `hard`)
 
@@ -170,44 +170,15 @@ Complex multi-step reasoning scenarios.
 
 ## Validation
 
-After creating golden Q&A, validate using:
-
-```python
-from src.coordinator.evaluation import GoldenExamplesManager
-
-manager = GoldenExamplesManager()
-dataset = manager.load_dataset("eeva")
-validation = manager.validate_dataset(dataset)
-
-print(f"Valid: {validation['is_valid']}")
-print(f"Warnings: {validation['warnings']}")
-```
-
-**Expected output:**
-```
-Valid: True
-Warnings: []
-```
+There is no validator any more (the `evaluation` package was removed). Check a file by hand: it must parse as JSON, carry the top-level fields above, and every question needs the fields listed under Question Fields.
 
 ## Baseline Metrics
 
-After creating golden Q&A, run evaluation to establish baseline:
-
-```bash
-pytest tests/evaluation/test_persona_quality.py --persona=eeva -v
-```
-
-**Target scores** (based on venv_Projektarbeit benchmarks):
-- Faithfulness: ≥0.85
-- Answer Relevancy: ≥0.90
-- Context Precision: ≥0.80
-- Context Recall: ≥0.80
-- F1 Score: ≥0.82
+No baseline is maintained. The earlier target scores (faithfulness >= 0.85 and so on) belonged to the removed RAGAS run and are no longer measured.
 
 ## File Checklist
 
 - [ ] `eeva_golden_qa.json` (10 questions: 3 easy, 4 medium, 3 hard)
-- [ ] `gojo_golden_qa.json` (10 questions: 3 easy, 4 medium, 3 hard)
 
 ## Maintenance
 
@@ -218,4 +189,4 @@ pytest tests/evaluation/test_persona_quality.py --persona=eeva -v
 - Version bump: increment dataset version (e.g., 1.0 → 1.1)
 
 **Version History:**
-- v1.0 (2026-01-01): Initial dataset for RAGAS implementation
+- v1.0 (2026-01-01): Initial dataset (written for the since-removed RAGAS evaluation)

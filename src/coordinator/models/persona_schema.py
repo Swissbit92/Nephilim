@@ -285,17 +285,6 @@ class UnlockableLoreFragment(BaseModel):
     )
 
 
-class PersonaRelationships(BaseModel):
-    """Defines how this persona views and relates to other personas.
-
-    Part of the NEPHILIM worldbuilding - creates inter-persona narrative depth.
-    """
-    # Dynamic relationships - key is persona key, value is description
-    # Using extra="allow" to permit arbitrary persona keys
-    class Config:
-        extra = "allow"
-
-
 class NephilimLore(BaseModel):
     """Extended lore for NEPHILIM personas.
 
@@ -557,27 +546,6 @@ def validate_persona_file(path: Union[str, Path]) -> tuple[bool, Optional[Person
         if "validation error" in error_msg.lower():
             return (False, None, f"Validation error in {path.name}: {error_msg}")
         return (False, None, f"Failed to parse {path.name}: {error_msg}")
-
-
-def load_persona_card(path: Union[str, Path]) -> PersonaCard:
-    """Load and validate a persona JSON file.
-
-    Args:
-        path: Path to persona JSON file
-
-    Returns:
-        Validated PersonaCard instance
-
-    Raises:
-        ValueError: If file is invalid or fails validation
-        FileNotFoundError: If file doesn't exist
-    """
-    is_valid, card, error = validate_persona_file(path)
-
-    if not is_valid:
-        raise ValueError(error)
-
-    return card
 
 
 def load_persona_card_lenient(path: Union[str, Path]) -> Optional[Dict[str, Any]]:

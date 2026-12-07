@@ -24,9 +24,6 @@ tiktoken==0.12.0
 # Phase 3: RAG & Vector Search
 faiss-cpu==1.13.1
 
-# Evaluation & Quality Metrics
-ragas==0.2.3
-
 # Database Migrations
 alembic==1.15.2
 sqlalchemy==2.0.41

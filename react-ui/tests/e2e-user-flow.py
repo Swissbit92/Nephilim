@@ -163,7 +163,6 @@ with sync_playwright() as p:
             localStorage.setItem('nephilim_onboarding_complete', 'true');
             localStorage.setItem('nephilim_user_id', 'e2e-test-user');
             localStorage.setItem('nephilim_user_name', 'E2E Seeker');
-            localStorage.setItem('nephilim_faction', 'lumina');
         }
     """)
 
@@ -179,7 +178,7 @@ with sync_playwright() as p:
         select_html = auth_page.content()
 
         # Check for Celestial Order styling
-        order_classes = ["order-archon", "order-warden", "order-sage", "order-wanderer"]
+        order_classes = ["order-archon", "order-wanderer"]
         found_orders = [o for o in order_classes if o in select_html]
         if len(found_orders) > 0:
             log("PASS", f"Celestial Order classes: {', '.join(found_orders)}")
@@ -303,7 +302,6 @@ with sync_playwright() as p:
         ("GET", "/health", "Backend health"),
         ("GET", "/personas", "Personas list"),
         ("GET", "/nephilim/ranks", "NEPHILIM ranks"),
-        ("GET", "/nephilim/factions", "NEPHILIM factions"),
     ]
 
     for method, path, label in endpoints:
@@ -323,7 +321,7 @@ with sync_playwright() as p:
             if "personas" in path and isinstance(resp["data"], list):
                 detail = f" ({len(resp['data'])} items)"
             elif isinstance(resp["data"], dict):
-                for key in ["ranks", "factions"]:
+                for key in ["ranks"]:
                     if key in resp["data"]:
                         detail = f" ({len(resp['data'][key])} items)"
             log("PASS", f"{label}: OK{detail}")

@@ -115,10 +115,10 @@ class TestCheckWiki:
         """A mutually-linked, inverse-consistent, non-orphan pair."""
         write_entity(wiki, "personas", {
             "title": "E.E.V.A.", "entity_type": "persona", "entity_id": "persona-eeva",
-            "relationships": [{"type": "patron_of", "target": "house-crown"}],
-        }, body="See [[house-crown]].")
-        write_entity(wiki, "houses", {
-            "title": "House of the Crown", "entity_type": "house", "entity_id": "house-crown",
+            "relationships": [{"type": "patron_of", "target": "concept-choice"}],
+        }, body="See [[concept-choice]].")
+        write_entity(wiki, "concepts", {
+            "title": "The Choice", "entity_type": "concept", "entity_id": "concept-choice",
             "relationships": [{"type": "patron", "target": "persona-eeva"}],
         })
 
@@ -126,16 +126,16 @@ class TestCheckWiki:
         wiki, personas, lore = empty_dirs
         self._pair(wiki)
         (personas / "nephilim_eeva.json").write_text("{}", encoding="utf-8")
-        findings = check_wiki(wiki, personas, lore)
+        findings = check_wiki(wiki, personas)
         assert not levels(findings, ERROR), messages(findings)
 
     def test_dangling_target_errors(self, empty_dirs):
         wiki, personas, lore = empty_dirs
         write_entity(wiki, "personas", {
             "title": "E.E.V.A.", "entity_type": "persona", "entity_id": "persona-eeva",
-            "relationships": [{"type": "patron_of", "target": "house-ghost"}],
+            "relationships": [{"type": "patron_of", "target": "concept-ghost"}],
         })
-        findings = check_wiki(wiki, personas, lore)
+        findings = check_wiki(wiki, personas)
         assert any("does not resolve" in f.message for f in levels(findings, ERROR))
 
     def test_duplicate_id_errors(self, empty_dirs):
@@ -146,7 +146,7 @@ class TestCheckWiki:
         write_entity(wiki, "b", {
             "title": "Two", "entity_type": "concept", "entity_id": "dup-x",
         })
-        findings = check_wiki(wiki, personas, lore)
+        findings = check_wiki(wiki, personas)
         assert any("duplicate entity_id" in f.message for f in levels(findings, ERROR))
 
     def test_alias_collision_errors(self, empty_dirs):
@@ -159,19 +159,19 @@ class TestCheckWiki:
             "title": "Beta", "entity_type": "concept", "entity_id": "beta",
             "aliases": ["Shared Name"],
         })
-        findings = check_wiki(wiki, personas, lore)
+        findings = check_wiki(wiki, personas)
         assert any("also used by" in f.message for f in levels(findings, ERROR))
 
     def test_missing_inverse_warns(self, empty_dirs):
         wiki, personas, lore = empty_dirs
         write_entity(wiki, "personas", {
             "title": "E.E.V.A.", "entity_type": "persona", "entity_id": "persona-eeva",
-            "relationships": [{"type": "patron_of", "target": "house-crown"}],
+            "relationships": [{"type": "patron_of", "target": "concept-choice"}],
         })
-        write_entity(wiki, "houses", {
-            "title": "House of the Crown", "entity_type": "house", "entity_id": "house-crown",
+        write_entity(wiki, "concepts", {
+            "title": "The Choice", "entity_type": "concept", "entity_id": "concept-choice",
         })  # no inverse 'patron' back to eeva
-        findings = check_wiki(wiki, personas, lore)
+        findings = check_wiki(wiki, personas)
         assert any("missing inverse" in f.message for f in levels(findings, WARNING))
 
     def test_orphan_warns(self, empty_dirs):
@@ -179,16 +179,16 @@ class TestCheckWiki:
         write_entity(wiki, "concepts", {
             "title": "Lonely", "entity_type": "concept", "entity_id": "lonely",
         })
-        findings = check_wiki(wiki, personas, lore)
+        findings = check_wiki(wiki, personas)
         assert any("orphan" in f.message for f in levels(findings, WARNING))
 
     def test_persona_json_without_entity_errors(self, empty_dirs):
         wiki, personas, lore = empty_dirs
         self._pair(wiki)
         (personas / "nephilim_eeva.json").write_text("{}", encoding="utf-8")
-        (personas / "nephilim_nyx.json").write_text("{}", encoding="utf-8")  # no persona-nyx
-        findings = check_wiki(wiki, personas, lore)
-        assert any("persona-nyx" in f.message for f in levels(findings, ERROR))
+        (personas / "nephilim_gwen.json").write_text("{}", encoding="utf-8")  # no persona-gwen
+        findings = check_wiki(wiki, personas)
+        assert any("persona-gwen" in f.message for f in levels(findings, ERROR))
 
     def test_unresolved_wikilink_warns(self, empty_dirs):
         wiki, personas, lore = empty_dirs
@@ -198,32 +198,8 @@ class TestCheckWiki:
             "relationships": [{"type": "related_to", "target": "persona-eeva"}],
         }, body="Points at [[ghost-entity]].")
         (personas / "nephilim_eeva.json").write_text("{}", encoding="utf-8")
-        findings = check_wiki(wiki, personas, lore)
+        findings = check_wiki(wiki, personas)
         assert any("[[ghost-entity]]" in f.message for f in levels(findings, WARNING))
-
-    def test_name_drift_in_prose_warns(self, empty_dirs):
-        wiki, personas, lore = empty_dirs
-        self._pair(wiki)  # registers "House of the Crown"
-        (personas / "nephilim_eeva.json").write_text("{}", encoding="utf-8")
-        (lore / "NEPHILIM_FACTIONS.md").write_text(
-            "House Lumina is the patron house.", encoding="utf-8"
-        )
-        findings = check_wiki(wiki, personas, lore)
-        assert any("House Lumina" in f.message for f in levels(findings, WARNING))
-
-    def test_name_drift_skipped_without_a_house_registry(self, empty_dirs):
-        """No house entity in the wiki = nothing to drift FROM (Houses retired
-        2026-12-07); the prose archive must not warn on every mention."""
-        wiki, personas, lore = empty_dirs
-        write_entity(wiki, "personas", {
-            "title": "E.E.V.A.", "entity_type": "persona", "entity_id": "persona-eeva",
-        })
-        (personas / "nephilim_eeva.json").write_text("{}", encoding="utf-8")
-        (lore / "NEPHILIM_FACTIONS.md").write_text(
-            "House Lumina is the patron house.", encoding="utf-8"
-        )
-        findings = check_wiki(wiki, personas, lore)
-        assert not any("House Lumina" in f.message for f in findings)
 
 
 # ── build_index ──────────────────────────────────────────────────────────
@@ -251,8 +227,8 @@ class TestBuildIndex:
 
     def test_shows_aliases(self, empty_dirs):
         wiki, _, _ = empty_dirs
-        write_entity(wiki, "houses", {
-            "title": "House of the Crown", "entity_type": "house", "entity_id": "house-crown",
-            "aliases": ["House Lumina"],
+        write_entity(wiki, "concepts", {
+            "title": "The Choice", "entity_type": "concept", "entity_id": "concept-choice",
+            "aliases": ["Choosing to Feel"],
         })
-        assert "House Lumina" in build_index(wiki)
+        assert "Choosing to Feel" in build_index(wiki)
