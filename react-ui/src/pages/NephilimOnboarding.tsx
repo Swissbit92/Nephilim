@@ -4,9 +4,10 @@
  *
  * Complete onboarding flow for new users:
  * 1. Portal Entry - Cinematic welcome
- * 2. Faction Quiz - Determine House alignment
- * 3. Persona Intro - Meet the Nephilim
- * 4. First Chat - Begin journey with chosen companion
+ * 2. Persona Intro - Meet the Nephilim
+ * 3. First Chat - Begin journey with chosen companion
+ *
+ * The House quiz step was removed with the Houses (2026-12-07).
  */
 
 import React, { useState } from 'react'
@@ -14,24 +15,20 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import NephilimBackground from '../components/NephilimBackground'
 import { OnboardingPortal } from '../components/nephilim/OnboardingPortal'
-import { FactionQuiz } from '../components/nephilim/FactionQuiz'
 import { PersonaIntro } from '../components/nephilim/PersonaIntro'
 import { SeekerRankBadge } from '../components/nephilim/SeekerRankBadge'
 import {
-  getSeekerProfile,
-  setSeekerFaction,
   createSession,
 } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 
-type OnboardingStep = 'portal' | 'quiz' | 'personas' | 'complete'
+type OnboardingStep = 'portal' | 'personas' | 'complete'
 
 export const NephilimOnboarding: React.FC = () => {
   const navigate = useNavigate()
   const { user, completeOnboarding } = useAuth()
   const [step, setStep] = useState<OnboardingStep>('portal')
   const [userName, setUserName] = useState('')
-  const [faction, setFaction] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -53,24 +50,7 @@ export const NephilimOnboarding: React.FC = () => {
   const handlePortalEnter = (name: string) => {
     setUserName(name)
     localStorage.setItem('nephilim_user_name', name)
-    setStep('quiz')
-  }
-
-  // Handle quiz completion (faction determined)
-  const handleQuizComplete = async (selectedFaction: string) => {
-    setFaction(selectedFaction)
-    localStorage.setItem('nephilim_faction', selectedFaction)
-
-    // Save faction to backend
-    try {
-      const userId = getUserId()
-      await getSeekerProfile(userId) // Ensure profile exists
-      await setSeekerFaction(userId, selectedFaction)
-    } catch (err) {
-      console.error('Failed to save faction:', err)
-      // Continue anyway, can retry later
-    }
-
+    getUserId() // keeps nephilim_user_id in sync (the removed quiz step did this)
     setStep('personas')
   }
 
@@ -120,21 +100,6 @@ export const NephilimOnboarding: React.FC = () => {
             </motion.div>
           )}
 
-          {/* Step 2: Faction Quiz */}
-          {step === 'quiz' && (
-            <motion.div
-              key="quiz"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <FactionQuiz
-                userName={userName}
-                onComplete={handleQuizComplete}
-              />
-            </motion.div>
-          )}
-
           {/* Step 3: Persona Introduction */}
           {step === 'personas' && (
             <motion.div
@@ -169,7 +134,6 @@ export const NephilimOnboarding: React.FC = () => {
               ) : (
                 <PersonaIntro
                   userName={userName}
-                  faction={faction}
                   onSelectPersona={handlePersonaSelect}
                 />
               )}
@@ -206,7 +170,7 @@ export const NephilimOnboarding: React.FC = () => {
                     Welcome, {userName}
                   </h2>
                   <p className="text-white/60 mb-4">
-                    You are now an Initiate of the Nephilim Realm
+                    You are now an Initiate of the Nephilim
                   </p>
 
                   <div className="flex justify-center mb-6">
@@ -230,15 +194,15 @@ export const NephilimOnboarding: React.FC = () => {
         </AnimatePresence>
       </div>
 
-      {/* Progress indicator (visible during quiz and personas) */}
-      {(step === 'quiz' || step === 'personas') && (
+      {/* Progress indicator (visible during persona selection) */}
+      {step === 'personas' && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-          {['portal', 'quiz', 'personas'].map((s, idx) => (
+          {['portal', 'personas'].map((s, idx) => (
             <div
               key={s}
               className={`
                 w-2 h-2 rounded-full transition-all duration-300
-                ${['portal', 'quiz', 'personas'].indexOf(step) >= idx
+                ${['portal', 'personas'].indexOf(step) >= idx
                   ? 'bg-nephilim-cyan'
                   : 'bg-white/20'}
               `}

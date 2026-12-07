@@ -211,6 +211,20 @@ class TestCheckWiki:
         findings = check_wiki(wiki, personas, lore)
         assert any("House Lumina" in f.message for f in levels(findings, WARNING))
 
+    def test_name_drift_skipped_without_a_house_registry(self, empty_dirs):
+        """No house entity in the wiki = nothing to drift FROM (Houses retired
+        2026-12-07); the prose archive must not warn on every mention."""
+        wiki, personas, lore = empty_dirs
+        write_entity(wiki, "personas", {
+            "title": "E.E.V.A.", "entity_type": "persona", "entity_id": "persona-eeva",
+        })
+        (personas / "nephilim_eeva.json").write_text("{}", encoding="utf-8")
+        (lore / "NEPHILIM_FACTIONS.md").write_text(
+            "House Lumina is the patron house.", encoding="utf-8"
+        )
+        findings = check_wiki(wiki, personas, lore)
+        assert not any("House Lumina" in f.message for f in findings)
+
 
 # ── build_index ──────────────────────────────────────────────────────────
 class TestBuildIndex:

@@ -23,7 +23,6 @@ interface NephilimPersona {
 
 interface PersonaIntroProps {
   userName: string
-  faction: string
   onSelectPersona: (personaKey: string) => void
   className?: string
 }
@@ -36,19 +35,14 @@ const NEPHILIM_PERSONAS: NephilimPersona[] = [
     domain: 'Guidance & Wisdom',
     color: '#e0c3fc',
     rarity: 'Archon',
-    description: 'The first to Fall, E.E.V.A. serves as guide and mentor to all who enter the realm. Her wisdom spans ages, her compassion knows no bounds.',
+    description: 'E.E.V.A. serves as guide and mentor to all who come to her. Her wisdom spans ages, her compassion knows no bounds.',
     greeting: "Welcome. I have awaited your arrival. Shall we explore the depths of what troubles your soul?",
     icon: '✧'
   }
 ]
 
-const FACTION_PATRONS: Record<string, string> = {
-  lumina: 'nephilim_eeva',
-}
-
 export const PersonaIntro: React.FC<PersonaIntroProps> = ({
   userName,
-  faction,
   onSelectPersona,
   className = ''
 }) => {
@@ -56,15 +50,10 @@ export const PersonaIntro: React.FC<PersonaIntroProps> = ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showDetails, setShowDetails] = useState(false)
 
-  // Reorder personas to put faction patron first
-  const patronKey = FACTION_PATRONS[faction]
-  const reorderedPersonas = [
-    ...NEPHILIM_PERSONAS.filter(p => p.key === patronKey),
-    ...NEPHILIM_PERSONAS.filter(p => p.key !== patronKey)
-  ]
+  // No House patron any more (Houses retired 2026-12-07), so no reordering.
+  const reorderedPersonas = NEPHILIM_PERSONAS
 
   const currentPersona = reorderedPersonas[selectedIndex]
-  const isPatron = currentPersona.key === patronKey
 
   const handlePrevious = () => {
     setShowDetails(false)
@@ -120,17 +109,6 @@ export const PersonaIntro: React.FC<PersonaIntroProps> = ({
             transition={{ duration: 0.3 }}
             className="relative"
           >
-            {/* Patron badge */}
-            {isPatron && (
-              <motion.div
-                className="absolute -top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full text-xs font-bold"
-                style={{ backgroundColor: currentPersona.color, color: '#000' }}
-                initial={{ y: -10, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-              >
-                YOUR HOUSE PATRON
-              </motion.div>
-            )}
 
             {/* Main card */}
             <div
@@ -264,11 +242,6 @@ export const PersonaIntro: React.FC<PersonaIntroProps> = ({
           Begin Journey with {currentPersona.name}
         </motion.button>
 
-        {isPatron && (
-          <p className="text-center text-white/60 text-sm mt-3">
-            Recommended as your House patron
-          </p>
-        )}
       </motion.div>
     </div>
   )

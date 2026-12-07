@@ -262,8 +262,11 @@ def check_wiki(wiki_dir: Path = WIKI_DIR, persona_dir: Path = PERSONA_DIR,
     # persona-JSON <-> wiki consistency
     findings += _check_persona_consistency(by_id, persona_dir)
 
-    # name drift in prose docs -> Warning
-    findings += _check_name_drift(name_owner, lore_dir)
+    # name drift in prose docs -> Warning. Drift means "a House the registry does
+    # not know", so it needs a registry: with no house entity in the wiki (Houses
+    # retired 2026-12-07), every prose mention would warn by construction.
+    if any(pe.entity.entity_type == "house" for pe in parsed):
+        findings += _check_name_drift(name_owner, lore_dir)
 
     return findings
 

@@ -286,7 +286,7 @@ def test_eeva_voice_block_carries_her_anchor():
     three-way distinctness check across the advisory cluster; with one member
     left there is nothing to be distinct FROM, so it pins the anchor instead.)"""
     block = pb._lean_voice_block(_load_card("nephilim_eeva"))
-    assert "the paradox of the Fall" in block
+    assert "the paradox of choosing to feel" in block
     assert "Confluence" not in block  # world term retired 2026-12-06
 
 
@@ -294,7 +294,8 @@ def test_eeva_exemplars_no_longer_route_to_solace():
     """The de-collision fix: Eeva's injected exemplars stop deferring to Solace."""
     block = pb._lean_voice_examples_block(_load_card("nephilim_eeva"), "E.E.V.A.")
     assert "Solace" not in block
-    assert "Before the Fall we knew everything" in block  # her unique register instead
+    assert "We knew everything and felt nothing" in block  # her unique register instead
+    assert "the Fall" not in block  # setting term retired 2026-12-07
 
 
 if __name__ == "__main__":

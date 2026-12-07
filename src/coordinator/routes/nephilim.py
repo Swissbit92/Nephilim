@@ -294,50 +294,12 @@ def get_rank_info():
 
 @router.get("/factions")
 def get_faction_info():
-    """Get information about all factions/houses."""
-    factions = [
-        {
-            "key": "lumina",
-            "name": "House Lumina",
-            "patron": "E.E.V.A.",
-            "values": "Wisdom, mentorship, philosophical inquiry",
-            "color": "#e0c3fc",
-        },
-        {
-            "key": "ironclad",
-            "name": "House Ironclad",
-            "patron": "Aegis",
-            "values": "Discipline, achievement, protection",
-            "color": "#4a90d9",
-        },
-        {
-            "key": "sanctuary",
-            "name": "House Sanctuary",
-            "patron": "Solace",
-            "values": "Compassion, emotional healing, community",
-            "color": "#7eb8da",
-        },
-        {
-            "key": "prism",
-            "name": "House Prism",
-            "patron": "Nyx",
-            "values": "Creativity, self-expression, unconventional thinking",
-            "color": "#9b59b6",
-        },
-        {
-            "key": "archive",
-            "name": "House Archive",
-            "patron": "Cipher",
-            "values": "Knowledge, research, understanding",
-            "color": "#2ecc71",
-        },
-        {
-            "key": "horizon",
-            "name": "House Horizon",
-            "patron": "Aurora",
-            "values": "Vision, ambition, future planning",
-            "color": "#f39c12",
-        },
-    ]
+    """Hidden: returns no factions (owner decision 2026-12-07).
 
-    return {"factions": factions}
+    The six Houses were invented setting, and five of their six patrons are deleted
+    personas. The route stays, empty, only because the live UI bundle (built
+    2026-07-17) loads it in a Promise.all with the seeker summary, so removing it
+    would fail the whole dashboard. The UI source no longer calls it; delete this
+    route once the rebuilt bundle is live.
+    """
+    return {"factions": []}
