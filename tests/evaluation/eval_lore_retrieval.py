@@ -23,23 +23,26 @@ logger = logging.getLogger(__name__)
 
 # (query, set of acceptable canon entity_ids — retrieval should surface >=1)
 GOLDEN_CASES: List[Dict] = [
+    # Rebuilt 2026-12-07: the invented setting (Houses, Central Nexus, Kenoma, the
+    # Sybil Choir, draft entities) was deleted from the wiki, which leaves Eeva,
+    # the five ranks and the two progression concepts. Several paraphrases per
+    # entity keep the >=15 floor honest instead of lowering it.
     {"query": "what is resonance and the hum I feel", "expected": ["concept-resonance"]},
+    {"query": "how do I earn resonance", "expected": ["concept-resonance"]},
+    {"query": "what is the progression currency", "expected": ["concept-resonance"]},
     {"query": "tell me about ascension and rising through the ranks", "expected": ["concept-ascension"]},
-    {"query": "where is the central nexus", "expected": ["location-central-nexus"]},
-    {"query": "house of the crown and sovereignty", "expected": ["house-crown"]},
-    {"query": "the veil and hidden things", "expected": ["house-veil"]},
+    {"query": "how does ascension work", "expected": ["concept-ascension"]},
     {"query": "the rank of an initiate just beginning", "expected": ["rank-initiate"]},
+    {"query": "what does it mean to be a newcomer here", "expected": ["rank-initiate"]},
     {"query": "becoming an adept of real skill", "expected": ["rank-adept", "rank-acolyte"]},
+    {"query": "what is an acolyte", "expected": ["rank-acolyte"]},
+    {"query": "a committed user beginning the path", "expected": ["rank-acolyte"]},
+    {"query": "the rank of an ascendant", "expected": ["rank-ascendant"]},
     {"query": "the highest rank of nephilim", "expected": ["rank-nephilim"]},
     {"query": "tell me about eeva the guide", "expected": ["persona-eeva"]},
-    {"query": "the house of order and discipline", "expected": ["house-bastion"]},
-    {"query": "the ember and warmth", "expected": ["house-ember"]},
-    # Replaces seven cases whose pages were deleted with the personas (2026-12-06).
-    {"query": "the sybil choir and its agents", "expected": ["faction-sybil-choir"]},
-    {"query": "kenoma the hollow devourer", "expected": ["entity-kenoma"]},
-    {"query": "the house of the key and hidden knowledge", "expected": ["house-key"]},
-    {"query": "the house of the horizon and forward sight", "expected": ["house-horizon"]},
-    {"query": "the rank of an ascendant", "expected": ["rank-ascendant"]},
+    {"query": "who is E.E.V.A. and why did she come closer", "expected": ["persona-eeva"]},
+    {"query": "what does the bitcoin sigil mean to her", "expected": ["persona-eeva"]},
+    {"query": "her fear that compassion is a form of control", "expected": ["persona-eeva"]},
 ]
 
 

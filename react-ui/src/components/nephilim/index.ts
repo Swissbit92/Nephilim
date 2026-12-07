@@ -10,12 +10,10 @@ export { SeekerRankBadge } from './SeekerRankBadge'
 export { ResonanceProgress } from './ResonanceProgress'
 export { AffinityMeter } from './AffinityMeter'
 export { LoreCodex } from './LoreCodex'
-export { FactionSelector } from './FactionSelector'
 export { SeekerDashboard } from './SeekerDashboard'
 
 // Onboarding Components
 export { OnboardingPortal } from './OnboardingPortal'
-export { FactionQuiz } from './FactionQuiz'
 export { PersonaIntro } from './PersonaIntro'
 
 // MCP Narrative Configuration

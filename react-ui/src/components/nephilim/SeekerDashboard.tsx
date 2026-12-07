@@ -14,17 +14,14 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   getSeekerSummary,
-  getFactionInfo,
   getPersonaLoreWithContent,
   type SeekerSummary,
-  type Faction,
   type LoreFragment
 } from '../../services/api'
 import { SeekerRankBadge } from './SeekerRankBadge'
 import { ResonanceProgress } from './ResonanceProgress'
 import { AffinityMeter } from './AffinityMeter'
 import { LoreCodex } from './LoreCodex'
-import { FactionSelector } from './FactionSelector'
 import { ConstellationMap, PERSONA_COLORS, PERSONA_NAMES, PERSONA_ORDER } from './ConstellationMap'
 import { ChronicleStats, ChronicleHistory } from './ChronicleComponents'
 import { useChat } from '../../context/ChatContext'
@@ -62,7 +59,6 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({
   const navigate = useNavigate()
   const { personas } = useChat()
   const [summary, setSummary] = useState<SeekerSummary | null>(null)
-  const [factions, setFactions] = useState<Faction[]>([])
   const [selectedPersonaLore, setSelectedPersonaLore] = useState<string | null>(null)
   const [loreFragments, setLoreFragments] = useState<LoreFragment[]>([])
   const [allLoreFragments, setAllLoreFragments] = useState<LoreFragment[]>([])
@@ -74,12 +70,8 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({
     const loadData = async () => {
       try {
         setLoading(true)
-        const [summaryData, factionData] = await Promise.all([
-          getSeekerSummary(userId),
-          getFactionInfo()
-        ])
+        const summaryData = await getSeekerSummary(userId)
         setSummary(summaryData)
-        setFactions(factionData.factions)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load dashboard')
       } finally {
@@ -160,8 +152,6 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({
     )
   }
 
-  const currentFaction = factions.find(f => f.key === summary.faction_primary)
-
   return (
     <div className={`space-y-6 ${className}`}>
       {/* Tab Bar */}
@@ -214,7 +204,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
                 <div>
                   <h2 className="text-2xl font-bold text-gray-100 mb-1">Your Progress</h2>
-                  <p className="text-sm text-gray-200/60">Your journey through the Nephilim Realm</p>
+                  <p className="text-sm text-gray-200/60">Your journey with the Nephilim</p>
                 </div>
                 <SeekerRankBadge
                   rank={summary.rank || 'Initiate'}
@@ -228,52 +218,6 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({
                 <ResonanceProgress progress={summary.rank_progress} />
               )}
             </div>
-
-            {/* Faction */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="bg-white/[0.05] backdrop-blur-xl border border-white/[0.1] rounded-xl p-6"
-            >
-              <h3 className="text-lg font-semibold text-gray-100 mb-4">House Allegiance</h3>
-
-              {currentFaction ? (
-                <div className="flex items-center gap-4">
-                  <div
-                    className="w-16 h-16 rounded-lg flex items-center justify-center text-2xl"
-                    style={{ backgroundColor: `${currentFaction.color}20` }}
-                  >
-                    <span role="img" aria-label="house">&#x1F3DB;&#xFE0F;</span>
-                  </div>
-                  <div>
-                    <h4
-                      className="text-xl font-bold"
-                      style={{ color: currentFaction.color }}
-                    >
-                      {currentFaction.name}
-                    </h4>
-                    <p className="text-sm text-gray-200/60">
-                      Patron: {currentFaction.patron}
-                    </p>
-                    <p className="text-xs text-gray-200/50 mt-1">
-                      {currentFaction.values}
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <p className="text-gray-200/60 mb-4">You have not yet chosen a House</p>
-                  <FactionSelector
-                    factions={factions}
-                    currentFaction={summary.faction_primary}
-                    onSelect={async (key) => {
-                      console.log('Selected faction:', key)
-                    }}
-                  />
-                </div>
-              )}
-            </motion.div>
 
             {/* Persona Affinities */}
             <motion.div

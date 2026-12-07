@@ -55,9 +55,11 @@ def _rag_with_fake() -> EpisodicMemoryRAG:
 class TestLoreLoaderHelpers:
     def test_get_all_entity_ids_nonempty(self):
         ids = ll.get_all_entity_ids()
-        # 34 until 2026-12-06, when the five deleted personas' pages, their five
-        # domain locations and Solace's capability were removed (24 entities + 1 capability).
-        assert len(ids) >= 24, f"expected ~25 wiki entities, got {len(ids)}"
+        # 34 until 2026-12-06 (deleted personas' pages, their domains, Solace's
+        # capability), then 2026-12-07 the invented setting went too: Kenoma, the
+        # Sybil Choir, the six Houses, the Central Nexus and the draft entities.
+        # 8 entities + 1 capability remain: persona-eeva, five ranks, two concepts.
+        assert len(ids) >= 9, f"expected 9 wiki entities, got {len(ids)}"
         assert "persona-eeva" in ids
         assert "concept-resonance" in ids
 
@@ -78,7 +80,7 @@ class TestLoreLoaderHelpers:
 
     def test_static_core_ids(self):
         core = ll.get_static_core_ids("nephilim_eeva")
-        assert core == {"persona-eeva", "house-crown", "location-central-nexus"}
+        assert core == {"persona-eeva"}
         assert ll.get_static_core_ids("gwen") == set()
 
 

@@ -2,7 +2,7 @@
 title: Ascension
 status: active
 created: 2026-05-29
-last_reviewed_on: 2026-05-29
+last_reviewed_on: 2026-12-07
 review_in: 12 months
 applies_to: nephilim
 entity_type: concept
@@ -10,6 +10,8 @@ entity_id: concept-ascension
 canon: true
 aliases: []
 relationships:
+  - type: related_to
+    target: persona-eeva
   - type: related_to
     target: concept-resonance
   - type: related_to

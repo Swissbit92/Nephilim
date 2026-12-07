@@ -131,23 +131,20 @@ class TestLoadEntityBody:
 # ---------------------------------------------------------------------------
 
 class TestGetPersonaLoreContext:
-    def test_known_persona_combines_three_entities(self, tmp_path):
-        """eeva → concatenates persona-eeva + house-crown + location-central-nexus bodies."""
+    def test_known_persona_loads_its_static_core(self, tmp_path):
+        """eeva → her persona page only. House and location pages were retired with
+        the invented setting (2026-12-07), so a stray house page is NOT pulled in."""
         wiki = _make_wiki(tmp_path)
         _write_entity(wiki, "personas", "persona-eeva", "Persona body.\n")
         _write_entity(wiki, "houses",   "house-crown",  "House body.\n")
-        _write_entity(wiki, "locations", "location-central-nexus", "Location body.\n")
 
         import coordinator.lore_loader as ll
         with patch.object(ll, "_WIKI_DIR", wiki):
             result = ll.get_persona_lore_context("nephilim_eeva")
 
         assert "Persona body." in result
-        assert "House body." in result
-        assert "Location body." in result
         assert "persona-eeva" in result
-        assert "house-crown" in result
-        assert "location-central-nexus" in result
+        assert "House body." not in result
 
     def test_unknown_persona_returns_empty_string(self, tmp_path):
         """A persona with no lore wiki entry (e.g. 'gwen') → returns empty string."""
@@ -176,10 +173,8 @@ class TestGetPersonaLoreContext:
     def test_word_limit_truncation(self, tmp_path):
         """Very long entity bodies are truncated to ≤ _MAX_WORDS words."""
         wiki = _make_wiki(tmp_path)
-        long_body = ("word " * 300).strip() + "\n"  # 300 words per entity → 900 total
+        long_body = ("word " * 900).strip() + "\n"  # one entity, 900 words
         _write_entity(wiki, "personas", "persona-eeva", long_body)
-        _write_entity(wiki, "houses",   "house-crown",  long_body)
-        _write_entity(wiki, "locations", "location-central-nexus", long_body)
 
         import coordinator.lore_loader as ll
         with patch.object(ll, "_WIKI_DIR", wiki):

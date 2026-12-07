@@ -19,9 +19,11 @@ _WIKI_DIR: Path = Path(__file__).parent.parent.parent / "docs" / "lore" / "wiki"
 # Module-level in-memory cache keyed by entity_id
 _cache: dict[str, str] = {}
 
-# Mapping of persona key → (persona entity, house entity, location entity)
-_PERSONA_ENTITIES: dict[str, tuple[str, str, str]] = {
-    "nephilim_eeva":   ("persona-eeva",   "house-crown",   "location-central-nexus"),
+# Mapping of persona key → the wiki entities that are her static core. Was
+# (persona, house, location); the House and the Central Nexus pages were retired
+# with the rest of the invented setting on 2026-12-07.
+_PERSONA_ENTITIES: dict[str, tuple[str, ...]] = {
+    "nephilim_eeva":   ("persona-eeva",),
 }
 
 # Frontmatter pattern: matches --- ... --- at the start of the file
@@ -108,8 +110,8 @@ def _truncate_to_word_limit(text: str, max_words: int) -> str:
 def get_persona_lore_context(persona_key: str) -> str:
     """Build a formatted wiki context string for a given persona.
 
-    Loads the persona entity body, their house body, and their location body,
-    concatenates them into a single block suitable for injection into
+    Loads the body of each static-core entity for the persona (today only the
+    persona page), concatenates them into a single block suitable for injection into
     ``<world_context>``, and truncates to ~600 words.
 
     Args:
@@ -123,21 +125,11 @@ def get_persona_lore_context(persona_key: str) -> str:
     if entities is None:
         return ""
 
-    persona_id, house_id, location_id = entities
-
     sections: list[str] = []
-
-    persona_body = load_entity_body(persona_id)
-    if persona_body:
-        sections.append(f"### {persona_id}\n{persona_body}")
-
-    house_body = load_entity_body(house_id)
-    if house_body:
-        sections.append(f"### {house_id}\n{house_body}")
-
-    location_body = load_entity_body(location_id)
-    if location_body:
-        sections.append(f"### {location_id}\n{location_body}")
+    for entity_id in entities:
+        body = load_entity_body(entity_id)
+        if body:
+            sections.append(f"### {entity_id}\n{body}")
 
     if not sections:
         return ""
