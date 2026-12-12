@@ -2,7 +2,7 @@
 title: "Project Soul Vessel: presence for the NEPHILIM personas"
 status: active
 created: 2026-11-29
-last_reviewed_on: 2026-11-29
+last_reviewed_on: 2026-12-12
 review_in: 3 months
 applies_to: nephilim
 ai_summary: "Open before any work on the desktop companion, voice (TTS/STT), the reply stream, proactive speech, crisis routing, quiet notes, the decision primitive, prompt-order caching, sprite, Live2D or talking-head faces, Eeva on the desktop, or phone access. Holds the decided architecture, the phase plan with gates and exit criteria, the art, security and pitfall sections, the open owner decisions, and the research evidence the plan rests on."
@@ -1119,6 +1119,7 @@ ADR when built.
 | P8 | The wrong persona answers when two are on screen | #23 at 1:59 | Addressee detection (Phase 9) |
 | P9 | Random size or position after an automatic move annoys | capri-desktop release notes | No automatic movement by default |
 | P10 | A proactive trigger failing silently | Voxta module code (`catch {}`) | Named outcomes in `companion_events` |
+| P11 | **"No microphone" read as "use the server's microphone".** In Voxta, a client capability `audioInput: None` means "record through the server", not "no input". A game with its microphone off, beside a local Voxta server, had the server open that PC's microphone and send what it heard as the player's lines | `voxta-game-engine-sdk` branch `audio-input-disabled`, commit `cb5cb9dc`, open PR #2 (2026-12-11) | "No microphone" gets its own explicit value in the desktop client's capabilities, distinct from "use another device's microphone". The coordinator never opens a microphone on its own, and an absent or unknown value fails closed to no input |
 
 ## 9. Gates used in this plan
 
@@ -1242,6 +1243,9 @@ speaking-first seen on the desktop is a start-of-chat greeting.
   every 500 ms.
 - End of turn is scaled by how finished the sentence sounds. Per-word confidence
   drives transcript repair. All-noise transcripts are dropped.
+- Client capabilities declare audio input as `WebSocketStream`, `None` or
+  `Disabled`. `None` means "the server records with its own microphone", so only
+  `Disabled` means no input (found on a re-check on 2026-12-12; pitfall P11).
 
 **Proactivity patterns (Voxta modules).**
 
